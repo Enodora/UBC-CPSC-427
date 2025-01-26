@@ -1,1 +1,16 @@
 # team-10
+Team members: Alex Lee (14223861), Jason Zhao (36658664), Shadi Rezaeikeramati (71321491), Atsuhiro Shirakaki (95908331), Yuto Kikuta(32572265)
+
+# Sources
+We used Chat GPT to help generate images and assets. We talked with the TA and he said AI generated images are okay as long as we source the AI platform.
+https://chatgpt.com/
+
+Prompts used: 
+"give me a background image for a cyberpunk platformer. the lighting should be dim because it is the background image"
+"create female and male versions of the main character"
+"give me some pixel art robotic enemies"
+"give me a background for the video game for the desert dystopia cyberpunk level. it should be indoors like the cyberpunk. This should still be inside a laboratory but this laboratory is run down due to the lack of humans"
+"give me the background for the underwater cyberpunk dystopian level"
+"give me pixel art of enemies in the underwater cyberpunk level"
+"give me the background for the overgrown nature cyberpunk level"
+
