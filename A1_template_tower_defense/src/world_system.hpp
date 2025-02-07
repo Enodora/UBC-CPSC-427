@@ -21,7 +21,7 @@ public:
 	WorldSystem();
 
 	// creates main window
-	GLFWwindow* create_window();
+	GLFWwindow *create_window();
 
 	// starts and loads music and sound effects
 	bool start_and_load_sounds();
@@ -30,7 +30,7 @@ public:
 	void close_window();
 
 	// starts the game
-	void init(RenderSystem* renderer);
+	void init(RenderSystem *renderer);
 
 	// releases all associated resources
 	~WorldSystem();
@@ -45,7 +45,6 @@ public:
 	bool is_over() const;
 
 private:
-
 	float mouse_pos_x = 0.0f;
 	float mouse_pos_y = 0.0f;
 
@@ -58,27 +57,27 @@ private:
 	void restart_game();
 
 	// OpenGL window handle
-	GLFWwindow* window;
+	GLFWwindow *window;
 
 	int next_invader_spawn;
-	int invader_spawn_rate_ms;	// see default value in common.hpp
+	int invader_spawn_rate_ms; // see default value in common.hpp
 
-	int max_towers;	// see default value in common.hpp
+	int max_towers; // see default value in common.hpp
 
-	// Number of invaders stopped by the towers, displayed in the window title
+	// Number of invaders stopped by the enemies, displayed in the window title
 	unsigned int points;
 
 	// Game state
-	RenderSystem* renderer;
+	RenderSystem *renderer;
 	float current_speed;
 
 	// grid
 	std::vector<Entity> grid_lines;
 
 	// music references
-	Mix_Music* background_music;
-	Mix_Chunk* chicken_dead_sound;
-	Mix_Chunk* chicken_eat_sound;
+	Mix_Music *background_music;
+	Mix_Chunk *chicken_dead_sound;
+	Mix_Chunk *chicken_eat_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;

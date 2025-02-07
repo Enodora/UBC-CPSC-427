@@ -1,0 +1,10 @@
+{
+  "files.associations": {
+    "list": "cpp",
+    "optional": "cpp",
+    "set": "cpp",
+    "vector": "cpp",
+    "xhash": "cpp",
+    "xtree": "cpp"
+  }
+}
