@@ -9,7 +9,7 @@ struct Player
 {
 	float health;
 	int gender; // 0: Male 1:Female
-	int weapon; // 0: Melee 1: Range
+	int weapon; // 0: Melees 1: Range
 };
 
 // Tower

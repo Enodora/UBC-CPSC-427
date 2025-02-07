@@ -7,5 +7,6 @@
     "xhash": "cpp",
     "xtree": "cpp",
     "unordered_map": "cpp"
-  }
+  },
+  "cmake.sourceDirectory": "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense"
 }
