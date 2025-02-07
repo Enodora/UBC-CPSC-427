@@ -1,3 +1,0 @@
-C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/Build/CMakeFiles/tower_defense.dir
-C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/Build/CMakeFiles/ALL_BUILD.dir
-C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/Build/CMakeFiles/ZERO_CHECK.dir
