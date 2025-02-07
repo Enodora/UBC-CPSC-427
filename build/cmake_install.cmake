@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense
+# Install script for directory: C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

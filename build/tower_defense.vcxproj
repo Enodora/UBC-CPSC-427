@@ -86,8 +86,8 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glm"</AdditionalOptions>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glm"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -109,10 +109,10 @@
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -122,7 +122,7 @@
     <PostBuildEvent>
       <Message>		</Message>
       <Command>setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Debug/glfw3.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Debug/glfw3.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -131,7 +131,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Debug/SDL2.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Debug/SDL2.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -140,7 +140,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Debug/SDL2_mixer.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Debug/SDL2_mixer.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -150,7 +150,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -165,8 +165,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glm"</AdditionalOptions>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glm"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <ExceptionHandling>Sync</ExceptionHandling>
@@ -189,10 +189,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -202,7 +202,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <PostBuildEvent>
       <Message>		</Message>
       <Command>setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Release/glfw3.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Release/glfw3.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -211,7 +211,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Release/SDL2.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Release/SDL2.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -220,7 +220,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Release/SDL2_mixer.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/Release/SDL2_mixer.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -230,7 +230,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -245,8 +245,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glm"</AdditionalOptions>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glm"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <ExceptionHandling>Sync</ExceptionHandling>
@@ -269,10 +269,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -282,7 +282,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <PostBuildEvent>
       <Message>		</Message>
       <Command>setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/MinSizeRel/glfw3.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/MinSizeRel/glfw3.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -291,7 +291,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/MinSizeRel/SDL2.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/MinSizeRel/SDL2.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -300,7 +300,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/MinSizeRel/SDL2_mixer.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/MinSizeRel/SDL2_mixer.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -310,7 +310,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -325,8 +325,8 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glm"</AdditionalOptions>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>%(AdditionalOptions) /external:I "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glm"</AdditionalOptions>
       <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
@@ -348,10 +348,10 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
     <Midl>
-      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\stb_image;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\gl3w;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\include;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\include\SDL;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
       <HeaderFileName>%(Filename).h</HeaderFileName>
       <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
@@ -361,7 +361,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <PostBuildEvent>
       <Message>		</Message>
       <Command>setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/RelWithDebInfo/glfw3.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/glfw/lib/glfw3-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/RelWithDebInfo/glfw3.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -370,7 +370,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/RelWithDebInfo/SDL2.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/RelWithDebInfo/SDL2.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -379,7 +379,7 @@ exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd
 setlocal
-"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/RelWithDebInfo/SDL2_mixer.dll"
+"C:\Program Files\CMake\bin\cmake.exe" -E copy_if_different "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/ext/sdl/lib/SDL2_mixer-x64.dll" "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/RelWithDebInfo/SDL2_mixer.dll"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -389,7 +389,7 @@ exit /b %1
 if %errorlevel% neq 0 goto :VCEnd</Command>
     </PostBuildEvent>
     <Link>
-      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>opengl32.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glfw\lib\glfw3dll-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2-x64.lib;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\sdl\lib\SDL2_mixer-x64.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -403,11 +403,11 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     </ProjectReference>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CustomBuild Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\CMakeLists.txt">
+    <CustomBuild Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\CMakeLists.txt">
       <UseUtf8Encoding>Always</UseUtf8Encoding>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -415,12 +415,12 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -428,12 +428,12 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -441,12 +441,12 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
-      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense/CMakeLists.txt</Message>
+      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid/CMakeLists.txt</Message>
       <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
-"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/A1_template_tower_defense" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid" "-BC:/Users/atsus/Desktop/CPSC 427/Project/team-10/build" --check-stamp-file "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/build/CMakeFiles/generate.stamp"
 if %errorlevel% neq 0 goto :cmEnd
 :cmEnd
 endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
@@ -454,33 +454,33 @@ endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
 exit /b %1
 :cmDone
 if %errorlevel% neq 0 goto :VCEnd</Command>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCXXInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeCommonLanguageInclude.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeGenericSystem.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeInitializeConfigs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeLanguageInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeRCInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\CMakeSystemSpecificInitialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\CMakeCommonCompilerMacros.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Compiler\MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindOpenGL.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageHandleStandardArgs.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\FindPackageMessage.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCXXLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Internal\CMakeCommonLinkerInformation.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Linker\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-Initialize.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-C.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC-CXX.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows-MSVC.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\Windows.cmake;C:\Program Files\CMake\share\cmake-3.31\Modules\Platform\WindowsPaths.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig-version.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\glm\cmake\glm\glmConfig.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\ext\project_path.hpp.in;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeCXXCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeRCCompiler.cmake;C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\3.31.4\CMakeSystem.cmake;%(AdditionalInputs)</AdditionalInputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\atsus\Desktop\CPSC 427\Project\team-10\build\CMakeFiles\generate.stamp</Outputs>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\ai_system.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\ai_system.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\common.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\common.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\main.cpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\physics_system.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\physics_system.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\render_system.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\render_system.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\render_system_init.cpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\components.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\components.hpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\entity.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\registry.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\registry.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\tiny_ecs.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\tinyECS\tiny_ecs.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\world_init.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\world_init.hpp" />
-    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\world_system.cpp" />
-    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\A1_template_tower_defense\src\world_system.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\ai_system.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\ai_system.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\common.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\common.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\main.cpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\physics_system.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\physics_system.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\render_system.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\render_system.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\render_system_init.cpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\components.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\components.hpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\entity.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\registry.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\registry.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\tiny_ecs.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\tinyECS\tiny_ecs.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\world_init.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\world_init.hpp" />
+    <ClCompile Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\world_system.cpp" />
+    <ClInclude Include="C:\Users\atsus\Desktop\CPSC 427\Project\team-10\UBCroid\src\world_system.hpp" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
