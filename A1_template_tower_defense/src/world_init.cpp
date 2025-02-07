@@ -36,9 +36,9 @@ Entity createEnemy(RenderSystem *renderer, vec2 position)
 	// reserve an entity
 	auto entity = Entity();
 
-	// invader
-	Enemy &invader = registry.invaders.emplace(entity);
-	invader.health = INVADER_HEALTH;
+	// enemy
+	Enemy &enemy = registry.enemies.emplace(entity);
+	enemy.health = INVADER_HEALTH;
 
 	// store a reference to the potentially re-used mesh object
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -55,7 +55,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position)
 	motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 
 	// create an (empty) Bug component to be able to refer to all bug
-	registry.eatables.emplace(entity);
+	registry.deadlyComponents.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::INVADER,
@@ -90,7 +90,7 @@ Entity createTower(RenderSystem *renderer, vec2 position)
 	motion.scale = vec2({-TOWER_BB_WIDTH, TOWER_BB_HEIGHT});
 
 	// create an (empty) Tower component to be able to refer to all enemies
-	registry.deadlys.emplace(entity);
+	registry.deadlyComponents.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::TOWER,

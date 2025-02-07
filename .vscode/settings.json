@@ -5,6 +5,7 @@
     "set": "cpp",
     "vector": "cpp",
     "xhash": "cpp",
-    "xtree": "cpp"
+    "xtree": "cpp",
+    "unordered_map": "cpp"
   }
 }

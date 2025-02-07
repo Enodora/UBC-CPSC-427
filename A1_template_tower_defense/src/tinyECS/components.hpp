@@ -17,6 +17,7 @@ struct Enemy
 {
 	float range;  // for vision / detection
 	int timer_ms; // when to shoot - this could also be a separate timer component...
+	float health;
 };
 
 // Item
