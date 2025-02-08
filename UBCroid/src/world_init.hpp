@@ -25,10 +25,12 @@ Entity createLine(vec2 position, vec2 size);
 // the player
 Entity createChicken(RenderSystem *renderer, vec2 position);
 
-Entity createStaticObject(vec2 position, vec2 size);
-
 Entity createGroundCell(vec2 gridPos);
 
 Entity createWallCell(vec2 gridPos);
 
 vec2 gridCellCenter(vec2 gridPos);
+
+Entity createGround(vec2 pos, vec2 size);
+
+Entity createWall(vec2 pos, vec2 size);

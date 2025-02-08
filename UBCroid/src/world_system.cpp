@@ -213,6 +213,20 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
+    int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
+    int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
+    
+    // ground
+    for (int x = 0; x < colums; x++) {
+        createGroundCell(vec2(x, rows - 1));
+    }
+    
+    // wall
+    for (int y = 0; y < rows; y++) {
+        createWallCell(vec2(0, y));           // lett edge
+        createWallCell(vec2(colums - 1, y));      // right
+    }
+
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A1: create grid lines
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -375,29 +389,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		motion.velocity.y *= -2.0f;
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
-	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
-	{
-		if(!registry.players.entities.empty()) {
-			Entity player = registry.players.entities[0];
-			Motion &player_motion = registry.motions.get(player);
-
-			float bullet_speed = 300.0f;  // we should discuss this later
-			vec2 bullet_velocity;
-
-			if (player_motion.scale.x < 0) {
-				//left
-				bullet_velocity = vec2(-bullet_speed, 0.0f);
-			} else {
-				//right
-				bullet_velocity = vec2(bullet_speed, 0.0f);
-			}
-			
-			vec2 bullet_size = vec2(10.f, 10.0f);
-
-			createProjectile(player_motion.position, bullet_size, bullet_velocity); 
-		}
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
