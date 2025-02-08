@@ -145,42 +145,57 @@ Entity createLine(vec2 position, vec2 scale)
 	return entity;
 }
 
-Entity createGround(vec2 position, vec2 size)
+// to calculate the center position of a cell from grid coordinates (tile coordinates)
+vec2 gridCellCenter(vec2 gridPos)
 {
-	auto entity = Entity();
-	Motion &motion = registry.motions.emplace(entity);
-	motion.position = position;
-	motion.scale = size;
-	motion.velocity = vec2(0, 0);
-	motion.angle = 0.f;
-
-	registry.renderRequests.insert(
-		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::EGG,
-		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
-	registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // set green color.
-
-	registry.grounds.emplace(entity, Ground{});
-	return entity;
+    float centerX = gridPos.x * GRID_CELL_WIDTH_PX + GRID_CELL_WIDTH_PX / 2.0f;
+    float centerY = gridPos.y * GRID_CELL_HEIGHT_PX + GRID_CELL_HEIGHT_PX / 2.0f;
+    return vec2(centerX, centerY);
 }
 
-Entity createWall(vec2 position, vec2 size)
+
+Entity createWallCell(vec2 position, vec2 size)
 {
-	auto entity = Entity();
-	Motion &motion = registry.motions.emplace(entity);
-	motion.position = position;
-	motion.scale = size;
-	motion.velocity = vec2(0, 0);
-	motion.angle = 0.f;
+    auto entity = Entity();
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = position;
+    motion.scale = size;
+    motion.velocity = vec2(0, 0);
+    motion.angle = 0.f;
+    
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::TEXTURE_COUNT, 
+            EFFECT_ASSET_ID::EGG,            
+            GEOMETRY_BUFFER_ID::DEBUG_LINE   
+        }
+    );
+    registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // set green color.
+    
+    registry.grounds.emplace(entity, Ground{});
+    return entity;
+}
 
-	registry.renderRequests.insert(
-		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::EGG,
-		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
-	registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // grey clolor
-	registry.walls.emplace(entity, Wall{});
+Entity createGroundCell(vec2 position, vec2 size)
+{
+    auto entity = Entity();
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = position;
+    motion.scale = size;
+    motion.velocity = vec2(0, 0);
+    motion.angle = 0.f;
+    
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::TEXTURE_COUNT,
+            EFFECT_ASSET_ID::EGG,
+            GEOMETRY_BUFFER_ID::DEBUG_LINE
+        }
+    );
+    registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // grey clolor
+    registry.walls.emplace(entity, Wall{});
 
-	return entity;
+    return entity;
 }

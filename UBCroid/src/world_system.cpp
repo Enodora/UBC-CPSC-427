@@ -247,21 +247,77 @@ void WorldSystem::handle_collisions()
 	// TODO A1: Loop over all collisions detected by the physics system
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	ComponentContainer<Collision> &collision_container = registry.collisions;
-	for (uint i = 0; i < collision_container.components.size(); i++)
-	{
+	for (uint i = 0; i < collision_container.components.size(); i++) {
+		Entity a = collision_container.entities[i];
+		Entity b = collision_container.components[i].other;
+		
+		// projectile vs enemy
+		if (registry.projectiles.has(a) && registry.enemies.has(b)) {
 
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// TODO A1: handle collision between deadly (projectile) and invader
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// Mix_PlayChannel(-1, chicken_dead_sound, 0);
+			Projectile &proj = registry.projectiles.get(a);
+			Enemy &enemy = registry.enemies.get(b);
+			enemy.health -= proj.damage;
+			registry.remove_all_components_of(a);
 
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// TODO A1: handle collision between tower and invader
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// Mix_PlayChannel(-1, chicken_eat_sound, 0);
+			if (enemy.health <= 0) {
+				registry.remove_all_components_of(b);
+			}
+
+		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
+
+			Projectile &proj = registry.projectiles.get(b);
+			Enemy &enemy = registry.enemies.get(a);
+			enemy.health -= proj.damage;
+			registry.remove_all_components_of(b);
+
+			if (enemy.health <= 0) {
+				registry.remove_all_components_of(a);
+			}
+		}
+		
+		// projectile vs player
+		if (registry.projectiles.has(a) && registry.players.has(b))
+		{
+			Projectile &proj = registry.projectiles.get(a);
+			Player &player = registry.players.get(b);
+			player.health -= proj.damage;
+			registry.remove_all_components_of(a);
+
+			if (player.health <= 0) {
+				registry.remove_all_components_of(b);
+			}
+
+		} else if (registry.projectiles.has(b) && registry.players.has(a)) {
+			Projectile &proj = registry.projectiles.get(b);
+			Player &player = registry.players.get(a);
+			player.health -= proj.damage;
+			registry.remove_all_components_of(b);
+
+			if (player.health <= 0) {
+				registry.remove_all_components_of(b);
+			}
+
+		}
+		
+		// player vs enemy
+		if (registry.players.has(a) && registry.enemies.has(b)) {
+			Player &player = registry.players.get(a);
+			player.health -= 10;
+
+		} else if (registry.players.has(b) && registry.enemies.has(a)) {
+			Player &player = registry.players.get(b);
+			player.health -= 10;
+		}
+		
+		// projectile vs wall
+		if (registry.projectiles.has(a) && registry.walls.has(b)) {
+			registry.remove_all_components_of(a);
+		} else if (registry.projectiles.has(b) && registry.walls.has(a)) {
+			registry.remove_all_components_of(b);
+		}
 	}
 
-	// Remove all collisions from this simulation step
+	// remvoe all collision
 	registry.collisions.clear();
 }
 
@@ -319,6 +375,52 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		motion.velocity.y *= -2.0f;
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
+	{
+		if(!registry.players.entities.empty()) {
+			Entity player = registry.players.entities[0];
+			Motion &player_motion = registry.motions.get(player);
+
+			float bullet_speed = 300.0f;  // we should discuss this later
+			vec2 bullet_velocity;
+
+			if (player_motion.scale.x < 0) {
+				//left
+				bullet_velocity = vec2(-bullet_speed, 0.0f);
+			} else {
+				//right
+				bullet_velocity = vec2(bullet_speed, 0.0f);
+			}
+			
+			vec2 bullet_size = vec2(10.f, 10.0f);
+
+			createProjectile(player_motion.position, bullet_size, bullet_velocity); 
+		}
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
+	{
+		if(!registry.players.entities.empty()) {
+			Entity player = registry.players.entities[0];
+			Motion &player_motion = registry.motions.get(player);
+
+			float bullet_speed = 300.0f;  // we should discuss this later
+			vec2 bullet_velocity;
+
+			if (player_motion.scale.x < 0) {
+				//left
+				bullet_velocity = vec2(-bullet_speed, 0.0f);
+			} else {
+				//right
+				bullet_velocity = vec2(bullet_speed, 0.0f);
+			}
+			
+			vec2 bullet_size = vec2(10.f, 10.0f);
+
+			createProjectile(player_motion.position, bullet_size, bullet_velocity); 
+		}
 	}
 }
 

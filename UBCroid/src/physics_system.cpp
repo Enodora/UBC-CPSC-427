@@ -1,7 +1,78 @@
 // internal
+#include <cmath> 
 #include "physics_system.hpp"
 #include "world_init.hpp"
 #include <iostream>
+
+// aabb collision, accurate rectangle collision detection
+bool aabbCollides(const Motion &m1, const Motion &m2)
+{
+    float halfWidth1  = fabs(m1.scale.x) / 2.0f;
+    float halfHeight1 = fabs(m1.scale.y) / 2.0f;
+    float halfWidth2  = fabs(m2.scale.x) / 2.0f;
+    float halfHeight2 = fabs(m2.scale.y) / 2.0f;
+
+    float left1   = m1.position.x - halfWidth1;
+    float right1  = m1.position.x + halfWidth1;
+    float top1    = m1.position.y - halfHeight1;
+    float bottom1 = m1.position.y + halfHeight1;
+
+    float left2   = m2.position.x - halfWidth2;
+    float right2  = m2.position.x + halfWidth2;
+    float top2    = m2.position.y - halfHeight2;
+    float bottom2 = m2.position.y + halfHeight2;
+
+    
+    if (left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2) {
+		return false;
+	} else {
+		return true;
+	}
+}
+
+// collision detection with static objects, wall/ground
+void handleStaticCollisions(){
+	// ground collision
+    for (Entity dynamicEntity : registry.motions.entities) {
+        if (!registry.grounds.has(dynamicEntity) && !registry.walls.has(dynamicEntity)) {
+            Motion &dybamicMotion = registry.motions.get(dynamicEntity);
+
+            for (Entity groundEntity : registry.grounds.entities) {
+                Motion &groundMotion = registry.motions.get(groundEntity);
+                if (aabbCollides(dybamicMotion, groundMotion)) {
+                    float groundTop = groundMotion.position.y - fabs(groundMotion.scale.y) / 2.0f;
+                    float dynHalfHeight = fabs(dybamicMotion.scale.y) / 2.0f;
+                    if (dybamicMotion.position.y + dynHalfHeight > groundTop) {
+                        dybamicMotion.position.y = groundTop - dynHalfHeight;
+                        dybamicMotion.velocity.y = 0;
+                    }
+                }
+            }
+
+            // wall collision
+            for (Entity wallEntity : registry.walls.entities) {
+                Motion &wallMotion = registry.motions.get(wallEntity);
+                if (aabbCollides(dybamicMotion, wallMotion)) {
+                    float wallLeft  = wallMotion.position.x - fabs(wallMotion.scale.x) / 2.0f;
+                    float wallRight = wallMotion.position.x + fabs(wallMotion.scale.x) / 2.0f;
+                    float dynHalfWidth = fabs(dybamicMotion.scale.x) / 2.0f;
+
+                    // left side collision
+                    if (dybamicMotion.position.x < wallMotion.position.x && (dybamicMotion.position.x + dynHalfWidth > wallLeft)) {
+                        dybamicMotion.position.x = wallLeft - dynHalfWidth;
+                        dybamicMotion.velocity.x = 0;
+                    }
+
+                    // right side collision
+                    else if (dybamicMotion.position.x > wallMotion.position.x && (dybamicMotion.position.x - dynHalfWidth < wallRight)) {
+                        dybamicMotion.position.x = wallRight + dynHalfWidth;
+                        dybamicMotion.velocity.x = 0;
+                    }
+                }
+            }
+        }
+    }
+}
 
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion &motion)
@@ -49,7 +120,6 @@ void PhysicsSystem::step()
 		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 	}
 
-	// handleStaticCollisions();
 
 	// check for collisions between all moving entities
 	ComponentContainer<Motion> &motion_container = registry.motions;
@@ -76,36 +146,31 @@ void PhysicsSystem::step()
 }
 
 // for static collision(ground or wall)
-void PhysicsSystem::handleStaticCollisions()
-{
-	for (Entity e : registry.motions.entities)
-	{
-		Motion &motion = registry.motions.get(e);
-
-		float halfWidth = motion.scale.x * 0.5f;
-		float halfHeight = motion.scale.y * 0.5f;
-
-		const float leftWall = 0.f;
-		const float rightWall = WINDOW_WIDTH_PX;
-
-		const float groundY = WINDOW_HEIGHT_PX - 40.f;
-
-		if (motion.position.x - halfWidth < leftWall)
-		{
-			motion.position.x = leftWall + halfWidth;
-			motion.velocity.x = 0.f;
-		}
-
-		if (motion.position.x + halfWidth > rightWall)
-		{
-			motion.position.x = rightWall - halfWidth;
-			motion.velocity.x = 0.f;
-		}
-
-		if (motion.position.y + halfHeight > groundY)
-		{
-			motion.position.y = groundY - halfHeight;
-			motion.velocity.y = 0.f;
-		}
-	}
+void PhysicsSystem::handleStaticCollisions() {
+    for (Entity e : registry.motions.entities) {
+        Motion &motion = registry.motions.get(e);
+        
+        float halfWidth = motion.scale.x * 0.5f;
+        float halfHeight = motion.scale.y * 0.5f;
+        
+        const float leftWall = 0.f;
+        const float rightWall = WINDOW_WIDTH_PX;
+        
+        const float groundY = WINDOW_HEIGHT_PX - 40.f;
+        
+        if (motion.position.x - halfWidth < leftWall) {
+            motion.position.x = leftWall + halfWidth;
+            motion.velocity.x = 0.f;  
+        }
+     
+        if (motion.position.x + halfWidth > rightWall) {
+            motion.position.x = rightWall - halfWidth;
+            motion.velocity.x = 0.f;
+        }
+       
+        if (motion.position.y + halfHeight > groundY) {
+            motion.position.y = groundY - halfHeight;
+            motion.velocity.y = 0.f;  
+        }
+    }
 }

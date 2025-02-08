@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
 
-// Player component
+// Player component(blue invader)
 struct Player
 {
 	float health;
@@ -145,7 +145,9 @@ enum class TEXTURE_ASSET_ID
 	INVADER = 0,
 	TOWER = INVADER + 1,
 	PROJECTILE = TOWER + 1,
-	TEXTURE_COUNT = PROJECTILE + 1
+	TEXTURE_COUNT = PROJECTILE + 1,
+	GROUND = TEXTURE_COUNT + 1,
+	Wall = GROUND + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

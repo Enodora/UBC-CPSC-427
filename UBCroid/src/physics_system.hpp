@@ -11,7 +11,6 @@ class PhysicsSystem
 public:
 	void step();
 
-	void handleStaticCollisions();
 
 	PhysicsSystem()
 	{
