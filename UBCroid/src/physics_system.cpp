@@ -43,6 +43,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		float step_seconds = elapsed_ms / 1000.f;
 
 		(void)elapsed_ms; // placeholder to silence unused warning until implemented
+		motion.position += motion.velocity * step_seconds;
 	}
 
 	handleStaticCollisions();

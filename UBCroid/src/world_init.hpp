@@ -9,6 +9,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position);
 
 // enemies
 Entity createTower(RenderSystem *renderer, vec2 position);
+
 void removeTower(vec2 position);
 
 // projectile
