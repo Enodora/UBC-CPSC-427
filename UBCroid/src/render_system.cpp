@@ -278,7 +278,6 @@ void RenderSystem::drawToScreen()
 void RenderSystem::draw()
 {
 
-	glBindVertexArray(vao);
 	// Getting size of window
 	int w, h;
 	glfwGetFramebufferSize(window, &w, &h); // Note, this will be 2x the resolution given to glfwCreateWindow on retina displays
