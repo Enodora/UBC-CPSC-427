@@ -260,18 +260,42 @@ void WorldSystem::handle_collisions()
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	ComponentContainer<Collision> &collision_container = registry.collisions;
 	for (uint i = 0; i < collision_container.components.size(); i++)
-	{
+    {
+        Entity a = collision_container.entities[i];
+        Entity b = collision_container.components[i].other;
+        
+		// projectile vs enemy
+        if (registry.projectiles.has(a) && registry.enemies.has(b))
+        {
+            Projectile &proj = registry.projectiles.get(a);
+            Enemy &enemy = registry.enemies.get(b);
+            enemy.health -= proj.damage;
+            registry.remove_all_components_of(a);
 
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// TODO A1: handle collision between deadly (projectile) and invader
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// Mix_PlayChannel(-1, chicken_dead_sound, 0);
+            if (enemy.health <= 0)
+                registry.remove_all_components_of(b);
+        }
 
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// TODO A1: handle collision between tower and invader
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// Mix_PlayChannel(-1, chicken_eat_sound, 0);
-	}
+        else if (registry.projectiles.has(b) && registry.enemies.has(a))
+        {
+            Projectile &proj = registry.projectiles.get(b);
+            Enemy &enemy = registry.enemies.get(a);
+            enemy.health -= proj.damage;
+            registry.remove_all_components_of(b);
+            if (enemy.health <= 0)
+                registry.remove_all_components_of(a);
+        }
+        
+        // projectile vs wall/
+        if (registry.projectiles.has(a) && (registry.grounds.has(b) || registry.walls.has(b)))
+        {
+            registry.remove_all_components_of(a);
+        }
+        else if (registry.projectiles.has(b) && (registry.grounds.has(a) || registry.walls.has(a)))
+        {
+            registry.remove_all_components_of(b);
+        }
+    }
 
 	// Remove all collisions from this simulation step
 	registry.collisions.clear();

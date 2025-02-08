@@ -9,6 +9,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position);
 
 // enemies
 Entity createTower(RenderSystem *renderer, vec2 position);
+
 void removeTower(vec2 position);
 
 // projectile
@@ -23,3 +24,7 @@ Entity createLine(vec2 position, vec2 size);
 // legacy
 // the player
 Entity createChicken(RenderSystem *renderer, vec2 position);
+
+Entity createGround(vec2 position, vec2 size);
+
+Entity createWall(vec2 position, vec2 size);

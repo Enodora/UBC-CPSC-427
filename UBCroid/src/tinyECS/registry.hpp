@@ -27,6 +27,8 @@ public:
 	ComponentContainer<Enemy> enemies;
 	ComponentContainer<Item> items;
 	ComponentContainer<Projectile> projectiles;
+	ComponentContainer<Ground> grounds;
+    ComponentContainer<Wall> walls;
 
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
@@ -46,6 +48,8 @@ public:
 		registry_list.push_back(&enemies);
 		registry_list.push_back(&items);
 		registry_list.push_back(&projectiles);
+		registry_list.push_back(&grounds);
+        registry_list.push_back(&walls);
 	}
 
 	void clear_all_components()
