@@ -314,10 +314,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// Jump
-	if (action == GLFW_PRESS && key == GLFW_KEY_W) // OnGround bool needed here
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) // OnGround bool needed here
 	{
 		motion.velocity.y *= -2.0f;
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
+		player.on_ground = false;
 	}
 }
 
