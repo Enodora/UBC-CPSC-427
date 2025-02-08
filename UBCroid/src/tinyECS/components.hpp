@@ -10,6 +10,8 @@ struct Player
 	float health;
 	int gender; // 0: Male 1:Female
 	int weapon; // 0: Melees 1: Range
+	bool on_ground;
+	float jump_timer;
 };
 
 // Tower
@@ -106,10 +108,13 @@ struct Mesh
 	std::vector<uint16_t> vertex_indices;
 };
 
+struct Ground
+{
+};
 
-struct Ground { };
-
-struct Wall { };
+struct Wall
+{
+};
 
 /**
  * The following enumerators represent global identifiers refering to graphic

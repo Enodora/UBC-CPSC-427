@@ -152,10 +152,13 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 
 	// Set all states to default
 	restart_game();
+
+	// Spawn Player - Move this somewhere else later
+	createPlayer(renderer, PLAYER_STARTING_POS);
 }
 
 // Update our game world
-bool WorldSystem::step(float elapsed_ms_since_last_update)
+bool WorldSystem::step()
 {
 
 	// Updating window title with points
@@ -183,20 +186,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
-	// spawn new invaders
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: limit them to cells on the far-left, except (0, 0)
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	next_invader_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (next_invader_spawn < 0.f)
-	{
-		// reset timer
-		next_invader_spawn = (INVADER_SPAWN_RATE_MS / 2) + uniform_dist(rng) * (INVADER_SPAWN_RATE_MS / 2);
-
-		// create invader with random initial position
-		createEnemy(renderer, vec2(50.f + uniform_dist(rng) * (WINDOW_WIDTH_PX - 100.f), 100.f));
-	}
-
 	return true;
 }
 
@@ -213,7 +202,6 @@ void WorldSystem::restart_game()
 	current_speed = 1.f;
 
 	points = 0;
-	max_towers = MAX_TOWERS_START;
 	next_invader_spawn = 0;
 	invader_spawn_rate_ms = INVADER_SPAWN_RATE_MS;
 
@@ -260,42 +248,18 @@ void WorldSystem::handle_collisions()
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	ComponentContainer<Collision> &collision_container = registry.collisions;
 	for (uint i = 0; i < collision_container.components.size(); i++)
-    {
-        Entity a = collision_container.entities[i];
-        Entity b = collision_container.components[i].other;
-        
-		// projectile vs enemy
-        if (registry.projectiles.has(a) && registry.enemies.has(b))
-        {
-            Projectile &proj = registry.projectiles.get(a);
-            Enemy &enemy = registry.enemies.get(b);
-            enemy.health -= proj.damage;
-            registry.remove_all_components_of(a);
+	{
 
-            if (enemy.health <= 0)
-                registry.remove_all_components_of(b);
-        }
+		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		// TODO A1: handle collision between deadly (projectile) and invader
+		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		// Mix_PlayChannel(-1, chicken_dead_sound, 0);
 
-        else if (registry.projectiles.has(b) && registry.enemies.has(a))
-        {
-            Projectile &proj = registry.projectiles.get(b);
-            Enemy &enemy = registry.enemies.get(a);
-            enemy.health -= proj.damage;
-            registry.remove_all_components_of(b);
-            if (enemy.health <= 0)
-                registry.remove_all_components_of(a);
-        }
-        
-        // projectile vs wall/
-        if (registry.projectiles.has(a) && (registry.grounds.has(b) || registry.walls.has(b)))
-        {
-            registry.remove_all_components_of(a);
-        }
-        else if (registry.projectiles.has(b) && (registry.grounds.has(a) || registry.walls.has(a)))
-        {
-            registry.remove_all_components_of(b);
-        }
-    }
+		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		// TODO A1: handle collision between tower and invader
+		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+		// Mix_PlayChannel(-1, chicken_eat_sound, 0);
+	}
 
 	// Remove all collisions from this simulation step
 	registry.collisions.clear();
@@ -326,20 +290,34 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		restart_game();
 	}
 
-	// Debugging - not used in A1, but left intact for the debug lines
-	if (key == GLFW_KEY_D)
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// PLAYER MOVEMENT
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	Entity &playerEntity = registry.players.entities[0]; // There is only one player
+
+	Player &player = registry.players.get(playerEntity);
+	Motion &motion = registry.motions.get(playerEntity);
+	float elapsed_s = elapsed_ms / 1000;
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
 	{
-		if (action == GLFW_RELEASE)
-		{
-			if (debugging.in_debug_mode)
-			{
-				debugging.in_debug_mode = false;
-			}
-			else
-			{
-				debugging.in_debug_mode = true;
-			}
-		}
+		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+		motion.position.x += motion.velocity.x * -1 * elapsed_s;
+	}
+	else if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_S)
+	{
+		std::cout << "Pressing S" << std::endl;
+	}
+	else if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
+	{
+		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+		motion.position.x += motion.velocity.x * elapsed_s;
+	}
+
+	// Jump
+	if (action == GLFW_PRESS && key == GLFW_KEY_W) // OnGround bool needed here
+	{
+		motion.velocity.y *= -2.0f;
+		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 	}
 }
 

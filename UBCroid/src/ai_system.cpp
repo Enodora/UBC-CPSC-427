@@ -2,9 +2,8 @@
 #include "ai_system.hpp"
 #include "world_init.hpp"
 
-void AISystem::step(float elapsed_ms)
+void AISystem::step()
 {
-	(void)elapsed_ms; // placeholder to silence unused warning until implemented
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// !!! TODO A1: scan for invaders and shoot at them

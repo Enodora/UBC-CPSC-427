@@ -65,14 +65,14 @@ Entity createEnemy(RenderSystem *renderer, vec2 position)
 	return entity;
 }
 
-Entity createTower(RenderSystem *renderer, vec2 position)
+Entity createPlayer(RenderSystem *renderer, vec2 position)
 {
 	auto entity = Entity();
 
-	// new tower
-	auto &t = registry.enemies.emplace(entity);
-	t.range = (float)WINDOW_WIDTH_PX / (float)GRID_CELL_WIDTH_PX;
-	t.timer_ms = TOWER_TIMER_MS; // arbitrary for now
+	// new player
+	Player &player = registry.players.emplace(entity);
+	player.on_ground = false;
+	player.jump_timer = 0.f;
 
 	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -80,20 +80,14 @@ Entity createTower(RenderSystem *renderer, vec2 position)
 
 	// Initialize the motion
 	auto &motion = registry.motions.emplace(entity);
-	motion.angle = 180.f; // A1-TD: CK: rotate to the left 180 degrees to fix orientation
-	motion.velocity = {0.0f, 0.0f};
+	motion.velocity = {PLAYER_VELOCITY, GRAVITY};
 	motion.position = position;
+	motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+	motion.angle = 0;
 
-	std::cout << "INFO: tower position: " << position.x << ", " << position.y << std::endl;
-
-	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({-TOWER_BB_WIDTH, TOWER_BB_HEIGHT});
-
-	// create an (empty) Tower component to be able to refer to all enemies
-	registry.deadlyComponents.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TOWER,
+		{TEXTURE_ASSET_ID::INVADER,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -117,9 +111,6 @@ void removeTower(vec2 position)
 	}
 }
 
-// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-// !!! TODO A1: create a new projectile w/ pos, size, & velocity
-// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 Entity createProjectile(vec2 pos, vec2 size, vec2 velocity)
 {
 	auto entity = Entity();
@@ -154,77 +145,42 @@ Entity createLine(vec2 position, vec2 scale)
 	return entity;
 }
 
-// LEGACY
-Entity createChicken(RenderSystem *renderer, vec2 pos)
-{
-	auto entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CHICKEN);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	// Setting initial motion values
-	Motion &motion = registry.motions.emplace(entity);
-	motion.position = pos;
-	motion.angle = 0.f;
-	motion.velocity = {0.f, 0.f};
-	motion.scale = mesh.original_size * 300.f;
-	motion.scale.y *= -1; // point front to the right
-
-	// create an (empty) Chicken component to be able to refer to all enemies
-	registry.players.emplace(entity);
-	registry.renderRequests.insert(
-		entity,
-		{// usage TEXTURE_COUNT when no texture is needed, i.e., an .obj or other vertices are used instead
-		 TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::CHICKEN,
-		 GEOMETRY_BUFFER_ID::CHICKEN});
-
-	return entity;
-}
-
 Entity createGround(vec2 position, vec2 size)
 {
-    auto entity = Entity();
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = position;
-    motion.scale = size;
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
-    
-    registry.renderRequests.insert(
-        entity,
-        {
-            TEXTURE_ASSET_ID::TEXTURE_COUNT, 
-            EFFECT_ASSET_ID::EGG,            
-            GEOMETRY_BUFFER_ID::DEBUG_LINE   
-        }
-    );
-    registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // set green color.
-    
-    registry.grounds.emplace(entity, Ground{});
-    return entity;
+	auto entity = Entity();
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = size;
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::EGG,
+		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
+	registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // set green color.
+
+	registry.grounds.emplace(entity, Ground{});
+	return entity;
 }
 
 Entity createWall(vec2 position, vec2 size)
 {
-    auto entity = Entity();
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = position;
-    motion.scale = size;
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
-    
-    registry.renderRequests.insert(
-        entity,
-        {
-            TEXTURE_ASSET_ID::TEXTURE_COUNT,
-            EFFECT_ASSET_ID::EGG,
-            GEOMETRY_BUFFER_ID::DEBUG_LINE
-        }
-    );
-    registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // grey clolor
-    registry.walls.emplace(entity, Wall{});
+	auto entity = Entity();
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = size;
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
 
-    return entity;
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::EGG,
+		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
+	registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // grey clolor
+	registry.walls.emplace(entity, Wall{});
+
+	return entity;
 }

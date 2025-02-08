@@ -18,21 +18,23 @@ using Clock = std::chrono::high_resolution_clock;
 int main()
 {
 	// global systems
-	AISystem	  ai_system;
-	WorldSystem   world_system;
-	RenderSystem  renderer_system;
+	AISystem ai_system;
+	WorldSystem world_system;
+	RenderSystem renderer_system;
 	PhysicsSystem physics_system;
 
 	// initialize window
-	GLFWwindow* window = world_system.create_window();
-	if (!window) {
+	GLFWwindow *window = world_system.create_window();
+	if (!window)
+	{
 		// Time to read the error message
 		std::cerr << "ERROR: Failed to create window.  Press any key to exit" << std::endl;
 		getchar();
 		return EXIT_FAILURE;
 	}
 
-	if (!world_system.start_and_load_sounds()) {
+	if (!world_system.start_and_load_sounds())
+	{
 		std::cerr << "ERROR: Failed to start or load sounds." << std::endl;
 	}
 
@@ -42,21 +44,21 @@ int main()
 
 	// variable timestep loop
 	auto t = Clock::now();
-	while (!world_system.is_over()) {
-		
+	while (!world_system.is_over())
+	{
+
 		// processes system messages, if this wasn't present the window would become unresponsive
 		glfwPollEvents();
 
 		// calculate elapsed times in milliseconds from the previous iteration
 		auto now = Clock::now();
-		float elapsed_ms =
-			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
+		elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
 
 		// CK: be mindful of the order of your systems and rearrange this list only if necessary
-		world_system.step(elapsed_ms);
-		ai_system.step(elapsed_ms);
-		physics_system.step(elapsed_ms);
+		world_system.step();
+		ai_system.step();
+		physics_system.step();
 		world_system.handle_collisions();
 
 		renderer_system.draw();

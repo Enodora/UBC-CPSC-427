@@ -27,26 +27,29 @@ bool collides(const Motion &motion1, const Motion &motion2)
 	return false;
 }
 
-void PhysicsSystem::step(float elapsed_ms)
+void PhysicsSystem::step()
 {
-	// Move each entity that has motion (invaders, projectiles, and even enemies [they have 0 for velocity])
-	// based on how much time has passed, this is to (partially) avoid
-	// having entities move at different speed based on the machine.
+	// Apply Gravity to all entities
 	auto &motion_registry = registry.motions;
 	for (uint i = 0; i < motion_registry.size(); i++)
 	{
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-		// !!! TODO A1: update motion.position based on step_seconds and motion.velocity
-		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		Motion &motion = motion_registry.components[i];
-		Entity entity = motion_registry.entities[i];
-		float step_seconds = elapsed_ms / 1000.f;
-
-		(void)elapsed_ms; // placeholder to silence unused warning until implemented
-		motion.position += motion.velocity * step_seconds;
+		if (registry.players.has(motion_registry.entities[i])) // For when player is jumping
+		{
+			Player &player = registry.players.get(motion_registry.entities[i]);
+			if (player.jump_timer <= 0)
+			{
+				motion.velocity.y = GRAVITY;
+			}
+			else
+			{
+				player.jump_timer -= elapsed_ms / 1000.f;
+			}
+		}
+		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 	}
 
-	handleStaticCollisions();
+	// handleStaticCollisions();
 
 	// check for collisions between all moving entities
 	ComponentContainer<Motion> &motion_container = registry.motions;
@@ -73,31 +76,36 @@ void PhysicsSystem::step(float elapsed_ms)
 }
 
 // for static collision(ground or wall)
-void PhysicsSystem::handleStaticCollisions() {
-    for (Entity e : registry.motions.entities) {
-        Motion &motion = registry.motions.get(e);
-        
-        float halfWidth = motion.scale.x * 0.5f;
-        float halfHeight = motion.scale.y * 0.5f;
-        
-        const float leftWall = 0.f;
-        const float rightWall = WINDOW_WIDTH_PX;
-        
-        const float groundY = WINDOW_HEIGHT_PX - 40.f;
-        
-        if (motion.position.x - halfWidth < leftWall) {
-            motion.position.x = leftWall + halfWidth;
-            motion.velocity.x = 0.f;  
-        }
-     
-        if (motion.position.x + halfWidth > rightWall) {
-            motion.position.x = rightWall - halfWidth;
-            motion.velocity.x = 0.f;
-        }
-       
-        if (motion.position.y + halfHeight > groundY) {
-            motion.position.y = groundY - halfHeight;
-            motion.velocity.y = 0.f;  
-        }
-    }
+void PhysicsSystem::handleStaticCollisions()
+{
+	for (Entity e : registry.motions.entities)
+	{
+		Motion &motion = registry.motions.get(e);
+
+		float halfWidth = motion.scale.x * 0.5f;
+		float halfHeight = motion.scale.y * 0.5f;
+
+		const float leftWall = 0.f;
+		const float rightWall = WINDOW_WIDTH_PX;
+
+		const float groundY = WINDOW_HEIGHT_PX - 40.f;
+
+		if (motion.position.x - halfWidth < leftWall)
+		{
+			motion.position.x = leftWall + halfWidth;
+			motion.velocity.x = 0.f;
+		}
+
+		if (motion.position.x + halfWidth > rightWall)
+		{
+			motion.position.x = rightWall - halfWidth;
+			motion.velocity.x = 0.f;
+		}
+
+		if (motion.position.y + halfHeight > groundY)
+		{
+			motion.position.y = groundY - halfHeight;
+			motion.velocity.y = 0.f;
+		}
+	}
 }
