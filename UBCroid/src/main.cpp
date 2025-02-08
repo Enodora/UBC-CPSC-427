@@ -59,6 +59,7 @@ int main()
 		world_system.step();
 		ai_system.step();
 		physics_system.step();
+		physics_system.handleStaticCollisions();
 		world_system.handle_collisions();
 
 		renderer_system.draw();
