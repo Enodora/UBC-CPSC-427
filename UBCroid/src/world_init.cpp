@@ -182,3 +182,49 @@ Entity createChicken(RenderSystem *renderer, vec2 pos)
 
 	return entity;
 }
+
+Entity createGround(vec2 position, vec2 size)
+{
+    auto entity = Entity();
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = position;
+    motion.scale = size;
+    motion.velocity = vec2(0, 0);
+    motion.angle = 0.f;
+    
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::TEXTURE_COUNT, 
+            EFFECT_ASSET_ID::EGG,            
+            GEOMETRY_BUFFER_ID::DEBUG_LINE   
+        }
+    );
+    registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // set green color.
+    
+    registry.grounds.emplace(entity, Ground{});
+    return entity;
+}
+
+Entity createWall(vec2 position, vec2 size)
+{
+    auto entity = Entity();
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = position;
+    motion.scale = size;
+    motion.velocity = vec2(0, 0);
+    motion.angle = 0.f;
+    
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::TEXTURE_COUNT,
+            EFFECT_ASSET_ID::EGG,
+            GEOMETRY_BUFFER_ID::DEBUG_LINE
+        }
+    );
+    registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // grey clolor
+    registry.walls.emplace(entity, Wall{});
+
+    return entity;
+}
