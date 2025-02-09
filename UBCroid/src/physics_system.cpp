@@ -4,32 +4,28 @@
 #include "world_init.hpp"
 #include <iostream>
 
-// aabb collision, accurate rectangle collision detection
-bool aabbCollides(const Motion &m1, const Motion &m2)
+// aabb collision
+vec2 aabbCollides(const Motion &m1, const Motion &m2)
 {
-    float halfWidth1 = fabs(m1.scale.x) / 2.0f;
-    float halfHeight1 = fabs(m1.scale.y) / 2.0f;
-    float halfWidth2 = fabs(m2.scale.x) / 2.0f;
-    float halfHeight2 = fabs(m2.scale.y) / 2.0f;
+    float playerHalfW = fabs(m1.scale.x) / 2.0f;
+    float playerHalfH = fabs(m1.scale.y) / 2.0f;
+    float envHalfW = fabs(m2.scale.x) / 2.0f;
+    float envHalfH = fabs(m2.scale.y) / 2.0f;
 
-    float left1 = m1.position.x - halfWidth1;
-    float right1 = m1.position.x + halfWidth1;
-    float top1 = m1.position.y - halfHeight1;
-    float bottom1 = m1.position.y + halfHeight1;
+    float playerLeft = m1.position.x - playerHalfW;
+    float playerRight = m1.position.x + playerHalfW;
+    float playerTop = m1.position.y - playerHalfH;
+    float playerBottom = m1.position.y + playerHalfH;
 
-    float left2 = m2.position.x - halfWidth2;
-    float right2 = m2.position.x + halfWidth2;
-    float top2 = m2.position.y - halfHeight2;
-    float bottom2 = m2.position.y + halfHeight2;
+    float envLeft = m2.position.x - envHalfW;
+    float envRight = m2.position.x + envHalfW;
+    float envTop = m2.position.y - envHalfH;
+    float envBottom = m2.position.y + envHalfH;
 
-    if (left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2)
-    {
-        return false;
-    }
-    else
-    {
-        return true;
-    }
+    float overlapX = std::min(playerRight, envRight) - std::max(playerLeft, envLeft);
+    float overlapY = std::min(playerBottom, envBottom) - std::max(playerTop, envTop);
+
+    return vec2{overlapX, overlapY};
 }
 
 // Returns the local bounding coordinates scaled by the current size of the entity
@@ -75,11 +71,14 @@ void PhysicsSystem::step()
         for (uint j = i + 1; j < motion_container.components.size(); j++)
         {
             Motion &motion_j = motion_container.components[j];
-            if (aabbCollides(motion_i, motion_j))
+
+            vec2 overlap = aabbCollides(motion_i, motion_j);
+            if (overlap.x > 0 && overlap.y > 0)
             {
                 Entity entity_j = motion_container.entities[j];
                 // Add collision event
                 registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+                std::cout << "Collided" << std::endl;
             }
         }
     }
@@ -117,35 +116,18 @@ void PhysicsSystem::handleStaticCollisions()
             Motion &playerMotion = registry.motions.get(playerEntity);
             Motion &envMotion = registry.motions.get(envEntity);
 
-            float playerHalfW = fabs(playerMotion.scale.x) / 2.0f;
-            float playerHalfH = fabs(playerMotion.scale.y) / 2.0f;
-            float envHalfW = fabs(envMotion.scale.x) / 2.0f;
-            float envHalfH = fabs(envMotion.scale.y) / 2.0f;
-
-            float playerLeft = playerMotion.position.x - playerHalfW;
-            float playerRight = playerMotion.position.x + playerHalfW;
-            float playerTop = playerMotion.position.y - playerHalfH;
-            float playerBottom = playerMotion.position.y + playerHalfH;
-
-            float envLeft = envMotion.position.x - envHalfW;
-            float envRight = envMotion.position.x + envHalfW;
-            float envTop = envMotion.position.y - envHalfH;
-            float envBottom = envMotion.position.y + envHalfH;
-
-            float overlapX = std::min(playerRight, envRight) - std::max(playerLeft, envLeft);
-            float overlapY = std::min(playerBottom, envBottom) - std::max(playerTop, envTop);
-
-            if (overlapX > 0 && overlapY > 0)
+            vec2 overlap = aabbCollides(playerMotion, envMotion);
+            if (overlap.x > 0 && overlap.y > 0)
             {
-                if (overlapX < overlapY)
+                if (overlap.x < overlap.y)
                 {
                     if (playerMotion.position.x < envMotion.position.x)
                     {
-                        playerMotion.position.x -= overlapX;
+                        playerMotion.position.x -= overlap.x;
                     }
                     else
                     {
-                        playerMotion.position.x += overlapX;
+                        playerMotion.position.x += overlap.x;
                     }
                     playerMotion.velocity.x = 0;
                 }
@@ -153,7 +135,7 @@ void PhysicsSystem::handleStaticCollisions()
                 {
                     if (playerMotion.position.y < envMotion.position.y)
                     {
-                        playerMotion.position.y -= overlapY;
+                        playerMotion.position.y -= overlap.y;
                         playerMotion.velocity.y = 0;
 
                         registry.players.get(playerEntity).on_ground = true;
@@ -161,15 +143,11 @@ void PhysicsSystem::handleStaticCollisions()
                     }
                     else
                     {
-                        playerMotion.position.y += overlapY;
+                        playerMotion.position.y += overlap.y;
                         playerMotion.velocity.y = 0;
                     }
                 }
             }
-            // else if (b_motion.position.x < a_motion.position.x) // If the player is left of the wall
-            // {
-            //     b_motion.position.x = a_motion.scale.x - b_motion.scale.x;
-            // }
         }
     }
 

@@ -211,17 +211,13 @@ void WorldSystem::restart_game()
 // Compute collisions between entities
 void WorldSystem::handle_collisions()
 {
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: Loop over all collisions detected by the physics system
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	ComponentContainer<Collision> &collision_container = registry.collisions;
 	for (uint i = 0; i < collision_container.components.size(); i++)
 	{
 		Entity a = collision_container.entities[i];
 		Entity b = collision_container.components[i].other;
 
-		// projectile vs enemy
+		// projectile vs enemy - Friendly fire is on
 		if (registry.projectiles.has(a) && registry.enemies.has(b))
 		{
 
@@ -247,6 +243,16 @@ void WorldSystem::handle_collisions()
 			{
 				registry.remove_all_components_of(a);
 			}
+		}
+
+		// projectile vs environment
+		if (registry.projectiles.has(a) && registry.environments.has(b))
+		{
+			registry.remove_all_components_of(a);
+		}
+		else if (registry.projectiles.has(b) && registry.enemies.has(a))
+		{
+			registry.remove_all_components_of(b);
 		}
 
 		// projectile vs player
