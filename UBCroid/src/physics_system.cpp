@@ -42,19 +42,28 @@ vec2 get_bounding_box(const Motion &motion)
 // This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
 // if the center point of either object is inside the other's bounding-box-circle. You can
 // surely implement a more accurate detection
-bool collides(const Motion &motion1, const Motion &motion2)
-{
-    vec2 dp = motion1.position - motion2.position;
-    float dist_squared = dot(dp, dp);
-    const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
-    const float other_r_squared = dot(other_bonding_box, other_bonding_box);
-    const vec2 my_bonding_box = get_bounding_box(motion2) / 2.f;
-    const float my_r_squared = dot(my_bonding_box, my_bonding_box);
-    const float r_squared = max(other_r_squared, my_r_squared);
-    if (dist_squared < r_squared)
-        return true;
-    return false;
-}
+// bool collides(const Motion &motion1, const Motion &motion2)
+// {
+//     // vec2 dp = motion1.position - motion2.position;
+//     // float dist_squared = dot(dp, dp);
+//     // const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
+//     // const float other_r_squared = dot(other_bonding_box, other_bonding_box);
+//     // const vec2 my_bonding_box = get_bounding_box(motion2) / 2.f;
+//     // const float my_r_squared = dot(my_bonding_box, my_bonding_box);
+//     // const float r_squared = max(other_r_squared, my_r_squared);
+//     // if (dist_squared < r_squared)
+//     //     return true;
+//     // // return false;
+//     // vec2 motion1_x_range = {motion1.position.x, motion1.position.x + motion1.scale.x};
+//     // vec2 motion1_y_range = {motion1.position.y, motion1.position.y + motion1.scale.y};
+//     // vec2 motion2_x_range = {motion2.position.x, motion2.position.x + motion2.scale.x};
+//     // vec2 motion2_y_range = {motion2.position.y, motion2.position.y + motion2.scale.y};
+//     // if (motion1_x_range.x)
+//     // {
+
+//     // }
+//     // motion1.position
+// }
 
 void PhysicsSystem::step()
 {
@@ -97,7 +106,7 @@ void PhysicsSystem::step()
         for (uint j = i + 1; j < motion_container.components.size(); j++)
         {
             Motion &motion_j = motion_container.components[j];
-            if (collides(motion_i, motion_j))
+            if (aabbCollides(motion_i, motion_j))
             {
                 Entity entity_j = motion_container.entities[j];
                 // Create a collisions event
@@ -137,18 +146,18 @@ void PhysicsSystem::handleStaticCollisions()
             else if (a_motion.position.y < b_motion.position.y)
             {
                 player.on_ground = true;
-                a_motion.position.y = b_motion.position.y - b_motion.scale.y / 2.f;
+                a_motion.position.y = a_motion.position.y - a_motion.scale.y / 2.f;
             }
             // WALL COLLISION
             // If the player is right of the wall
             if (a_motion.position.x > b_motion.position.x)
             {
-                a_motion.position.x = b_motion.position.x + b_motion.scale.x;
+                a_motion.position.x = a_motion.position.x + a_motion.scale.x;
             }
             // If the player is left of the wall
             else
             {
-                a_motion.position.x = b_motion.position.x - b_motion.scale.x;
+                a_motion.position.x = a_motion.position.x - a_motion.scale.x;
             }
         }
         else if (registry.players.has(b) && registry.environments.has(a))
@@ -161,15 +170,15 @@ void PhysicsSystem::handleStaticCollisions()
             else if (b_motion.position.y < a_motion.position.y) // If the player is on the ground
             {
                 player.on_ground = true;
-                b_motion.position.y = b_motion.position.y - a_motion.scale.y / 2.f;
+                b_motion.position.y = a_motion.position.y - a_motion.scale.y / 2.f - b_motion.scale.y / 2.f;
             }
             if (b_motion.position.x > a_motion.position.x) // If the player is right of the wall
             {
-                b_motion.position.x = b_motion.position.x + a_motion.scale.x / 2.f;
+                b_motion.position.x = a_motion.position.x + a_motion.scale.x / 2.f - b_motion.scale.x / 2.f;
             }
             else if (b_motion.position.x < a_motion.position.x) // If the player is left of the wall
             {
-                b_motion.position.x = b_motion.position.x - a_motion.scale.x / 2.f;
+                b_motion.position.x = a_motion.position.x - a_motion.scale.x / 2.f - b_motion.scale.x / 2.f;
             }
         }
     }
