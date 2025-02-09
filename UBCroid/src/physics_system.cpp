@@ -67,20 +67,17 @@ vec2 get_bounding_box(const Motion &motion)
 
 void PhysicsSystem::step()
 {
-    // Apply Gravity to all entities
     auto &motion_registry = registry.motions;
     for (uint i = 0; i < motion_registry.size(); i++)
     {
         Motion &motion = motion_registry.components[i];
-        Entity currentEntity = motion_registry.entities[i];
-
-        if (!registry.players.has(currentEntity))
-        {
-            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-        }
-
+        
+        // Update position based on velocity for all entities (including the player)
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
         motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-
+        
+        Entity currentEntity = motion_registry.entities[i];
+        // For players, apply gravity if the jump timer has expired
         if (registry.players.has(currentEntity))
         {
             Player &player = registry.players.get(currentEntity);
@@ -94,92 +91,111 @@ void PhysicsSystem::step()
             }
         }
     }
-
-    // check for collisions between all moving entities
+    
+    // Collision detection (using AABB)
     ComponentContainer<Motion> &motion_container = registry.motions;
     for (uint i = 0; i < motion_container.components.size(); i++)
     {
         Motion &motion_i = motion_container.components[i];
         Entity entity_i = motion_container.entities[i];
-
-        // note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
         for (uint j = i + 1; j < motion_container.components.size(); j++)
         {
             Motion &motion_j = motion_container.components[j];
             if (aabbCollides(motion_i, motion_j))
             {
                 Entity entity_j = motion_container.entities[j];
-                // Create a collisions event
-                // We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-                // CK: why the duplication, except to allow searching by entity_id
+                // Add collision event
                 registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-                // registry.collisions.emplace_with_duplicates(entity_j, entity_i);
             }
         }
     }
 }
 
+
 // for static collision(ground or wall)
 void PhysicsSystem::handleStaticCollisions()
 {
     ComponentContainer<Collision> &collision_container = registry.collisions;
+    
     for (uint i = 0; i < collision_container.components.size(); i++)
     {
-        Entity a = collision_container.entities[i];
-        Motion &a_motion = registry.motions.get(a);
-        Entity b = collision_container.components[i].other;
-        Motion &b_motion = registry.motions.get(b);
-
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        // PLAYER vs GROUND/WALL
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        if (registry.players.has(a) && registry.environments.has(b))
+        Entity entityA = collision_container.entities[i];
+        Entity entityB = collision_container.components[i].other;
+        
+        bool A_isPlayer = registry.players.has(entityA);
+        bool A_isEnv    = registry.environments.has(entityA);
+        bool B_isPlayer = registry.players.has(entityB);
+        bool B_isEnv    = registry.environments.has(entityB);
+        
+        if ((A_isPlayer && B_isEnv) || (B_isPlayer && A_isEnv))
         {
-            // GROUND COLLISION
-            Player &player = registry.players.get(a);
-            // If the player is below the ground
-            if (a_motion.position.y > b_motion.position.y)
+            Entity playerEntity, envEntity;
+            if (A_isPlayer)
             {
-                player.jump_timer = 0.f;
+                playerEntity = entityA;
+                envEntity    = entityB;
             }
-            // If the player is on the ground
-            else if (a_motion.position.y < b_motion.position.y)
-            {
-                player.on_ground = true;
-                a_motion.position.y = a_motion.position.y - a_motion.scale.y / 2.f;
-            }
-            // WALL COLLISION
-            // If the player is right of the wall
-            if (a_motion.position.x > b_motion.position.x)
-            {
-                a_motion.position.x = a_motion.position.x + a_motion.scale.x;
-            }
-            // If the player is left of the wall
             else
             {
-                a_motion.position.x = a_motion.position.x - a_motion.scale.x;
+                playerEntity = entityB;
+                envEntity    = entityA;
             }
-        }
-        else if (registry.players.has(b) && registry.environments.has(a))
-        {
-            Player &player = registry.players.get(b);
-            if (b_motion.position.y > a_motion.position.y) // If the player is below the ground
+            
+            Motion &playerMotion = registry.motions.get(playerEntity);
+            Motion &envMotion    = registry.motions.get(envEntity);
+            
+            float playerHalfW = fabs(playerMotion.scale.x) / 2.0f;
+            float playerHalfH = fabs(playerMotion.scale.y) / 2.0f;
+            float envHalfW    = fabs(envMotion.scale.x) / 2.0f;
+            float envHalfH    = fabs(envMotion.scale.y) / 2.0f;
+            
+            float playerLeft   = playerMotion.position.x - playerHalfW;
+            float playerRight  = playerMotion.position.x + playerHalfW;
+            float playerTop    = playerMotion.position.y - playerHalfH;
+            float playerBottom = playerMotion.position.y + playerHalfH;
+            
+            float envLeft   = envMotion.position.x - envHalfW;
+            float envRight  = envMotion.position.x + envHalfW;
+            float envTop    = envMotion.position.y - envHalfH;
+            float envBottom = envMotion.position.y + envHalfH;
+            
+            float overlapX = std::min(playerRight, envRight) - std::max(playerLeft, envLeft);
+            float overlapY = std::min(playerBottom, envBottom) - std::max(playerTop, envTop);
+            
+            if (overlapX > 0 && overlapY > 0)
             {
-                player.jump_timer = 0.f;
-            }
-            else if (b_motion.position.y < a_motion.position.y) // If the player is on the ground
-            {
-                player.on_ground = true;
-                b_motion.position.y = a_motion.position.y - a_motion.scale.y / 2.f - b_motion.scale.y / 2.f;
-            }
-            if (b_motion.position.x > a_motion.position.x) // If the player is right of the wall
-            {
-                b_motion.position.x = a_motion.position.x + a_motion.scale.x / 2.f - b_motion.scale.x / 2.f;
-            }
-            else if (b_motion.position.x < a_motion.position.x) // If the player is left of the wall
-            {
-                b_motion.position.x = a_motion.position.x - a_motion.scale.x / 2.f - b_motion.scale.x / 2.f;
+                if (overlapX < overlapY)
+                {
+                    if (playerMotion.position.x < envMotion.position.x)
+                    {
+                        playerMotion.position.x -= overlapX;
+                    }
+                    else
+                    {
+                        playerMotion.position.x += overlapX;
+                    }
+                    playerMotion.velocity.x = 0;
+                }
+                else
+                {
+                    if (playerMotion.position.y < envMotion.position.y)
+                    {
+                        playerMotion.position.y -= overlapY;
+                        playerMotion.velocity.y = 0;
+                        
+                        registry.players.get(playerEntity).on_ground = true;
+                        registry.players.get(playerEntity).jump_timer = 0.f;
+                    }
+                    else
+                    {
+                        playerMotion.position.y += overlapY;
+                        playerMotion.velocity.y = 0;
+                    }
+                }
             }
         }
     }
+    
+    // Clear collisions after processing
+    registry.collisions.clear();
 }

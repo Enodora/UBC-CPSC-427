@@ -318,102 +318,101 @@ bool WorldSystem::is_over() const
 // on key callback
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
-
-	// exit game w/ ESC
-	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE)
-	{
-		close_window();
-	}
-
-	// Resetting game
-	if (action == GLFW_RELEASE && key == GLFW_KEY_R)
-	{
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
-
-		restart_game();
-	}
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// PLAYER MOVEMENT
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	Entity &playerEntity = registry.players.entities[0]; // There is only one player
-
-	Player &player = registry.players.get(playerEntity);
-	Motion &motion = registry.motions.get(playerEntity);
-	float elapsed_s = elapsed_ms / 1000;
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
-	{
-		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		motion.position.x += motion.velocity.x * -1 * elapsed_s;
-	}
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_S)
-	{
-		std::cout << "Pressing S" << std::endl;
-	}
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
-	{
-		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		motion.position.x += motion.velocity.x * elapsed_s;
-	}
-
-	// Jump
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
-		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
-		bool isLeftPressed  = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
-		
-		float jumpImpulse = 2.0f * GRAVITY;  
-		
-		if (isRightPressed) {
-			motion.velocity.x = abs(PLAYER_VELOCITY); 
-			motion.velocity.y = -jumpImpulse;
-			motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		} else if (isLeftPressed) {
-			motion.velocity.x = -abs(PLAYER_VELOCITY); 
-			motion.velocity.y = -jumpImpulse;
-			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		} else {
-			if (motion.scale.x < 0) {
-				motion.velocity.x = -abs(PLAYER_VELOCITY);
-			} else {
-				motion.velocity.x = abs(PLAYER_VELOCITY);
-			}
-			motion.velocity.y = -jumpImpulse;
-		}
-		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
-		player.on_ground = false;
-	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
-	{
-		std::cout << "[DEBUG] Space key pressed" << std::endl;
-
-		if (!registry.players.entities.empty())
-		{
-			Entity player = registry.players.entities[0];
-			Motion &player_motion = registry.motions.get(player);
-
-			float bullet_speed = 300.0f;
-			vec2 bullet_velocity;
-			vec2 offset = vec2(0.0f);
-			float offsetAmount = 5.0f;
-
-			if (player_motion.scale.x < 0)
-			{
-				bullet_velocity = vec2(-bullet_speed, 0.0f);
-				offset = vec2(-offsetAmount, 0.0f);
-			}
-			else
-			{
-				bullet_velocity = vec2(bullet_speed, 0.0f);
-				offset = vec2(offsetAmount, 0.0f);
-			}
-
-			vec2 bullet_size = vec2(10.f, 10.f);
-			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity);
-		}
-	}
+    if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE)
+    {
+        close_window();
+    }
+    
+    if (action == GLFW_RELEASE && key == GLFW_KEY_R)
+    {
+        int w, h;
+        glfwGetWindowSize(window, &w, &h);
+        restart_game();
+    }
+    
+    Entity &playerEntity = registry.players.entities[0];
+    Player &player = registry.players.get(playerEntity);
+    Motion &motion = registry.motions.get(playerEntity);
+    
+    if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
+    {
+        motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+        motion.velocity.x = -PLAYER_VELOCITY;
+    }
+    else if (action == GLFW_RELEASE && key == GLFW_KEY_A)
+    {
+        if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
+            motion.velocity.x = 0;
+    }
+    
+    if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
+    {
+        motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+        motion.velocity.x = PLAYER_VELOCITY;
+    }
+    else if (action == GLFW_RELEASE && key == GLFW_KEY_D)
+    {
+        if (glfwGetKey(window, GLFW_KEY_A) != GLFW_PRESS)
+            motion.velocity.x = 0;
+    }
+    
+    if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground)
+    {
+        bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+        bool isLeftPressed  = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+        
+        float jumpImpulse = 2.0f * GRAVITY;  
+        
+        if (isRightPressed)
+        {
+            motion.velocity.x = PLAYER_VELOCITY;
+            motion.velocity.y = -jumpImpulse;
+            motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+        }
+        else if (isLeftPressed)
+        {
+            motion.velocity.x = -PLAYER_VELOCITY;
+            motion.velocity.y = -jumpImpulse;
+            motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+        }
+        else
+        {
+            motion.velocity.y = -jumpImpulse;
+        }
+        player.jump_timer = PLAYER_JUMP_TIMER_SEC;
+        player.on_ground = false;
+    }
+    
+    if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
+    {
+        std::cout << "[DEBUG] Space key pressed" << std::endl;
+        if (!registry.players.entities.empty())
+        {
+            Entity player = registry.players.entities[0];
+            Motion &player_motion = registry.motions.get(player);
+            
+            float bullet_speed = 300.0f;
+            vec2 bullet_velocity;
+            vec2 offset = vec2(0.0f);
+            float offsetAmount = 5.0f;
+            
+            if (player_motion.scale.x < 0)
+            {
+                bullet_velocity = vec2(-bullet_speed, 0.0f);
+                offset = vec2(-offsetAmount, 0.0f);
+            }
+            else
+            {
+                bullet_velocity = vec2(bullet_speed, 0.0f);
+                offset = vec2(offsetAmount, 0.0f);
+            }
+            
+            vec2 bullet_size = vec2(10.f, 10.f);
+            createProjectile(player_motion.position + offset, bullet_size, bullet_velocity);
+        }
+    }
 }
+
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)
 {

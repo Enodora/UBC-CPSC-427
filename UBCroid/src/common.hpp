@@ -52,7 +52,7 @@ const int PROJECTILE_DAMAGE = 10;
 extern float elapsed_ms;
 const int GRAVITY = 100;
 
-const int PLAYER_VELOCITY = 60;
+const int PLAYER_VELOCITY = 300;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
 const vec2 PLAYER_STARTING_POS = vec2{100, 100};
 
