@@ -33,8 +33,8 @@ class RenderSystem
 		textures_path("invaders/blue_1.png"),
 		textures_path("towers/tower01.png"),
 		textures_path("projectiles/gold_bubble.png"),
-		textures_path("towers/tower01.png"),
-		textures_path("towers/tower01.png")
+		textures_path("environment/black_box_60x60.png"),
+		textures_path("environment/black_box_60x60.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
