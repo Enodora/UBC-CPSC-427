@@ -250,7 +250,7 @@ void WorldSystem::handle_collisions()
 		{
 			registry.remove_all_components_of(a);
 		}
-		else if (registry.projectiles.has(b) && registry.enemies.has(a))
+		else if (registry.projectiles.has(b) && registry.environments.has(a))
 		{
 			registry.remove_all_components_of(b);
 		}
@@ -428,6 +428,8 @@ void WorldSystem::LoadLevel1()
 		createEnvironmentCell(vec2(x, rows - 1));
 	}
 	createEnvironmentCell(vec2{2, 6.5});
+
+	createEnvironmentCell(vec2{5, 8});
 
 	// wall
 	for (int y = 0; y < rows; y++)

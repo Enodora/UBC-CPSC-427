@@ -78,7 +78,6 @@ void PhysicsSystem::step()
                 Entity entity_j = motion_container.entities[j];
                 // Add collision event
                 registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-                std::cout << "Collided" << std::endl;
             }
         }
     }
