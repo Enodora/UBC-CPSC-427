@@ -152,9 +152,6 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 
 	// Set all states to default
 	restart_game();
-
-	// Spawn Player - Move this somewhere else later
-	createPlayer(renderer, PLAYER_STARTING_POS);
 }
 
 // Update our game world
@@ -208,21 +205,7 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-	int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
-	int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
-
-	// ground
-	for (int x = 0; x < colums; x++)
-	{
-		createEnvironmentCell(vec2(x, rows - 1));
-	}
-
-	// wall
-	for (int y = 0; y < rows; y++)
-	{
-		createEnvironmentCell(vec2(0, y));			// lett edge
-		createEnvironmentCell(vec2(colums - 1, y)); // right
-	}
+	LoadLevel1();
 }
 
 // Compute collisions between entities
@@ -318,67 +301,64 @@ bool WorldSystem::is_over() const
 // on key callback
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
-
-	// exit game w/ ESC
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE)
 	{
 		close_window();
 	}
 
-	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R)
 	{
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
-
 		restart_game();
 	}
 
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// PLAYER MOVEMENT
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	Entity &playerEntity = registry.players.entities[0]; // There is only one player
-
+	Entity &playerEntity = registry.players.entities[0];
 	Player &player = registry.players.get(playerEntity);
 	Motion &motion = registry.motions.get(playerEntity);
-	float elapsed_s = elapsed_ms / 1000;
+
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
 	{
 		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		motion.position.x += motion.velocity.x * -1 * elapsed_s;
+		motion.velocity.x = -PLAYER_VELOCITY;
 	}
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_S)
+	else if (action == GLFW_RELEASE && key == GLFW_KEY_A)
 	{
-		std::cout << "Pressing S" << std::endl;
+		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
+			motion.velocity.x = 0;
 	}
+
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
 	{
 		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		motion.position.x += motion.velocity.x * elapsed_s;
+		motion.velocity.x = PLAYER_VELOCITY;
+	}
+	else if (action == GLFW_RELEASE && key == GLFW_KEY_D)
+	{
+		if (glfwGetKey(window, GLFW_KEY_A) != GLFW_PRESS)
+			motion.velocity.x = 0;
 	}
 
-	// Jump
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground)
+	{
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
-		bool isLeftPressed  = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
-		
-		float jumpImpulse = 2.0f * GRAVITY;  
-		
-		if (isRightPressed) {
-			motion.velocity.x = abs(PLAYER_VELOCITY); 
-			motion.velocity.y = -jumpImpulse;
+		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+
+		if (isRightPressed)
+		{
+			motion.velocity.x = PLAYER_VELOCITY;
+			motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		} else if (isLeftPressed) {
-			motion.velocity.x = -abs(PLAYER_VELOCITY); 
-			motion.velocity.y = -jumpImpulse;
+		}
+		else if (isLeftPressed)
+		{
+			motion.velocity.x = -PLAYER_VELOCITY;
+			motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		} else {
-			if (motion.scale.x < 0) {
-				motion.velocity.x = -abs(PLAYER_VELOCITY);
-			} else {
-				motion.velocity.x = abs(PLAYER_VELOCITY);
-			}
-			motion.velocity.y = -jumpImpulse;
+		}
+		else
+		{
+			motion.velocity.y = PLAYER_JUMP_VELOCITY;
 		}
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
@@ -387,7 +367,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
 	{
 		std::cout << "[DEBUG] Space key pressed" << std::endl;
-
 		if (!registry.players.entities.empty())
 		{
 			Entity player = registry.players.entities[0];
@@ -430,4 +409,27 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
 	}
+}
+
+void WorldSystem::LoadLevel1()
+{
+	int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
+	int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
+
+	// ground
+	for (int x = 0; x < colums; x++)
+	{
+		createEnvironmentCell(vec2(x, rows - 1));
+	}
+	createEnvironmentCell(vec2{2, 6.5});
+
+	// wall
+	for (int y = 0; y < rows; y++)
+	{
+		createEnvironmentCell(vec2(0, y));			// lett edge
+		createEnvironmentCell(vec2(colums - 1, y)); // right
+	}
+
+	// Spawn Player - Move this somewhere else later
+	createPlayer(renderer, PLAYER_STARTING_POS);
 }

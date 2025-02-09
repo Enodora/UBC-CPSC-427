@@ -80,7 +80,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 
 	// Initialize the motion
 	auto &motion = registry.motions.emplace(entity);
-	motion.velocity = {PLAYER_VELOCITY, GRAVITY};
+	motion.velocity = {0.f, GRAVITY};
 	motion.position = position;
 	motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 	motion.angle = 0;
