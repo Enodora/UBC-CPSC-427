@@ -148,68 +148,61 @@ Entity createLine(vec2 position, vec2 scale)
 // to generate ground entities
 Entity createGround(vec2 pos, vec2 size)
 {
-    auto entity = Entity();
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = pos;
-    motion.scale = size;
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
-    
-    registry.renderRequests.insert(
-        entity,
-        {
-            TEXTURE_ASSET_ID::GROUND,   
-            EFFECT_ASSET_ID::TEXTURED, 
-            GEOMETRY_BUFFER_ID::SPRITE  
-        }
-    );
-    registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // green
-    registry.grounds.emplace(entity, Ground{});
-    return entity;
+	auto entity = Entity();
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = size;
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::GROUND,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+	registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // green
+	registry.grounds.emplace(entity, Ground{});
+	return entity;
 }
 
 // to generate wall entities
 Entity createWall(vec2 pos, vec2 size)
 {
-    auto entity = Entity();
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = pos;
-    motion.scale = size;
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
-    
-    registry.renderRequests.insert(
-        entity,
-        {
-            TEXTURE_ASSET_ID::Wall,
-            EFFECT_ASSET_ID::TEXTURED,  
-            GEOMETRY_BUFFER_ID::SPRITE  
-        }
-    );
-    registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // gray
-    registry.walls.emplace(entity, Wall{});
-    return entity;
+	auto entity = Entity();
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = size;
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::Wall,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+	registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // gray
+	registry.walls.emplace(entity, Wall{});
+	return entity;
 }
 
 // to calculate the center position of a cell from grid coordinates (tile coordinates)
 vec2 gridCellCenter(vec2 gridPos)
 {
-    float centerX = gridPos.x * GRID_CELL_WIDTH_PX + GRID_CELL_WIDTH_PX / 2.0f;
-    float centerY = gridPos.y * GRID_CELL_HEIGHT_PX + GRID_CELL_HEIGHT_PX / 2.0f;
-    return vec2(centerX, centerY);
+	float centerX = gridPos.x * GRID_CELL_WIDTH_PX + GRID_CELL_WIDTH_PX / 2.0f;
+	float centerY = gridPos.y * GRID_CELL_HEIGHT_PX + GRID_CELL_HEIGHT_PX / 2.0f;
+	return vec2(centerX, centerY);
 }
-
 
 Entity createWallCell(vec2 gridPos)
 {
-    vec2 centerPos = gridCellCenter(gridPos);
-    vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
-    return createWall(centerPos, cellSize);
+	vec2 centerPos = gridCellCenter(gridPos);
+	vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
+	return createWall(centerPos, cellSize);
 }
 
 Entity createGroundCell(vec2 gridPos)
 {
-    vec2 centerPos = gridCellCenter(gridPos);
-    vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
-    return createGround(centerPos, cellSize);
+	vec2 centerPos = gridCellCenter(gridPos);
+	vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
+	return createGround(centerPos, cellSize);
 }

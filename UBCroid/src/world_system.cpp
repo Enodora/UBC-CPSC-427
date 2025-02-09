@@ -213,44 +213,46 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-    int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
-    int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
-    
-    // ground
-    for (int x = 0; x < colums; x++) {
-        createGroundCell(vec2(x, rows - 1));
-    }
-    
-    // wall
-    for (int y = 0; y < rows; y++) {
-        createWallCell(vec2(0, y));           // lett edge
-        createWallCell(vec2(colums - 1, y));      // right
-    }
+	int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
+	int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
 
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: create grid lines
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	int grid_line_width = GRID_LINE_WIDTH_PX;
-
-	// create grid lines if they do not already exist
-	if (grid_lines.size() == 0)
+	// ground
+	for (int x = 0; x < colums; x++)
 	{
-		// vertical lines
-		int cell_width = GRID_CELL_WIDTH_PX;
-		for (int col = 0; col < 14 + 1; col++)
-		{
-			// width of 2 to make the grid easier to see
-			grid_lines.push_back(createGridLine(vec2(col * cell_width, 0), vec2(grid_line_width, 2 * WINDOW_HEIGHT_PX)));
-		}
-
-		// horizontal lines
-		int cell_height = GRID_CELL_HEIGHT_PX;
-		for (int col = 0; col < 10 + 1; col++)
-		{
-			// width of 2 to make the grid easier to see
-			grid_lines.push_back(createGridLine(vec2(0, col * cell_height), vec2(2 * WINDOW_WIDTH_PX, grid_line_width)));
-		}
+		createGroundCell(vec2(x, rows - 1));
 	}
+
+	// wall
+	for (int y = 0; y < rows; y++)
+	{
+		createWallCell(vec2(0, y));			 // lett edge
+		createWallCell(vec2(colums - 1, y)); // right
+	}
+
+	// // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// // TODO A1: create grid lines
+	// // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// int grid_line_width = GRID_LINE_WIDTH_PX;
+
+	// // create grid lines if they do not already exist
+	// if (grid_lines.size() == 0)
+	// {
+	// 	// vertical lines
+	// 	int cell_width = GRID_CELL_WIDTH_PX;
+	// 	for (int col = 0; col < 14 + 1; col++)
+	// 	{
+	// 		// width of 2 to make the grid easier to see
+	// 		grid_lines.push_back(createGridLine(vec2(col * cell_width, 0), vec2(grid_line_width, 2 * WINDOW_HEIGHT_PX)));
+	// 	}
+
+	// 	// horizontal lines
+	// 	int cell_height = GRID_CELL_HEIGHT_PX;
+	// 	for (int col = 0; col < 10 + 1; col++)
+	// 	{
+	// 		// width of 2 to make the grid easier to see
+	// 		grid_lines.push_back(createGridLine(vec2(0, col * cell_height), vec2(2 * WINDOW_WIDTH_PX, grid_line_width)));
+	// 	}
+	// }
 }
 
 // Compute collisions between entities
@@ -261,34 +263,39 @@ void WorldSystem::handle_collisions()
 	// TODO A1: Loop over all collisions detected by the physics system
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	ComponentContainer<Collision> &collision_container = registry.collisions;
-	for (uint i = 0; i < collision_container.components.size(); i++) {
+	for (uint i = 0; i < collision_container.components.size(); i++)
+	{
 		Entity a = collision_container.entities[i];
 		Entity b = collision_container.components[i].other;
-		
+
 		// projectile vs enemy
-		if (registry.projectiles.has(a) && registry.enemies.has(b)) {
+		if (registry.projectiles.has(a) && registry.enemies.has(b))
+		{
 
 			Projectile &proj = registry.projectiles.get(a);
 			Enemy &enemy = registry.enemies.get(b);
 			enemy.health -= proj.damage;
 			registry.remove_all_components_of(a);
 
-			if (enemy.health <= 0) {
+			if (enemy.health <= 0)
+			{
 				registry.remove_all_components_of(b);
 			}
-
-		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
+		}
+		else if (registry.projectiles.has(b) && registry.enemies.has(a))
+		{
 
 			Projectile &proj = registry.projectiles.get(b);
 			Enemy &enemy = registry.enemies.get(a);
 			enemy.health -= proj.damage;
 			registry.remove_all_components_of(b);
 
-			if (enemy.health <= 0) {
+			if (enemy.health <= 0)
+			{
 				registry.remove_all_components_of(a);
 			}
 		}
-		
+
 		// projectile vs player
 		if (registry.projectiles.has(a) && registry.players.has(b))
 		{
@@ -297,36 +304,43 @@ void WorldSystem::handle_collisions()
 			player.health -= proj.damage;
 			registry.remove_all_components_of(a);
 
-			if (player.health <= 0) {
+			if (player.health <= 0)
+			{
 				registry.remove_all_components_of(b);
 			}
-
-		} else if (registry.projectiles.has(b) && registry.players.has(a)) {
+		}
+		else if (registry.projectiles.has(b) && registry.players.has(a))
+		{
 			Projectile &proj = registry.projectiles.get(b);
 			Player &player = registry.players.get(a);
 			player.health -= proj.damage;
 			registry.remove_all_components_of(b);
 
-			if (player.health <= 0) {
+			if (player.health <= 0)
+			{
 				registry.remove_all_components_of(b);
 			}
-
 		}
-		
+
 		// player vs enemy
-		if (registry.players.has(a) && registry.enemies.has(b)) {
+		if (registry.players.has(a) && registry.enemies.has(b))
+		{
 			Player &player = registry.players.get(a);
 			player.health -= 10;
-
-		} else if (registry.players.has(b) && registry.enemies.has(a)) {
+		}
+		else if (registry.players.has(b) && registry.enemies.has(a))
+		{
 			Player &player = registry.players.get(b);
 			player.health -= 10;
 		}
-		
+
 		// projectile vs wall
-		if (registry.projectiles.has(a) && registry.walls.has(b)) {
+		if (registry.projectiles.has(a) && registry.walls.has(b))
+		{
 			registry.remove_all_components_of(a);
-		} else if (registry.projectiles.has(b) && registry.walls.has(a)) {
+		}
+		else if (registry.projectiles.has(b) && registry.walls.has(a))
+		{
 			registry.remove_all_components_of(b);
 		}
 	}
@@ -373,11 +387,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		motion.position.x += motion.velocity.x * -1 * elapsed_s;
 	}
-	else if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_S)
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_S)
 	{
 		std::cout << "Pressing S" << std::endl;
 	}
-	else if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
 	{
 		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		motion.position.x += motion.velocity.x * elapsed_s;
@@ -393,24 +407,28 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
 	{
-		if(!registry.players.entities.empty()) {
+		if (!registry.players.entities.empty())
+		{
 			Entity player = registry.players.entities[0];
 			Motion &player_motion = registry.motions.get(player);
 
-			float bullet_speed = 300.0f;  // we should discuss this later
+			float bullet_speed = 300.0f; // we should discuss this later
 			vec2 bullet_velocity;
 
-			if (player_motion.scale.x < 0) {
-				//left
+			if (player_motion.scale.x < 0)
+			{
+				// left
 				bullet_velocity = vec2(-bullet_speed, 0.0f);
-			} else {
-				//right
+			}
+			else
+			{
+				// right
 				bullet_velocity = vec2(bullet_speed, 0.0f);
 			}
-			
+
 			vec2 bullet_size = vec2(10.f, 10.0f);
 
-			createProjectile(player_motion.position, bullet_size, bullet_velocity); 
+			createProjectile(player_motion.position, bullet_size, bullet_velocity);
 		}
 	}
 }
