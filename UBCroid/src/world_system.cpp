@@ -377,28 +377,31 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
 	{
+		std::cout << "[DEBUG] Space key pressed" << std::endl;
+
 		if (!registry.players.entities.empty())
 		{
 			Entity player = registry.players.entities[0];
 			Motion &player_motion = registry.motions.get(player);
 
-			float bullet_speed = 300.0f; // we should discuss this later
+			float bullet_speed = 300.0f;
 			vec2 bullet_velocity;
+			vec2 offset = vec2(0.0f);
+			float offsetAmount = 5.0f;
 
 			if (player_motion.scale.x < 0)
 			{
-				// left
 				bullet_velocity = vec2(-bullet_speed, 0.0f);
+				offset = vec2(-offsetAmount, 0.0f);
 			}
 			else
 			{
-				// right
 				bullet_velocity = vec2(bullet_speed, 0.0f);
+				offset = vec2(offsetAmount, 0.0f);
 			}
 
-			vec2 bullet_size = vec2(10.f, 10.0f);
-
-			createProjectile(player_motion.position, bullet_size, bullet_velocity);
+			vec2 bullet_size = vec2(10.f, 10.f);
+			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity);
 		}
 	}
 }

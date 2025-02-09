@@ -117,10 +117,19 @@ void PhysicsSystem::step()
     for (uint i = 0; i < motion_registry.size(); i++)
     {
         Motion &motion = motion_registry.components[i];
-        if (registry.players.has(motion_registry.entities[i])) // For when player is jumping
+        Entity currentEntity = motion_registry.entities[i];
+
+        if (!registry.players.has(currentEntity))
         {
-            Player &player = registry.players.get(motion_registry.entities[i]);
-            if (player.jump_timer <= 0 && !player.on_ground)
+            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        }
+
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+
+        if (registry.players.has(currentEntity))
+        {
+            Player &player = registry.players.get(currentEntity);
+            if (player.jump_timer <= 0)
             {
                 motion.velocity.y = GRAVITY;
             }
@@ -129,7 +138,6 @@ void PhysicsSystem::step()
                 player.jump_timer -= elapsed_ms / 1000.f;
             }
         }
-        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
     }
 
     // check for collisions between all moving entities

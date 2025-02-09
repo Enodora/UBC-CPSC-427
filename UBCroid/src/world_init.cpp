@@ -115,11 +115,24 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity)
 {
 	auto entity = Entity();
 
-	// TODO: projectile
-	// TODO: motion
-	// TODO: renderRequests
+	Motion &motion = registry.motions.emplace(entity);
+    motion.position = pos;
+    motion.scale = size;
+    motion.velocity = velocity;
+    motion.angle = 0.f; 
 
-	return entity;
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::PROJECTILE,
+            EFFECT_ASSET_ID::TEXTURED,
+            GEOMETRY_BUFFER_ID::SPRITE
+		}
+    );
+
+	registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE});
+
+    return entity;
 }
 
 Entity createLine(vec2 position, vec2 scale)
