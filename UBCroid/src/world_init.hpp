@@ -13,7 +13,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position);
 void removeTower(vec2 position);
 
 // projectile
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity);
+Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shoyBy);
 
 // grid lines to show tile positions
 Entity createGridLine(vec2 start_pos, vec2 end_pos);

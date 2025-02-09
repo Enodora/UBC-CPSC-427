@@ -111,7 +111,7 @@ void removeTower(vec2 position)
 	}
 }
 
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity)
+Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy)
 {
 	auto entity = Entity();
 
@@ -127,7 +127,7 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity)
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
-	registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE});
+	registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE, shotBy});
 
 	return entity;
 }

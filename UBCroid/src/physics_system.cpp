@@ -149,7 +149,4 @@ void PhysicsSystem::handleStaticCollisions()
             }
         }
     }
-
-    // Clear collisions after processing
-    registry.collisions.clear();
 }

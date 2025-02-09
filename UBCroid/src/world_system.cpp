@@ -259,6 +259,10 @@ void WorldSystem::handle_collisions()
 		if (registry.projectiles.has(a) && registry.players.has(b))
 		{
 			Projectile &proj = registry.projectiles.get(a);
+			if (proj.shotBy == 0)
+			{
+				continue;
+			}
 			Player &player = registry.players.get(b);
 			player.health -= proj.damage;
 			registry.remove_all_components_of(a);
@@ -271,6 +275,10 @@ void WorldSystem::handle_collisions()
 		else if (registry.projectiles.has(b) && registry.players.has(a))
 		{
 			Projectile &proj = registry.projectiles.get(b);
+			if (proj.shotBy == 0)
+			{
+				continue;
+			}
 			Player &player = registry.players.get(a);
 			player.health -= proj.damage;
 			registry.remove_all_components_of(b);
@@ -395,7 +403,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			}
 
 			vec2 bullet_size = vec2(10.f, 10.f);
-			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity);
+			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0);
 		}
 	}
 }
