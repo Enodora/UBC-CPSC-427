@@ -32,60 +32,6 @@ bool aabbCollides(const Motion &m1, const Motion &m2)
     }
 }
 
-// collision detection with static objects, wall/ground
-void handleStaticCollisions()
-{
-    // ground collision
-    for (Entity dynamicEntity : registry.motions.entities)
-    {
-        if (!registry.grounds.has(dynamicEntity) && !registry.walls.has(dynamicEntity))
-        {
-            Motion &dybamicMotion = registry.motions.get(dynamicEntity);
-
-            for (Entity groundEntity : registry.grounds.entities)
-            {
-                Motion &groundMotion = registry.motions.get(groundEntity);
-                if (aabbCollides(dybamicMotion, groundMotion))
-                {
-                    float groundTop = groundMotion.position.y - fabs(groundMotion.scale.y) / 2.0f;
-                    float dynHalfHeight = fabs(dybamicMotion.scale.y) / 2.0f;
-                    if (dybamicMotion.position.y + dynHalfHeight > groundTop)
-                    {
-                        dybamicMotion.position.y = groundTop - dynHalfHeight;
-                        dybamicMotion.velocity.y = 0;
-                    }
-                }
-            }
-
-            // wall collision
-            for (Entity wallEntity : registry.walls.entities)
-            {
-                Motion &wallMotion = registry.motions.get(wallEntity);
-                if (aabbCollides(dybamicMotion, wallMotion))
-                {
-                    float wallLeft = wallMotion.position.x - fabs(wallMotion.scale.x) / 2.0f;
-                    float wallRight = wallMotion.position.x + fabs(wallMotion.scale.x) / 2.0f;
-                    float dynHalfWidth = fabs(dybamicMotion.scale.x) / 2.0f;
-
-                    // left side collision
-                    if (dybamicMotion.position.x < wallMotion.position.x && (dybamicMotion.position.x + dynHalfWidth > wallLeft))
-                    {
-                        dybamicMotion.position.x = wallLeft - dynHalfWidth;
-                        dybamicMotion.velocity.x = 0;
-                    }
-
-                    // right side collision
-                    else if (dybamicMotion.position.x > wallMotion.position.x && (dybamicMotion.position.x - dynHalfWidth < wallRight))
-                    {
-                        dybamicMotion.position.x = wallRight + dynHalfWidth;
-                        dybamicMotion.velocity.x = 0;
-                    }
-                }
-            }
-        }
-    }
-}
-
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion &motion)
 {
@@ -176,60 +122,54 @@ void PhysicsSystem::handleStaticCollisions()
         Motion &b_motion = registry.motions.get(b);
 
         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        // PLAYER vs GROUND
+        // PLAYER vs GROUND/WALL
         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        if (registry.players.has(a) && registry.grounds.has(b))
+        if (registry.players.has(a) && registry.environments.has(b))
         {
+            // GROUND COLLISION
             Player &player = registry.players.get(a);
-            if (a_motion.position.y > b_motion.position.y) // If the player is below the ground
+            // If the player is below the ground
+            if (a_motion.position.y > b_motion.position.y)
             {
                 player.jump_timer = 0.f;
             }
-            else // If the player is on the ground
+            // If the player is on the ground
+            else if (a_motion.position.y < b_motion.position.y)
             {
                 player.on_ground = true;
                 a_motion.position.y = b_motion.position.y - b_motion.scale.y / 2.f;
             }
+            // WALL COLLISION
+            // If the player is right of the wall
+            if (a_motion.position.x > b_motion.position.x)
+            {
+                a_motion.position.x = b_motion.position.x + b_motion.scale.x;
+            }
+            // If the player is left of the wall
+            else
+            {
+                a_motion.position.x = b_motion.position.x - b_motion.scale.x;
+            }
         }
-        else if (registry.players.has(b) && registry.grounds.has(a))
+        else if (registry.players.has(b) && registry.environments.has(a))
         {
-            std::cout << "Colliding with a ground player b" << std::endl;
             Player &player = registry.players.get(b);
             if (b_motion.position.y > a_motion.position.y) // If the player is below the ground
             {
                 player.jump_timer = 0.f;
             }
-            else // If the player is on the ground
+            else if (b_motion.position.y < a_motion.position.y) // If the player is on the ground
             {
-                std::cout << "If the player is on the ground" << std::endl;
                 player.on_ground = true;
-                b_motion.position.y = a_motion.position.y - a_motion.scale.y / 2.f;
+                b_motion.position.y = b_motion.position.y - a_motion.scale.y / 2.f;
             }
-        }
-
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        // PLAYER vs WALL
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        if (registry.players.has(a) && registry.walls.has(b))
-        {
-            if (a_motion.position.x > b_motion.position.x) // If the player is right of the wall
-            {
-                a_motion.position.x = b_motion.position.x + b_motion.scale.x;
-            }
-            else // If the player is left of the wall
-            {
-                a_motion.position.x = b_motion.position.x - b_motion.scale.x;
-            }
-        }
-        else if (registry.players.has(b) && registry.walls.has(a))
-        {
             if (b_motion.position.x > a_motion.position.x) // If the player is right of the wall
             {
-                b_motion.position.x = a_motion.position.x + a_motion.scale.x / 2.f;
+                b_motion.position.x = b_motion.position.x + a_motion.scale.x / 2.f;
             }
-            else // If the player is left of the wall
+            else if (b_motion.position.x < a_motion.position.x) // If the player is left of the wall
             {
-                b_motion.position.x = a_motion.position.x - a_motion.scale.x / 2.f;
+                b_motion.position.x = b_motion.position.x - a_motion.scale.x / 2.f;
             }
         }
     }

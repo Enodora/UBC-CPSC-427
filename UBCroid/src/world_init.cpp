@@ -116,23 +116,20 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity)
 	auto entity = Entity();
 
 	Motion &motion = registry.motions.emplace(entity);
-    motion.position = pos;
-    motion.scale = size;
-    motion.velocity = velocity;
-    motion.angle = 0.f; 
+	motion.position = pos;
+	motion.scale = size;
+	motion.velocity = velocity;
+	motion.angle = 0.f;
 
-    registry.renderRequests.insert(
-        entity,
-        {
-            TEXTURE_ASSET_ID::PROJECTILE,
-            EFFECT_ASSET_ID::TEXTURED,
-            GEOMETRY_BUFFER_ID::SPRITE
-		}
-    );
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::PROJECTILE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE});
 
-    return entity;
+	return entity;
 }
 
 Entity createLine(vec2 position, vec2 scale)
@@ -158,8 +155,8 @@ Entity createLine(vec2 position, vec2 scale)
 	return entity;
 }
 
-// to generate ground entities
-Entity createGround(vec2 pos, vec2 size)
+// to generate static environmental objects as entities
+Entity createEnvironment(vec2 pos, vec2 size)
 {
 	auto entity = Entity();
 	Motion &motion = registry.motions.emplace(entity);
@@ -174,27 +171,7 @@ Entity createGround(vec2 pos, vec2 size)
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 	registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // green
-	registry.grounds.emplace(entity, Ground{});
-	return entity;
-}
-
-// to generate wall entities
-Entity createWall(vec2 pos, vec2 size)
-{
-	auto entity = Entity();
-	Motion &motion = registry.motions.emplace(entity);
-	motion.position = pos;
-	motion.scale = size;
-	motion.velocity = vec2(0, 0);
-	motion.angle = 0.f;
-
-	registry.renderRequests.insert(
-		entity,
-		{TEXTURE_ASSET_ID::Wall,
-		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE});
-	registry.colors.emplace(entity, vec3(0.5f, 0.5f, 0.5f)); // gray
-	registry.walls.emplace(entity, Wall{});
+	registry.environments.emplace(entity, Environment{});
 	return entity;
 }
 
@@ -206,16 +183,9 @@ vec2 gridCellCenter(vec2 gridPos)
 	return vec2(centerX, centerY);
 }
 
-Entity createWallCell(vec2 gridPos)
+Entity createEnvironmentCell(vec2 gridPos)
 {
 	vec2 centerPos = gridCellCenter(gridPos);
 	vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
-	return createWall(centerPos, cellSize);
-}
-
-Entity createGroundCell(vec2 gridPos)
-{
-	vec2 centerPos = gridCellCenter(gridPos);
-	vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
-	return createGround(centerPos, cellSize);
+	return createEnvironment(centerPos, cellSize);
 }

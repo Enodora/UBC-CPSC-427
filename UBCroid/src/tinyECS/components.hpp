@@ -108,11 +108,7 @@ struct Mesh
 	std::vector<uint16_t> vertex_indices;
 };
 
-struct Ground
-{
-};
-
-struct Wall
+struct Environment
 {
 };
 

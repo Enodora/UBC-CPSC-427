@@ -214,14 +214,14 @@ void WorldSystem::restart_game()
 	// ground
 	for (int x = 0; x < colums; x++)
 	{
-		createGroundCell(vec2(x, rows - 1));
+		createEnvironmentCell(vec2(x, rows - 1));
 	}
 
 	// wall
 	for (int y = 0; y < rows; y++)
 	{
-		createWallCell(vec2(0, y));			 // lett edge
-		createWallCell(vec2(colums - 1, y)); // right
+		createEnvironmentCell(vec2(0, y));			// lett edge
+		createEnvironmentCell(vec2(colums - 1, y)); // right
 	}
 }
 
@@ -302,16 +302,6 @@ void WorldSystem::handle_collisions()
 		{
 			Player &player = registry.players.get(b);
 			player.health -= 10;
-		}
-
-		// projectile vs wall
-		if (registry.projectiles.has(a) && registry.walls.has(b))
-		{
-			registry.remove_all_components_of(a);
-		}
-		else if (registry.projectiles.has(b) && registry.walls.has(a))
-		{
-			registry.remove_all_components_of(b);
 		}
 	}
 
@@ -408,7 +398,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)
 {
-
 	// record the current mouse position
 	mouse_pos_x = mouse_position.x;
 	mouse_pos_y = mouse_position.y;
