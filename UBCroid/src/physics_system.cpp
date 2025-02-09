@@ -163,23 +163,24 @@ void PhysicsSystem::handleStaticCollisions()
         else if (registry.players.has(b) && registry.environments.has(a))
         {
             Player &player = registry.players.get(b);
-            if (b_motion.position.y > a_motion.position.y) // If the player is below the ground
+            if ((b_motion.position.y) > a_motion.position.y + a_motion.scale.y) // If the player is below the ground
             {
                 player.jump_timer = 0.f;
             }
-            else if (b_motion.position.y < a_motion.position.y) // If the player is on the ground
+            else if ((b_motion.position.y + b_motion.scale.y) < a_motion.position.y) // If the player is on the ground
             {
                 player.on_ground = true;
                 b_motion.position.y = a_motion.position.y - a_motion.scale.y / 2.f - b_motion.scale.y / 2.f;
             }
-            if (b_motion.position.x > a_motion.position.x) // If the player is right of the wall
+            if (b_motion.position.x > a_motion.position.x + a_motion.scale.x) // If the player is right of the wall
             {
-                b_motion.position.x = a_motion.position.x + a_motion.scale.x / 2.f - b_motion.scale.x / 2.f;
+                std::cout << "colling with wall on the left" << std::endl;
+                b_motion.position.x = a_motion.position.x + a_motion.scale.x;
             }
-            else if (b_motion.position.x < a_motion.position.x) // If the player is left of the wall
-            {
-                b_motion.position.x = a_motion.position.x - a_motion.scale.x / 2.f - b_motion.scale.x / 2.f;
-            }
+            // else if (b_motion.position.x < a_motion.position.x) // If the player is left of the wall
+            // {
+            //     b_motion.position.x = a_motion.scale.x - b_motion.scale.x;
+            // }
         }
     }
 }
