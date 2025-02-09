@@ -358,9 +358,28 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// Jump
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) // OnGround bool needed here
-	{
-		motion.velocity.y *= -2.0f;
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
+		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+		bool isLeftPressed  = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+		
+		float jumpImpulse = 2.0f * GRAVITY;  
+		
+		if (isRightPressed) {
+			motion.velocity.x = abs(PLAYER_VELOCITY); 
+			motion.velocity.y = -jumpImpulse;
+			motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+		} else if (isLeftPressed) {
+			motion.velocity.x = -abs(PLAYER_VELOCITY); 
+			motion.velocity.y = -jumpImpulse;
+			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+		} else {
+			if (motion.scale.x < 0) {
+				motion.velocity.x = -abs(PLAYER_VELOCITY);
+			} else {
+				motion.velocity.x = abs(PLAYER_VELOCITY);
+			}
+			motion.velocity.y = -jumpImpulse;
+		}
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
 	}
