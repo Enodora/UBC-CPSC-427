@@ -172,7 +172,6 @@ void PhysicsSystem::handleStaticCollisions()
         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         if (registry.players.has(a) && registry.grounds.has(b))
         {
-            std::cout << "Colliding with a ground player a" << std::endl;
             Player &player = registry.players.get(a);
             if (a_motion.position.y > b_motion.position.y) // If the player is below the ground
             {
