@@ -82,3 +82,5 @@ struct Transform
 };
 
 bool gl_has_errors();
+
+bool aabbCollides(const Motion &m1, const Motion &m2);
