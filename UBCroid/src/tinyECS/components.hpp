@@ -31,6 +31,7 @@ struct Item
 struct Projectile
 {
 	int damage;
+	int shotBy; // 0: Player 1: Enemy
 };
 
 // used for Entities that cause damage

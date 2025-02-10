@@ -99,7 +99,6 @@ void PhysicsSystem::step()
                 
                 // Add collision event
                 registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-                // std::cout << "Collided" << std::endl;
             }
             // }if (collides(motion_i, motion_j) && ((registry.enemies.has(entity_i) && (registry.players.has(entity_j))) || (registry.enemies.has(entity_j) && (registry.players.has(entity_i)))))
 			// {   std::cout << "Collided" << std::endl;
@@ -185,7 +184,4 @@ void PhysicsSystem::handleStaticCollisions()
             }
         }
     }
-
-    // Clear collisions after processing
-    //registry.collisions.clear();
 }
