@@ -172,24 +172,24 @@ Entity createEnvironment(vec2 pos, vec2 size)
 		{TEXTURE_ASSET_ID::GROUND,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
-	registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // green
+	// registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // green
 	registry.environments.emplace(entity, Environment{});
 	return entity;
 }
 
-// to calculate the center position of a cell from grid coordinates (tile coordinates)
+// for calculation of grid cell centers for environmental blocks
 vec2 gridCellCenter(vec2 gridPos)
 {
-	float centerX = gridPos.x * GRID_CELL_WIDTH_PX + GRID_CELL_WIDTH_PX / 2.0f;
-	float centerY = gridPos.y * GRID_CELL_HEIGHT_PX + GRID_CELL_HEIGHT_PX / 2.0f;
-	return vec2(centerX, centerY);
+	float centerX = gridPos.x * ENV_BLOCK_WIDTH_PX + ENV_BLOCK_WIDTH_PX / 2.0f;
+    float centerY = gridPos.y * ENV_BLOCK_HEIGHT_PX + ENV_BLOCK_HEIGHT_PX / 2.0f;
+    return vec2(centerX, centerY);
 }
 
 Entity createEnvironmentCell(vec2 gridPos)
 {
-	vec2 centerPos = gridCellCenter(gridPos);
-	vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
-	return createEnvironment(centerPos, cellSize);
+	vec2 centerPos = gridCellCenter(gridPos); 
+    vec2 cellSize = vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX);
+    return createEnvironment(centerPos, cellSize);
 }
 
 Entity createHealthBar(float healthPercentage)

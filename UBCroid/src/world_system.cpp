@@ -484,31 +484,36 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	}
 }
 
-// 14×10 grid (14 columns wide, 10 rows high)
 void WorldSystem::LoadLevel1()
 {
-	int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX; // 840 / 60 = 14
-	int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX; // 600 / 60 = 10
+	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;    // 720 / 60 = 12
 
-	// ground
-	for (int x = 0; x < colums; x++)
-	{
-		createEnvironmentCell(vec2(x, rows - 1));
+	// ceiling
+    for (int x = 0; x < columns; x++)
+    {
+        createEnvironmentCell(vec2(x, 0));  
 	}
-	createEnvironmentCell(vec2{2, 6.5});
 
-	createEnvironmentCell(vec2{5, 8});
+    // ground
+    for (int x = 0; x < columns; x++)
+    {
+        createEnvironmentCell(vec2(x, rows - 1));  
+    }
 
-	// wall
-	for (int y = 0; y < rows; y++)
-	{
-		createEnvironmentCell(vec2(0, y));			// left edge
-		createEnvironmentCell(vec2(colums - 1, y)); // right
+    // wall
+	for (int y = 0; y < rows; y++) {
+		createEnvironmentCell (vec2(0, y)); // left
+		createEnvironmentCell(vec2(columns - 1, y)); // right
 	}
 	
+	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
 		createEnemy(renderer, data[0], data[1], data[2]);
 	}
+
+	createEnvironmentCell(vec2{2, 6.5});
+	createEnvironmentCell(vec2{5, 8});
 
 	// Spawn Player - Move this somewhere else later
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
