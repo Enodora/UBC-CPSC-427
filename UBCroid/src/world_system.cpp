@@ -157,7 +157,53 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 // Update our game world
 bool WorldSystem::step()
 {
+	if (isGameOver) {
+		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
+			ScreenState& screen = registry.screenStates.components[0];
+			if (screen.darken_screen_factor < 0.7f) {
+				screen.darken_screen_factor += 0.003f;
+			}
+		}
+		return true;
+	}
+	Entity &playerEntity = registry.players.entities[0];
+	Player &player = registry.players.get(playerEntity);
+	if(player.health <= 0){
+		isGameOver = true;
+	
+			for (Entity i : registry.enemies.entities) {
+				registry.motions.get(i).velocity = {0.f, 0.f};
+			}
+			for (Entity p : registry.projectiles.entities) {
+				registry.motions.get(p).velocity = {0.f, 0.f};
+			}
 
+			return true;
+		}
+	
+	// Check for game over condition
+	// for (Entity invader : registry.invaders.entities) {
+	// 	Motion& invader_motion = registry.motions.get(invader);
+	// 	if (invader_motion.position.x > WINDOW_WIDTH_PX) {
+	// 		isGameOver = true;
+	
+	// 		// Stop all invaders
+	// 		for (Entity i : registry.invaders.entities) {
+	// 			registry.motions.get(i).velocity = {0.f, 0.f};
+	// 		}
+	// 		// Stop all projectiles
+	// 		for (Entity p : registry.projectiles.entities) {
+	// 			registry.motions.get(p).velocity = {0.f, 0.f};
+	// 		}
+	// 		// Disable all towers
+	// 		for (Entity t : registry.towers.entities) {
+	// 			registry.towers.get(t).timer_ms = 999999.f;
+	// 		}
+	
+	// 		return true;
+	// 	}
+	// }
+	
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
@@ -182,7 +228,8 @@ bool WorldSystem::step()
 				registry.remove_all_components_of(motions_registry.entities[i]);
 		}
 	}
-
+	ScreenState &screen = registry.screenStates.components[0];
+	screen.darken_screen_factor = -1;
 	return true;
 }
 
@@ -191,7 +238,7 @@ void WorldSystem::restart_game()
 {
 
 	std::cout << "Restarting..." << std::endl;
-
+	isGameOver = false;
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
@@ -212,11 +259,11 @@ void WorldSystem::restart_game()
 void WorldSystem::handle_collisions()
 {
 	ComponentContainer<Collision> &collision_container = registry.collisions;
+
 	for (uint i = 0; i < collision_container.components.size(); i++)
 	{
 		Entity a = collision_container.entities[i];
 		Entity b = collision_container.components[i].other;
-
 		// projectile vs enemy - Friendly fire is on
 		if (registry.projectiles.has(a) && registry.enemies.has(b))
 		{
@@ -267,10 +314,7 @@ void WorldSystem::handle_collisions()
 			player.health -= proj.damage;
 			registry.remove_all_components_of(a);
 
-			if (player.health <= 0)
-			{
-				registry.remove_all_components_of(b);
-			}
+			 
 		}
 		else if (registry.projectiles.has(b) && registry.players.has(a))
 		{
@@ -293,12 +337,25 @@ void WorldSystem::handle_collisions()
 		if (registry.players.has(a) && registry.enemies.has(b))
 		{
 			Player &player = registry.players.get(a);
-			player.health -= 10;
+			if (player.health >= 10){
+				player.health -= 10;
+			}
+			Entity healthBar = registry.healthBar.entities[0];
+			Motion &healthBar_motion = registry.motions.get(healthBar);
+			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX-60) / 100.0f * player.health, 30.0f);
+			std::cout << player.health << std::endl;
 		}
 		else if (registry.players.has(b) && registry.enemies.has(a))
 		{
 			Player &player = registry.players.get(b);
-			player.health -= 10;
+			if (player.health >= 10){
+				player.health -= 10;
+			}
+			Entity healthBar = registry.healthBar.entities[0];
+			Motion &healthBar_motion = registry.motions.get(healthBar);
+			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX-60) / 100.0f * player.health, 30.0f);
+			std::cout << player.health << std::endl;
+    
 		}
 	}
 
@@ -330,7 +387,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	Entity &playerEntity = registry.players.entities[0];
 	Player &player = registry.players.get(playerEntity);
 	Motion &motion = registry.motions.get(playerEntity);
-
+	if(isGameOver){
+		return;
+	}
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
 	{
 		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
@@ -445,7 +504,14 @@ void WorldSystem::LoadLevel1()
 		createEnvironmentCell(vec2(0, y));			// lett edge
 		createEnvironmentCell(vec2(colums - 1, y)); // right
 	}
+	
+	for (const auto& data : LEVEL_1_ENEMY_DATA) {
+		createEnemy(renderer, data[0], data[1], data[2]);
+	}
 
 	// Spawn Player - Move this somewhere else later
-	createPlayer(renderer, PLAYER_STARTING_POS);
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
+	Player &player = registry.players.get(player_entity);
+	Entity healthBar = createHealthBar(player.health);  // Full health
+	printf("Created Health Bar Entity: %d\n", (int)player.health);
 }

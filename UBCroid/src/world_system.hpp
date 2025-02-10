@@ -67,7 +67,7 @@ private:
 
 	// Number of invaders stopped by the enemies, displayed in the window title
 	unsigned int points;
-
+	bool isGameOver = false;
 	// Game state
 	RenderSystem *renderer;
 	float current_speed;
