@@ -27,13 +27,25 @@ vec2 aabbCollides(const Motion &m1, const Motion &m2)
 
     return vec2{overlapX, overlapY};
 }
-
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion &motion)
 {
     // abs is to avoid negative scale due to the facing direction.
     return {abs(motion.scale.x), abs(motion.scale.y)};
 }
+// bool collides(const Motion& motion1, const Motion& motion2)
+// {
+// 	vec2 dp = motion1.position - motion2.position;
+// 	float dist_squared = dot(dp,dp);
+// 	const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
+// 	const float other_r_squared = dot(other_bonding_box, other_bonding_box);
+// 	const vec2 my_bonding_box = get_bounding_box(motion2) / 2.f;
+// 	const float my_r_squared = dot(my_bonding_box, my_bonding_box);
+// 	const float r_squared = max(other_r_squared, my_r_squared);
+// 	if (dist_squared < r_squared)
+// 		return true;
+// 	return false;
+// }
 
 void PhysicsSystem::step()
 {
@@ -60,6 +72,14 @@ void PhysicsSystem::step()
                 player.jump_timer -= elapsed_ms / 1000.f;
             }
         }
+        else if(registry.enemies.has(currentEntity)){
+            if(std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x){
+                motion.velocity.x =  -(motion.velocity.x);
+            }
+            if(std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y){
+                motion.velocity.y =  -(motion.velocity.y);
+            }
+        }
     }
 
     // Collision detection (using AABB)
@@ -71,15 +91,30 @@ void PhysicsSystem::step()
         for (uint j = i + 1; j < motion_container.components.size(); j++)
         {
             Motion &motion_j = motion_container.components[j];
-
+            Entity entity_j = motion_container.entities[j];
             vec2 overlap = aabbCollides(motion_i, motion_j);
             if (overlap.x > 0 && overlap.y > 0)
             {
                 Entity entity_j = motion_container.entities[j];
+                
                 // Add collision event
                 registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-                std::cout << "Collided" << std::endl;
+                // std::cout << "Collided" << std::endl;
             }
+            // }if (collides(motion_i, motion_j) && ((registry.enemies.has(entity_i) && (registry.players.has(entity_j))) || (registry.enemies.has(entity_j) && (registry.players.has(entity_i)))))
+			// {   std::cout << "Collided" << std::endl;
+			// 	Entity entity_j = motion_container.entities[j];
+			// 	// Create a collisions event
+			// 	// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
+			// 	// CK: why the duplication, except to allow searching by entity_id
+			// 	registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+            //     registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+            //     ComponentContainer<Collision> &collision_container = registry.collisions;
+	        //     std::cout << "Collisions count: " << collision_container.components.size() << std::endl;
+            //     std::cout << "Collision Event Added: " << entity_i << " <-> " << entity_j << std::endl;
+
+			// 	// registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+			// }
         }
     }
 }
@@ -152,5 +187,5 @@ void PhysicsSystem::handleStaticCollisions()
     }
 
     // Clear collisions after processing
-    registry.collisions.clear();
+    //registry.collisions.clear();
 }

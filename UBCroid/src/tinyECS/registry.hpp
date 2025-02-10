@@ -28,7 +28,7 @@ public:
 	ComponentContainer<Item> items;
 	ComponentContainer<Projectile> projectiles;
 	ComponentContainer<Environment> environments;
-
+	ComponentContainer<healthBar> healthBar;
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{
@@ -48,6 +48,7 @@ public:
 		registry_list.push_back(&items);
 		registry_list.push_back(&projectiles);
 		registry_list.push_back(&environments);
+		registry_list.push_back(&healthBar);
 	}
 
 	void clear_all_components()

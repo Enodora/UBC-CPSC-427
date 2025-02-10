@@ -31,7 +31,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-Entity createEnemy(RenderSystem *renderer, vec2 position)
+Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity, vec2 travel_dist)
 {
 	// reserve an entity
 	auto entity = Entity();
@@ -47,9 +47,10 @@ Entity createEnemy(RenderSystem *renderer, vec2 position)
 	// TODO A1: initialize the position, scale, and physics components
 	auto &motion = registry.motions.emplace(entity);
 	motion.angle = 0.f;
-	motion.velocity = {0, 0};
+	motion.velocity = velocity;
 	motion.position = position;
-
+	motion.init_position = position;
+	motion.travel_dist = travel_dist;
 	// resize, set scale to negative if you want to make it face the opposite way
 	// motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_WIDTH });
 	motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
@@ -58,7 +59,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position)
 	registry.deadlyComponents.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::INVADER,
+		{TEXTURE_ASSET_ID::Enemy,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -71,6 +72,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 
 	// new player
 	Player &player = registry.players.emplace(entity);
+	player.health = 100;
 	player.on_ground = false;
 	player.jump_timer = 0.f;
 
@@ -188,4 +190,34 @@ Entity createEnvironmentCell(vec2 gridPos)
 	vec2 centerPos = gridCellCenter(gridPos);
 	vec2 cellSize = vec2(GRID_CELL_WIDTH_PX, GRID_CELL_HEIGHT_PX);
 	return createEnvironment(centerPos, cellSize);
+}
+
+Entity createHealthBar(float healthPercentage)
+{
+    vec2 barPos = vec2(420 ,15);
+    vec2 barSize = vec2((WINDOW_WIDTH_PX-60) / 100.0f * healthPercentage, 30.0f);
+    
+    auto entity = Entity();
+	registry.healthBar.emplace(entity);
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = barPos;
+    motion.scale = barSize;
+
+	auto entity_back = Entity();
+    Motion &motion_back = registry.motions.emplace(entity_back);
+    motion_back.position = barPos;
+    motion_back.scale = barSize;
+    registry.colors.emplace(entity, vec3(0.0f, 1.0f, 0.0f)); 
+
+	registry.renderRequests.insert(
+		entity_back,
+		{TEXTURE_ASSET_ID::GROUND,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::EGG,
+		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
+    return entity;
 }

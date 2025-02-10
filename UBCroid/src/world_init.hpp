@@ -5,7 +5,7 @@
 #include "render_system.hpp"
 
 // invaders
-Entity createEnemy(RenderSystem *renderer, vec2 position);
+Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity, vec2 travel_dist);
 
 // enemies
 Entity createPlayer(RenderSystem *renderer, vec2 position);
@@ -30,3 +30,4 @@ Entity createEnvironmentCell(vec2 gridPos);
 vec2 gridCellCenter(vec2 gridPos);
 
 Entity createEnvironment(vec2 pos, vec2 size);
+Entity createHealthBar(float healthPercentage);

@@ -52,8 +52,10 @@ struct Playable // Player
 struct Motion
 {
 	vec2 position = {0, 0};
+	vec2 init_position = {0, 0};
 	float angle = 0;
 	vec2 velocity = {0, 0};
+	vec2 travel_dist = {0, 0 };
 	vec2 scale = {10, 10};
 };
 
@@ -91,7 +93,9 @@ struct ColoredVertex
 	vec3 position;
 	vec3 color;
 };
+struct healthBar{
 
+};
 // Single Vertex Buffer element for textured sprites (textured.vs.glsl)
 struct TexturedVertex
 {
@@ -139,7 +143,8 @@ struct Environment
 enum class TEXTURE_ASSET_ID
 {
 	INVADER = 0,
-	TOWER = INVADER + 1,
+	Enemy = INVADER + 1,
+	TOWER = Enemy + 1,
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
 	Wall = GROUND + 1,

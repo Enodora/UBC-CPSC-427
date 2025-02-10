@@ -67,6 +67,13 @@ const float INVADER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 const float TOWER_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
 const float TOWER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
+constexpr vec2 LEVEL_1_ENEMY_DATA[3][3] = {
+    {vec2{400, 200}, vec2{30, 40}, vec2{200, 100}},
+    {vec2{300, 500}, vec2{30, 5}, vec2{120, 10}},
+    {vec2{400, 550}, vec2{25, 0}, vec2{90, 10}}
+};
+
+
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
