@@ -484,10 +484,11 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	}
 }
 
+// 14×10 grid (14 columns wide, 10 rows high)
 void WorldSystem::LoadLevel1()
 {
-	int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
-	int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
+	int colums = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX; // 840 / 60 = 14
+	int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX; // 600 / 60 = 10
 
 	// ground
 	for (int x = 0; x < colums; x++)
@@ -501,7 +502,7 @@ void WorldSystem::LoadLevel1()
 	// wall
 	for (int y = 0; y < rows; y++)
 	{
-		createEnvironmentCell(vec2(0, y));			// lett edge
+		createEnvironmentCell(vec2(0, y));			// left edge
 		createEnvironmentCell(vec2(colums - 1, y)); // right
 	}
 	
