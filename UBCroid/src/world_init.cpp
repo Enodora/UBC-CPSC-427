@@ -172,7 +172,6 @@ Entity createEnvironment(vec2 pos, vec2 size)
 		{TEXTURE_ASSET_ID::GROUND,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
-	// registry.colors.emplace(entity, vec3(0.3f, 0.8f, 0.3f)); // green
 	registry.environments.emplace(entity, Environment{});
 	return entity;
 }
@@ -219,5 +218,29 @@ Entity createHealthBar(float healthPercentage)
 		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
 		 EFFECT_ASSET_ID::EGG,
 		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
+    return entity;
+}
+
+Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
+{
+    auto entity = Entity();
+    
+    registry.goalDoors.emplace(entity);
+    
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = position;
+    motion.scale = size;
+    motion.velocity = vec2(0, 0);
+    motion.angle = 0.f;
+    
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::Door,
+            EFFECT_ASSET_ID::TEXTURED,
+            GEOMETRY_BUFFER_ID::SPRITE
+        }
+    );
+    
     return entity;
 }

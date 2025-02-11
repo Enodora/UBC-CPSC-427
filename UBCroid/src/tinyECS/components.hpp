@@ -80,6 +80,7 @@ extern Debug debugging;
 struct ScreenState
 {
 	float darken_screen_factor = -1;
+	bool showGameClear = false;
 };
 
 // A struct to refer to debugging graphics in the ECS
@@ -117,6 +118,9 @@ struct Environment
 {
 };
 
+struct GoalDoor {
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -149,6 +153,7 @@ enum class TEXTURE_ASSET_ID
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
 	Wall = GROUND + 1,
+	Door = Wall + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

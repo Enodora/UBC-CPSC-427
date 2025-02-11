@@ -271,6 +271,15 @@ void RenderSystem::drawToScreen()
 		nullptr); // one triangle = 3 vertices; nullptr indicates that there is
 				  // no offset from the bound index buffer
 	gl_has_errors();
+
+
+	// game clear message drawing process
+	// if (screen.showGameClear) {
+
+	// }
+	// then swap buffer to show the message
+	// glfwSwapBuffers(window);
+
 }
 
 // Render our game world
