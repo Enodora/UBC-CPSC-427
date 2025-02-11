@@ -31,3 +31,5 @@ vec2 gridCellCenter(vec2 gridPos);
 
 Entity createEnvironment(vec2 pos, vec2 size);
 Entity createHealthBar(float healthPercentage);
+
+Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size);

@@ -357,6 +357,20 @@ void WorldSystem::handle_collisions()
 			std::cout << player.health << std::endl;
     
 		}
+
+		// player hits door
+		if (registry.players.has(a) && registry.goalDoors.has(b))
+        {
+            std::cout << "stage clear!!!" << std::endl;
+            isGameOver = true;
+            registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+        }
+        else if (registry.goalDoors.has(a) && registry.players.has(b))
+        {
+            std::cout << "stage clear!!!" << std::endl;
+            isGameOver = true;
+            registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+        }
 	}
 
 	// remvoe all collision

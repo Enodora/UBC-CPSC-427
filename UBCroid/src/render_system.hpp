@@ -36,6 +36,7 @@ class RenderSystem
 		textures_path("projectiles/gold_bubble.png"),
 		textures_path("environment/black_box_60x60.png"),
 		textures_path("environment/black_box_60x60.png"),
+		// textures_path("environment/black_box_60x60.png"),   // here we should add door image
 	};
 
 	std::array<GLuint, effect_count> effects;
