@@ -166,6 +166,19 @@ bool WorldSystem::step()
 		}
 		return true;
 	}
+
+	// invincibility
+	for (Entity playerEntity : registry.players.entities) {
+		Player &player = registry.players.get(playerEntity);
+		if (player.invincibility_timer > 0.f) {
+			player.invincibility_timer -= elapsed_ms / 1000.f;
+			if (player.invincibility_timer < 0.f) {
+				player.invincibility_timer = 0.f;
+			}
+			// std::cout << " invincibility_timer: " << player.invincibility_timer << std::endl;
+		}
+	}
+
 	Entity &playerEntity = registry.players.entities[0];
 	Player &player = registry.players.get(playerEntity);
 	Motion &player_motion = registry.motions.get(playerEntity);
@@ -345,26 +358,33 @@ void WorldSystem::handle_collisions()
 		if (registry.players.has(a) && registry.enemies.has(b))
 		{
 			Player &player = registry.players.get(a);
-			if (player.health >= 10){
+
+			// if the player is not invincible,
+			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
+				player.invincibility_timer = 2.0f;
 			}
+
 			Entity healthBar = registry.healthBar.entities[0];
 			Motion &healthBar_motion = registry.motions.get(healthBar);
-			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX-60) / 100.0f * player.health, 30.0f);
+			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * player.health, 30.0f);
 			std::cout << player.health << std::endl;
 		}
+		
 		else if (registry.players.has(b) && registry.enemies.has(a))
 		{
 			Player &player = registry.players.get(b);
-			if (player.health >= 10){
+			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
+				player.invincibility_timer = 2.0f;
 			}
+			
 			Entity healthBar = registry.healthBar.entities[0];
 			Motion &healthBar_motion = registry.motions.get(healthBar);
-			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX-60) / 100.0f * player.health, 30.0f);
+			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * player.health, 30.0f);
 			std::cout << player.health << std::endl;
-    
 		}
+
 
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b))
