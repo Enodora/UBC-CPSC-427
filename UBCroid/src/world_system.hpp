@@ -56,6 +56,7 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
+	
 
 	// OpenGL window handle
 	GLFWwindow *window;
