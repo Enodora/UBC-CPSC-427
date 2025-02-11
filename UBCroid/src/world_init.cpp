@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 #include "tinyECS/registry.hpp"
 #include <iostream>
+#include <random>
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
@@ -134,6 +135,36 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy)
 	return entity;
 }
 
+Entity createItem(vec2 pos)
+{
+	auto entity = Entity();
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = {ITEM_BB_WIDTH, ITEM_BB_HEIGHT};
+	motion.velocity = {0.f, 0.f};
+	motion.angle = 0.f;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::PROJECTILE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	Item &item = registry.items.emplace(entity);
+	item.y_pos = pos.y;
+	item.loop_duration_sec = 2.f;
+
+	// Randomness for item effect
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_int_distribution<> distr(0, 2);
+	int randomNum = distr(gen);
+	item.effect = static_cast<ITEM_EFFECT>(randomNum);
+
+	return entity;
+}
+
 Entity createLine(vec2 position, vec2 scale)
 {
 	Entity entity = Entity();
@@ -180,33 +211,33 @@ Entity createEnvironment(vec2 pos, vec2 size)
 vec2 gridCellCenter(vec2 gridPos)
 {
 	float centerX = gridPos.x * ENV_BLOCK_WIDTH_PX + ENV_BLOCK_WIDTH_PX / 2.0f;
-    float centerY = gridPos.y * ENV_BLOCK_HEIGHT_PX + ENV_BLOCK_HEIGHT_PX / 2.0f;
-    return vec2(centerX, centerY);
+	float centerY = gridPos.y * ENV_BLOCK_HEIGHT_PX + ENV_BLOCK_HEIGHT_PX / 2.0f;
+	return vec2(centerX, centerY);
 }
 
 Entity createEnvironmentCell(vec2 gridPos)
 {
-	vec2 centerPos = gridCellCenter(gridPos); 
-    vec2 cellSize = vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX);
-    return createEnvironment(centerPos, cellSize);
+	vec2 centerPos = gridCellCenter(gridPos);
+	vec2 cellSize = vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX);
+	return createEnvironment(centerPos, cellSize);
 }
 
 Entity createHealthBar(float healthPercentage)
 {
-    vec2 barPos = vec2(420 ,15);
-    vec2 barSize = vec2((WINDOW_WIDTH_PX-60) / 100.0f * healthPercentage, 30.0f);
-    
-    auto entity = Entity();
+	vec2 barPos = vec2(420, 15);
+	vec2 barSize = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * healthPercentage, 30.0f);
+
+	auto entity = Entity();
 	registry.healthBar.emplace(entity);
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = barPos;
-    motion.scale = barSize;
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = barPos;
+	motion.scale = barSize;
 
 	auto entity_back = Entity();
-    Motion &motion_back = registry.motions.emplace(entity_back);
-    motion_back.position = barPos;
-    motion_back.scale = barSize;
-    registry.colors.emplace(entity, vec3(0.0f, 1.0f, 0.0f)); 
+	Motion &motion_back = registry.motions.emplace(entity_back);
+	motion_back.position = barPos;
+	motion_back.scale = barSize;
+	registry.colors.emplace(entity, vec3(0.0f, 1.0f, 0.0f));
 
 	registry.renderRequests.insert(
 		entity_back,
@@ -218,29 +249,26 @@ Entity createHealthBar(float healthPercentage)
 		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
 		 EFFECT_ASSET_ID::EGG,
 		 GEOMETRY_BUFFER_ID::DEBUG_LINE});
-    return entity;
+	return entity;
 }
 
 Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
 {
-    auto entity = Entity();
-    
-    registry.goalDoors.emplace(entity);
-    
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = position;
-    motion.scale = size;
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
-    
-    registry.renderRequests.insert(
-        entity,
-        {
-            TEXTURE_ASSET_ID::Door,
-            EFFECT_ASSET_ID::TEXTURED,
-            GEOMETRY_BUFFER_ID::SPRITE
-        }
-    );
-    
-    return entity;
+	auto entity = Entity();
+
+	registry.goalDoors.emplace(entity);
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = size;
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::Door,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
 }

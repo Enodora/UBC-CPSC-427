@@ -1,6 +1,7 @@
 #include "common.hpp"
 
-float elapsed_ms = 0.0f;
+float elapsed_ms = 0.f;
+float accumulated_ms = 0.f;
 
 // Note, we could also use the functions from GLM but we write the transformations here to show the uderlying math
 void Transform::scale(vec2 scale)

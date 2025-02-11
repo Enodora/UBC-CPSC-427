@@ -41,8 +41,8 @@ const int GRID_CELL_HEIGHT_PX = 60;
 const int GRID_LINE_WIDTH_PX = 2;
 
 // if u want to change env block size, change here
-const int ENV_BLOCK_WIDTH_PX  = 48;  // GRID_CELL_WIDTH_PX*0.8,
-const int ENV_BLOCK_HEIGHT_PX = 30;  // GRID_CELL_HEIGHT_PX*0.5
+const int ENV_BLOCK_WIDTH_PX = 48;	// GRID_CELL_WIDTH_PX*0.8,
+const int ENV_BLOCK_HEIGHT_PX = 30; // GRID_CELL_HEIGHT_PX*0.5
 
 const int TOWER_TIMER_MS = 1000; // number of milliseconds between tower shots
 const int MAX_TOWERS_START = 5;
@@ -54,6 +54,7 @@ const int PROJECTILE_DAMAGE = 10;
 
 // For our Project
 extern float elapsed_ms;
+extern float accumulated_ms;
 const int GRAVITY = 300;
 
 const int PLAYER_VELOCITY = 300;
@@ -61,22 +62,25 @@ const int PLAYER_JUMP_VELOCITY = -900;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
 const vec2 PLAYER_STARTING_POS = vec2{100, 100};
 
+const float ITEM_MOVEMENT_RANGE = 10.f;
+
 // These are hard coded to the dimensions of the entity's texture
 
 // invaders are 64x64 px, but cells are 60x60
-const float INVADER_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
-const float INVADER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
+const float INVADER_BB_WIDTH = (float)GRID_CELL_WIDTH_PX / 2;
+const float INVADER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX * 1.5f;
 
 // enemies are 64x64 px, but cells are 60x60
 const float TOWER_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
 const float TOWER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
-constexpr vec2 LEVEL_1_ENEMY_DATA[3][3] = {
-    {vec2{400, 200}, vec2{30, 40}, vec2{200, 100}},
-    {vec2{300, 500}, vec2{30, 5}, vec2{120, 10}},
-    {vec2{400, 550}, vec2{25, 0}, vec2{90, 10}}
-};
+const float ITEM_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
+const float ITEM_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
+constexpr vec2 LEVEL_1_ENEMY_DATA[3][3] = {
+	{vec2{400, 200}, vec2{30, 40}, vec2{200, 100}},
+	{vec2{300, 500}, vec2{30, 5}, vec2{120, 10}},
+	{vec2{400, 550}, vec2{25, 0}, vec2{90, 10}}};
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

@@ -54,6 +54,7 @@ int main()
 		auto now = Clock::now();
 		elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
+		accumulated_ms += elapsed_ms;
 
 		// CK: be mindful of the order of your systems and rearrange this list only if necessary
 		world_system.step();

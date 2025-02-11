@@ -12,6 +12,7 @@ struct Player
 	int weapon; // 0: Melees 1: Range
 	bool on_ground;
 	float jump_timer;
+	bool visible;
 };
 
 // Tower
@@ -22,9 +23,19 @@ struct Enemy
 	float health;
 };
 
+// Had to be defined above Item Struct
+enum class ITEM_EFFECT
+{
+	STRENGTH = 0,
+	AGILITY = 1,
+	INVISIBILITY = 2
+};
 // Item
 struct Item
 {
+	float y_pos;
+	float loop_duration_sec;
+	ITEM_EFFECT effect;
 };
 
 // Projectile
@@ -56,7 +67,7 @@ struct Motion
 	vec2 init_position = {0, 0};
 	float angle = 0;
 	vec2 velocity = {0, 0};
-	vec2 travel_dist = {0, 0 };
+	vec2 travel_dist = {0, 0};
 	vec2 scale = {10, 10};
 };
 
@@ -95,8 +106,8 @@ struct ColoredVertex
 	vec3 position;
 	vec3 color;
 };
-struct healthBar{
-
+struct healthBar
+{
 };
 // Single Vertex Buffer element for textured sprites (textured.vs.glsl)
 struct TexturedVertex
@@ -118,7 +129,8 @@ struct Environment
 {
 };
 
-struct GoalDoor {
+struct GoalDoor
+{
 };
 
 /**
