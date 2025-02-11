@@ -168,6 +168,14 @@ bool WorldSystem::step()
 	}
 	Entity &playerEntity = registry.players.entities[0];
 	Player &player = registry.players.get(playerEntity);
+	Motion &player_motion = registry.motions.get(playerEntity);
+
+    // out of bounds
+    if (player_motion.position.y > WINDOW_HEIGHT_PX) {
+        player.health = 0;
+		std::cout << "out of bounds!!" << std::endl;
+    }
+
 	if(player.health <= 0){
 		isGameOver = true;
 	
