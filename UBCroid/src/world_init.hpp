@@ -1,11 +1,12 @@
 #pragma once
 
 #include "common.hpp"
-#include "tinyECS/tiny_ecs.hpp"
 #include "render_system.hpp"
+#include "tinyECS/tiny_ecs.hpp"
 
 // invaders
-Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity, vec2 travel_dist);
+Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
+                   vec2 travel_dist, bool has_tracking);
 
 // enemies
 Entity createPlayer(RenderSystem *renderer, vec2 position);
