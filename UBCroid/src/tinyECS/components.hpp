@@ -12,6 +12,7 @@ struct Player
 	int weapon; // 0: Melees 1: Range
 	bool on_ground;
 	float jump_timer;
+	float invincibility_timer = 0.f; // for collision
 };
 
 // Tower
