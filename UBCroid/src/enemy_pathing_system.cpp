@@ -56,12 +56,17 @@ bool bfs(const vector<vector<bool>> &walkable, const ivec2 &start,
       break;
     }
 
-    // 4 neighbors: right, left, down, up.
-    ivec2 left = ivec2(cur.x - 1, cur.y);
-    ivec2 right = ivec2(cur.x + 1, cur.y);
-    ivec2 up = ivec2(cur.x, cur.y - 1);
-    ivec2 down = ivec2(cur.x, cur.y + 1);
-    vector<ivec2> neighbors = {right, left, up, down};
+    // 8 neighbors: right, left, down, up and diagonals
+    vector<ivec2> neighbors = {
+      ivec2(cur.x - 1, cur.y),     // left
+      ivec2(cur.x + 1, cur.y),     // right
+      ivec2(cur.x, cur.y - 1),     // up
+      ivec2(cur.x, cur.y + 1),     // down
+      ivec2(cur.x - 1, cur.y - 1), // up-left
+      ivec2(cur.x + 1, cur.y - 1), // up-right
+      ivec2(cur.x - 1, cur.y + 1), // down-left
+      ivec2(cur.x + 1, cur.y + 1)  // down-right
+  };
 
     for (auto nb : neighbors) {
       if (nb.x >= 0 && nb.x < cols && nb.y >= 0 && nb.y < rows) {
