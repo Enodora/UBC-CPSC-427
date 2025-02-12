@@ -362,7 +362,7 @@ void WorldSystem::handle_collisions()
 			// if the player is not invincible,
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
-				player.invincibility_timer = 2.0f;
+				player.invincibility_timer = 1.0f;
 			}
 
 			Entity healthBar = registry.healthBar.entities[0];
@@ -376,7 +376,7 @@ void WorldSystem::handle_collisions()
 			Player &player = registry.players.get(b);
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
-				player.invincibility_timer = 2.0f;
+				player.invincibility_timer = 1.0f;
 			}
 			
 			Entity healthBar = registry.healthBar.entities[0];
