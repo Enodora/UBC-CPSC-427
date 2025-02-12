@@ -551,8 +551,10 @@ void WorldSystem::LoadLevel1()
 	
 	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
-		createEnemy(renderer, data[0], data[1], data[2]);
+		createEnemy(renderer, data[0], data[1], data[2], false);
 	}
+
+  createEnemy(renderer, vec2{400, 200}, vec2{30, 40}, vec2{0, 0}, true);
 
 	createEnvironmentCell(vec2{2, 6.5});
 	createEnvironmentCell(vec2{5, 8});
