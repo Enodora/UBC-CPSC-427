@@ -1,6 +1,7 @@
 #include "world_init.hpp"
 #include "tinyECS/registry.hpp"
 #include <iostream>
+#include <random>
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
@@ -122,6 +123,36 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy) {
   registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE, shotBy});
 
   return entity;
+}
+
+Entity createItem(vec2 pos)
+{
+	auto entity = Entity();
+
+	Motion &motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = {ITEM_BB_WIDTH, ITEM_BB_HEIGHT};
+	motion.velocity = {0.f, 0.f};
+	motion.angle = 0.f;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::PROJECTILE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	Item &item = registry.items.emplace(entity);
+	item.y_pos = pos.y;
+	item.loop_duration_sec = 2.f;
+
+	// Randomness for item effect
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_int_distribution<> distr(0, 2);
+	int randomNum = distr(gen);
+	item.effect = static_cast<ITEM_EFFECT>(randomNum);
+
+	return entity;
 }
 
 Entity createLine(vec2 position, vec2 scale) {

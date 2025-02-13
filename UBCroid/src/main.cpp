@@ -57,6 +57,7 @@ int main() {
             .count() /
         1000;
     t = now;
+    accumulated_ms += elapsed_ms;
 
     // CK: be mindful of the order of your systems and rearrange this list only
     // if necessary

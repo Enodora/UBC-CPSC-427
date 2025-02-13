@@ -12,6 +12,7 @@ struct Player {
   bool on_ground;
   float jump_timer;
   float invincibility_timer = 0.f; // for collision
+	bool visible;
 };
 
 // Tower
@@ -23,8 +24,20 @@ struct Enemy {
   bool has_tracking;
 };
 
+// Had to be defined above Item Struct
+enum class ITEM_EFFECT
+{
+	STRENGTH = 0,
+	AGILITY = 1,
+	INVISIBILITY = 2
+};
 // Item
-struct Item {};
+struct Item
+{
+	float y_pos;
+	float loop_duration_sec;
+	ITEM_EFFECT effect;
+};
 
 // Projectile
 struct Projectile {
@@ -45,14 +58,14 @@ struct Playable // Player
 {};
 
 // All data relevant to the shape and motion of entities
-struct Motion {
-  vec2 position = {0, 0};
-  vec2 init_position = {0, 0};
-  float angle = 0;
-  vec2 velocity = {0, 0};
-  vec2 travel_dist = {0, 0};
-  vec2 scale = {10, 10};
-};
+struct Motion
+{
+	vec2 position = {0, 0};
+	vec2 init_position = {0, 0};
+	float angle = 0;
+	vec2 velocity = {0, 0};
+	vec2 travel_dist = {0, 0};
+	vec2 scale = {10, 10};
 
 // Stucture to store collision information
 struct Collision {

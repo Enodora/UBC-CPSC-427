@@ -157,10 +157,13 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 // Update our game world
 bool WorldSystem::step()
 {
-	if (isGameOver) {
-		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
-			ScreenState& screen = registry.screenStates.components[0];
-			if (screen.darken_screen_factor < 0.7f) {
+	if (isGameOver)
+	{
+		if (!registry.screenStates.components.empty())
+		{ // Ensure there's a screen state
+			ScreenState &screen = registry.screenStates.components[0];
+			if (screen.darken_screen_factor < 0.7f)
+			{
 				screen.darken_screen_factor += 0.003f;
 			}
 		}
@@ -183,31 +186,50 @@ bool WorldSystem::step()
 	Player &player = registry.players.get(playerEntity);
 	Motion &player_motion = registry.motions.get(playerEntity);
 
-    // out of bounds
-    if (player_motion.position.y > WINDOW_HEIGHT_PX) {
-        player.health = 0;
+	// out of bounds
+	if (player_motion.position.y > WINDOW_HEIGHT_PX)
+	{
+		player.health = 0;
 		std::cout << "out of bounds!!" << std::endl;
-    }
+	}
 
-	if(player.health <= 0){
+	if (player.health <= 0)
+	{
 		isGameOver = true;
-	
-			for (Entity i : registry.enemies.entities) {
-				registry.motions.get(i).velocity = {0.f, 0.f};
-			}
-			for (Entity p : registry.projectiles.entities) {
-				registry.motions.get(p).velocity = {0.f, 0.f};
-			}
 
-			return true;
+		for (Entity i : registry.enemies.entities)
+		{
+			registry.motions.get(i).velocity = {0.f, 0.f};
 		}
-	
+		for (Entity p : registry.projectiles.entities)
+		{
+			registry.motions.get(p).velocity = {0.f, 0.f};
+		}
+
+		return true;
+	}
+
+	// Move item up & down using linear interpolation
+	auto &item_registry = registry.items;
+	for (uint i = 0; i < registry.items.size(); i++)
+	{
+		Entity &item_entity = registry.items.entities[i];
+		Motion &item_motion = registry.motions.get(item_entity);
+		Item &item = registry.items.get(item_entity);
+
+		float t = 0.5f * (1 + sin(2 * M_PI * accumulated_ms / 1000.0f / item.loop_duration_sec));
+
+		float y_top = item.y_pos - ITEM_MOVEMENT_RANGE;
+		float y_bottom = item.y_pos + ITEM_MOVEMENT_RANGE;
+
+		item_motion.position.y = lerp(y_top, y_bottom, t);
+	}
 	// Check for game over condition
 	// for (Entity invader : registry.invaders.entities) {
 	// 	Motion& invader_motion = registry.motions.get(invader);
 	// 	if (invader_motion.position.x > WINDOW_WIDTH_PX) {
 	// 		isGameOver = true;
-	
+
 	// 		// Stop all invaders
 	// 		for (Entity i : registry.invaders.entities) {
 	// 			registry.motions.get(i).velocity = {0.f, 0.f};
@@ -220,11 +242,11 @@ bool WorldSystem::step()
 	// 		for (Entity t : registry.towers.entities) {
 	// 			registry.towers.get(t).timer_ms = 999999.f;
 	// 		}
-	
+
 	// 		return true;
 	// 	}
 	// }
-	
+
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
@@ -252,6 +274,11 @@ bool WorldSystem::step()
 	ScreenState &screen = registry.screenStates.components[0];
 	screen.darken_screen_factor = -1;
 	return true;
+}
+
+float WorldSystem::lerp(float startPos, float endPos, float t)
+{
+	return startPos * (1 - t) + endPos * t;
 }
 
 // Reset the world state to its initial state
@@ -323,6 +350,56 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(b);
 		}
 
+		// Player vs Item
+		if (registry.players.has(a) && registry.items.has(b))
+		{
+			Player &player = registry.players.get(a);
+			Motion &motion = registry.motions.get(a);
+			Item &item = registry.items.get(b);
+			switch (item.effect)
+			{
+			case ITEM_EFFECT::STRENGTH:
+				// Add strength effect to the player
+				std::cout << "Acquired: Strength" << std::endl;
+				break;
+			case ITEM_EFFECT::AGILITY:
+				// Add agility effect to the player
+				std::cout << "Acquired: Agility" << std::endl;
+				motion.velocity.x *= 2.f;
+				break;
+			case ITEM_EFFECT::INVISIBILITY:
+				// Add invisibility effect to the player
+				std::cout << "Acquired: Invisiblity" << std::endl;
+				break;
+			}
+
+			registry.remove_all_components_of(b);
+		}
+		else if (registry.players.has(b) && registry.items.has(a))
+		{
+			Player &player = registry.players.get(b);
+			Motion &motion = registry.motions.get(b);
+			Item &item = registry.items.get(a);
+			switch (item.effect)
+			{
+			case ITEM_EFFECT::STRENGTH:
+				// Add strength effect to the player
+				std::cout << "Acquired: Strength" << std::endl;
+				break;
+			case ITEM_EFFECT::AGILITY:
+				// Add agility effect to the player
+				std::cout << "Acquired: Agility" << std::endl;
+				motion.velocity.x *= 2.f;
+				break;
+			case ITEM_EFFECT::INVISIBILITY:
+				// Add invisibility effect to the player
+				std::cout << "Acquired: Invisiblity" << std::endl;
+				break;
+			}
+
+			registry.remove_all_components_of(a);
+		}
+
 		// projectile vs player
 		if (registry.projectiles.has(a) && registry.players.has(b))
 		{
@@ -334,8 +411,6 @@ void WorldSystem::handle_collisions()
 			Player &player = registry.players.get(b);
 			player.health -= proj.damage;
 			registry.remove_all_components_of(a);
-
-			 
 		}
 		else if (registry.projectiles.has(b) && registry.players.has(a))
 		{
@@ -388,17 +463,17 @@ void WorldSystem::handle_collisions()
 
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b))
-        {
-            std::cout << "stage clear!!!" << std::endl;
-            isGameOver = true;
-            registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
-        }
-        else if (registry.goalDoors.has(a) && registry.players.has(b))
-        {
-            std::cout << "stage clear!!!" << std::endl;
-            isGameOver = true;
-            registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
-        }
+		{
+			std::cout << "stage clear!!!" << std::endl;
+			isGameOver = true;
+			registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+		}
+		else if (registry.goalDoors.has(a) && registry.players.has(b))
+		{
+			std::cout << "stage clear!!!" << std::endl;
+			isGameOver = true;
+			registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+		}
 	}
 
 	// remvoe all collision
@@ -429,7 +504,8 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	Entity &playerEntity = registry.players.entities[0];
 	Player &player = registry.players.get(playerEntity);
 	Motion &motion = registry.motions.get(playerEntity);
-	if(isGameOver){
+	if (isGameOver)
+	{
 		return;
 	}
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
@@ -529,26 +605,27 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 void WorldSystem::LoadLevel1()
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
-	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;    // 720 / 60 = 12
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
 
 	// ceiling
-    for (int x = 0; x < columns; x++)
-    {
-        createEnvironmentCell(vec2(x, 0));  
+	for (int x = 0; x < columns; x++)
+	{
+		createEnvironmentCell(vec2(x, 0));
 	}
 
-    // ground
-    for (int x = 0; x < columns; x++)
-    {
-        createEnvironmentCell(vec2(x, rows - 1));  
-    }
+	// ground
+	for (int x = 0; x < columns; x++)
+	{
+		createEnvironmentCell(vec2(x, rows - 1));
+	}
 
-    // wall
-	for (int y = 0; y < rows; y++) {
-		createEnvironmentCell (vec2(0, y)); // left
+	// wall
+	for (int y = 0; y < rows; y++)
+	{
+		createEnvironmentCell(vec2(0, y));			 // left
 		createEnvironmentCell(vec2(columns - 1, y)); // right
 	}
-	
+
 	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
 		createEnemy(renderer, data[0], data[1], data[2], false);
@@ -559,9 +636,11 @@ void WorldSystem::LoadLevel1()
 	createEnvironmentCell(vec2{2, 6.5});
 	createEnvironmentCell(vec2{5, 8});
 
-	// Spawn Player - Move this somewhere else later
+	createItem(vec2{300, 650});
+
+	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	Player &player = registry.players.get(player_entity);
-	Entity healthBar = createHealthBar(player.health);  // Full health
+	Entity healthBar = createHealthBar(player.health); // Full health
 	printf("Created Health Bar Entity: %d\n", (int)player.health);
 }

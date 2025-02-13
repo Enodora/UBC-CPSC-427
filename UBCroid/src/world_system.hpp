@@ -44,6 +44,8 @@ public:
 	// should the game be over ?
 	bool is_over() const;
 
+	float WorldSystem::lerp(float startPos, float endPos, float t);
+
 private:
 	float mouse_pos_x = 0.0f;
 	float mouse_pos_y = 0.0f;
@@ -56,7 +58,6 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
-	
 
 	// OpenGL window handle
 	GLFWwindow *window;
