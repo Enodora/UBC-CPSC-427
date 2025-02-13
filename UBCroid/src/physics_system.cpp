@@ -134,6 +134,8 @@ void PhysicsSystem::handleStaticCollisions() {
     bool A_isEnv = registry.environments.has(entityA);
     bool B_isPlayer = registry.players.has(entityB);
     bool B_isEnv = registry.environments.has(entityB);
+    bool A_isEnemy  = registry.enemies.has(entityA);
+    bool B_isEnemy  = registry.enemies.has(entityB);
 
     if ((A_isPlayer && B_isEnv) || (B_isPlayer && A_isEnv)) {
       Entity playerEntity, envEntity;
@@ -168,6 +170,38 @@ void PhysicsSystem::handleStaticCollisions() {
             playerMotion.position.y += overlap.y;
             playerMotion.velocity.y = 0;
           }
+        }
+      }
+    }
+
+    if ((A_isEnemy && B_isEnv) || (B_isEnemy && A_isEnv)) {
+      Entity enemyEntity, envEntity;
+      if (A_isEnemy) {
+        enemyEntity = entityA;
+        envEntity = entityB;
+      } else {
+        enemyEntity = entityB;
+        envEntity = entityA;
+      }
+      Motion &enemyMotion = registry.motions.get(enemyEntity);
+      Motion &envMotion = registry.motions.get(envEntity);
+
+      vec2 overlap = aabbCollides(enemyMotion, envMotion);
+      if (overlap.x > 0 && overlap.y > 0) {
+        if (overlap.x < overlap.y) {
+          if (enemyMotion.position.x < envMotion.position.x) {
+            enemyMotion.position.x -= overlap.x;
+          } else {
+            enemyMotion.position.x += overlap.x;
+          }
+          enemyMotion.velocity.x = 0;
+        } else {
+          if (enemyMotion.position.y < envMotion.position.y) {
+            enemyMotion.position.y -= overlap.y;
+          } else {
+            enemyMotion.position.y += overlap.y;
+          }
+          enemyMotion.velocity.y = 0;
         }
       }
     }
