@@ -171,11 +171,14 @@ bool WorldSystem::step()
 	}
 
 	// invincibility
-	for (Entity playerEntity : registry.players.entities) {
+	for (Entity playerEntity : registry.players.entities)
+	{
 		Player &player = registry.players.get(playerEntity);
-		if (player.invincibility_timer > 0.f) {
+		if (player.invincibility_timer > 0.f)
+		{
 			player.invincibility_timer -= elapsed_ms / 1000.f;
-			if (player.invincibility_timer < 0.f) {
+			if (player.invincibility_timer < 0.f)
+			{
 				player.invincibility_timer = 0.f;
 			}
 			// std::cout << " invincibility_timer: " << player.invincibility_timer << std::endl;
@@ -435,7 +438,8 @@ void WorldSystem::handle_collisions()
 			Player &player = registry.players.get(a);
 
 			// if the player is not invincible,
-			if (player.invincibility_timer <= 0.f) {
+			if (player.invincibility_timer <= 0.f)
+			{
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
@@ -445,21 +449,21 @@ void WorldSystem::handle_collisions()
 			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * player.health, 30.0f);
 			std::cout << player.health << std::endl;
 		}
-		
+
 		else if (registry.players.has(b) && registry.enemies.has(a))
 		{
 			Player &player = registry.players.get(b);
-			if (player.invincibility_timer <= 0.f) {
+			if (player.invincibility_timer <= 0.f)
+			{
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
-			
+
 			Entity healthBar = registry.healthBar.entities[0];
 			Motion &healthBar_motion = registry.motions.get(healthBar);
 			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * player.health, 30.0f);
 			std::cout << player.health << std::endl;
 		}
-
 
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b))
@@ -538,18 +542,18 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (isRightPressed)
 		{
 			motion.velocity.x = PLAYER_VELOCITY;
-			motion.velocity.y = PLAYER_JUMP_VELOCITY;
+			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		}
 		else if (isLeftPressed)
 		{
 			motion.velocity.x = -PLAYER_VELOCITY;
-			motion.velocity.y = PLAYER_JUMP_VELOCITY;
+			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		}
 		else
 		{
-			motion.velocity.y = PLAYER_JUMP_VELOCITY;
+			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 		}
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
@@ -627,11 +631,12 @@ void WorldSystem::LoadLevel1()
 	}
 
 	// create enemy
-	for (const auto& data : LEVEL_1_ENEMY_DATA) {
+	for (const auto &data : LEVEL_1_ENEMY_DATA)
+	{
 		createEnemy(renderer, data[0], data[1], data[2], false);
 	}
 
-  createEnemy(renderer, vec2{400, 200}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{400, 200}, vec2{30, 40}, vec2{0, 0}, true);
 
 	createEnvironmentCell(vec2{2, 6.5});
 	createEnvironmentCell(vec2{5, 8});
