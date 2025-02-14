@@ -1,5 +1,5 @@
 #include "enemy_pathing_system.hpp"
-#include "common.hpp" 
+#include "common.hpp"
 #include "world_init.hpp" // for gridCellCenter()
 #include <algorithm>
 #include <cmath>
@@ -12,7 +12,8 @@ using std::queue;
 using std::vector;
 
 // Helper: Given a world position (in pixels), compute its grid cell coordinate.
-ivec2 gridCoordFromPosition(const vec2 &pos) {
+ivec2 gridCoordFromPosition(const vec2 &pos)
+{
   int cellX = static_cast<int>(std::floor(pos.x / GRID_CELL_WIDTH_PX));
   int cellY = static_cast<int>(std::floor(pos.y / GRID_CELL_HEIGHT_PX));
   return ivec2(cellX, cellY);
@@ -30,7 +31,8 @@ ivec2 gridCoordFromPosition(const vec2 &pos) {
  * @return True if a path was found, false otherwise.
  */
 bool bfs(const vector<vector<bool>> &walkable, const ivec2 &start,
-         const ivec2 &goal, int cols, int rows, vector<ivec2> &path) {
+         const ivec2 &goal, int cols, int rows, vector<ivec2> &path)
+{
   // Create visited and "previous node" matrices.
   vector<vector<bool>> visited(rows, vector<bool>(cols, false));
   vector<vector<ivec2>> prev(rows, vector<ivec2>(cols, ivec2(-1, -1)));
@@ -47,30 +49,35 @@ bool bfs(const vector<vector<bool>> &walkable, const ivec2 &start,
   visited[start.y][start.x] = true;
   bool found = false;
 
-  while (!q.empty()) {
+  while (!q.empty())
+  {
     ivec2 cur = q.front();
     q.pop();
 
-    if (cur == goal) {
+    if (cur == goal)
+    {
       found = true;
       break;
     }
 
     // 8 neighbors: right, left, down, up and diagonals
     vector<ivec2> neighbors = {
-      ivec2(cur.x - 1, cur.y),     // left
-      ivec2(cur.x + 1, cur.y),     // right
-      ivec2(cur.x, cur.y - 1),     // up
-      ivec2(cur.x, cur.y + 1),     // down
-      ivec2(cur.x - 1, cur.y - 1), // up-left
-      ivec2(cur.x + 1, cur.y - 1), // up-right
-      ivec2(cur.x - 1, cur.y + 1), // down-left
-      ivec2(cur.x + 1, cur.y + 1)  // down-right
-  };
+        ivec2(cur.x - 1, cur.y),     // left
+        ivec2(cur.x + 1, cur.y),     // right
+        ivec2(cur.x, cur.y - 1),     // up
+        ivec2(cur.x, cur.y + 1),     // down
+        ivec2(cur.x - 1, cur.y - 1), // up-left
+        ivec2(cur.x + 1, cur.y - 1), // up-right
+        ivec2(cur.x - 1, cur.y + 1), // down-left
+        ivec2(cur.x + 1, cur.y + 1)  // down-right
+    };
 
-    for (auto nb : neighbors) {
-      if (nb.x >= 0 && nb.x < cols && nb.y >= 0 && nb.y < rows) {
-        if (!visited[nb.y][nb.x] && walkable[nb.y][nb.x]) {
+    for (auto nb : neighbors)
+    {
+      if (nb.x >= 0 && nb.x < cols && nb.y >= 0 && nb.y < rows)
+      {
+        if (!visited[nb.y][nb.x] && walkable[nb.y][nb.x])
+        {
           visited[nb.y][nb.x] = true;
           prev[nb.y][nb.x] = cur;
           q.push(nb);
@@ -85,7 +92,8 @@ bool bfs(const vector<vector<bool>> &walkable, const ivec2 &start,
   // Reconstruct path by walking backwards from the goal.
   vector<ivec2> revPath;
   ivec2 cur = goal;
-  while (!(cur.x == -1 && cur.y == -1)) {
+  while (!(cur.x == -1 && cur.y == -1))
+  {
     revPath.push_back(cur);
     cur = prev[cur.y][cur.x];
   }
@@ -96,9 +104,11 @@ bool bfs(const vector<vector<bool>> &walkable, const ivec2 &start,
 
 // For each enemy, compute a BFS path to the player and update its velocity to
 // move toward the next cell.
-void EnemyPathFindingSystem::step() {
+void EnemyPathFindingSystem::step()
+{
   // Make sure there is at least one player.
-  if (registry.players.entities.empty()) {
+  if (registry.players.entities.empty())
+  {
     return;
   }
 
@@ -122,30 +132,35 @@ void EnemyPathFindingSystem::step() {
   // recreates the stage in a grid of 1 and 0
   // true is walkable and false is not
   // Mark environment obstacles
-  for (Entity env : registry.environments.entities) {
+  for (Entity env : registry.environments.entities)
+  {
     Motion &envMotion = registry.motions.get(env);
     ivec2 cell = gridCoordFromPosition(envMotion.position);
-    if (cell.y < rows - 1) { // not on the ground row
-      if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows) {
+    if (cell.y < rows - 1)
+    { // not on the ground row
+      if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
+      {
         walkable[cell.y][cell.x] = false;
       }
     }
   }
 
-
   // leftmost and rightmost are not walkable
-  for (int y = 0; y < rows; y++) {
+  for (int y = 0; y < rows; y++)
+  {
     walkable[y][0] = false;
     walkable[y][cols - 1] = false;
   }
 
   // For each enemy, compute a path to the player and update its velocity.
-  for (Entity enemy : registry.enemies.entities) {
+  for (Entity enemy : registry.enemies.entities)
+  {
     Enemy &enemyData = registry.enemies.get(enemy);
-    if (!enemyData.has_tracking) {
+    if (!enemyData.has_tracking)
+    {
       continue;
     }
-    
+
     Motion &enemyMotion = registry.motions.get(enemy);
     // starts from the enemy's current position
     ivec2 startCell = gridCoordFromPosition(enemyMotion.position);
@@ -154,7 +169,8 @@ void EnemyPathFindingSystem::step() {
     bool foundPath = bfs(walkable, startCell, goalCell, cols, rows, path);
 
     // If path found and there is a path
-    if (foundPath && path.size() > 1) {
+    if (foundPath && path.size() > 1)
+    {
       ivec2 nextCell = path[1];
 
       // get the center of the grid cell
@@ -162,16 +178,21 @@ void EnemyPathFindingSystem::step() {
       // Calc the direction vector from the enemy’s current position to target
       vec2 direction = targetPos - enemyMotion.position;
       float dist = glm::length(direction);
-      if (dist > 0.1f) {
+      if (dist > 0.1f)
+      {
         // Normalize the direction vector
         direction = glm::normalize(direction);
         // Set enemy speed (you can tweak this value).
         float enemySpeed = 100.0f; // units per second
         enemyMotion.velocity = direction * enemySpeed;
-      } else {
+      }
+      else
+      {
         enemyMotion.velocity = vec2(0, 0);
       }
-    } else {
+    }
+    else
+    {
       // If no path was found (or already at the goal cell), stop the enemy.
       enemyMotion.velocity = vec2(0, 0);
     }

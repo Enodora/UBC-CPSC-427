@@ -16,7 +16,8 @@
 using Clock = std::chrono::high_resolution_clock;
 
 // Entry point
-int main() {
+int main()
+{
   // global systems
   AISystem ai_system;
   WorldSystem world_system;
@@ -26,7 +27,8 @@ int main() {
 
   // initialize window
   GLFWwindow *window = world_system.create_window();
-  if (!window) {
+  if (!window)
+  {
     // Time to read the error message
     std::cerr << "ERROR: Failed to create window.  Press any key to exit"
               << std::endl;
@@ -34,7 +36,8 @@ int main() {
     return EXIT_FAILURE;
   }
 
-  if (!world_system.start_and_load_sounds()) {
+  if (!world_system.start_and_load_sounds())
+  {
     std::cerr << "ERROR: Failed to start or load sounds." << std::endl;
   }
 
@@ -44,7 +47,8 @@ int main() {
 
   // variable timestep loop
   auto t = Clock::now();
-  while (!world_system.is_over()) {
+  while (!world_system.is_over())
+  {
 
     // processes system messages, if this wasn't present the window would become
     // unresponsive

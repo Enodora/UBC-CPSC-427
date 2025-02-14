@@ -5,23 +5,25 @@
 #include <vector>
 
 // Player component(blue invader)
-struct Player {
-  float health;
-  int gender; // 0: Male 1:Female
-  int weapon; // 0: Melees 1: Range
-  bool on_ground;
-  float jump_timer;
-  float invincibility_timer = 0.f; // for collision
+struct Player
+{
+	float health;
+	int gender; // 0: Male 1:Female
+	int weapon; // 0: Melees 1: Range
+	bool on_ground;
+	float jump_timer;
+	float invincibility_timer = 0.f; // for collision
 	bool visible;
 };
 
 // Tower
-struct Enemy {
-  float range;  // for vision / detection
-  int timer_ms; // when to shoot - this could also be a separate timer
-                // component...
-  float health;
-  bool has_tracking;
+struct Enemy
+{
+	float range;  // for vision / detection
+	int timer_ms; // when to shoot - this could also be a separate timer
+				  // component...
+	float health;
+	bool has_tracking;
 };
 
 // Had to be defined above Item Struct
@@ -40,22 +42,26 @@ struct Item
 };
 
 // Projectile
-struct Projectile {
-  int damage;
-  int shotBy; // 0: Player 1: Enemy
+struct Projectile
+{
+	int damage;
+	int shotBy; // 0: Player 1: Enemy
 };
 
 // used for Entities that cause damage
 struct Deadly // Enemy, Projectile
-{};
+{
+};
 
 // used for edible entities
 struct Eatable // Item
-{};
+{
+};
 
 // used for edible entities
 struct Playable // Player
-{};
+{
+};
 
 // All data relevant to the shape and motion of entities
 struct Motion
@@ -66,59 +72,73 @@ struct Motion
 	vec2 velocity = {0, 0};
 	vec2 travel_dist = {0, 0};
 	vec2 scale = {10, 10};
+};
 
 // Stucture to store collision information
-struct Collision {
-  // Note, the first object is stored in the ECS container.entities
-  Entity other; // the second object involved in the collision
-  Collision(Entity &other) { this->other = other; };
+struct Collision
+{
+	// Note, the first object is stored in the ECS container.entities
+	Entity other; // the second object involved in the collision
+	Collision(Entity &other) { this->other = other; };
 };
 
 // Data structure for toggling debug mode
-struct Debug {
-  bool in_debug_mode = 0;
-  bool in_freeze_mode = 0;
+struct Debug
+{
+	bool in_debug_mode = 0;
+	bool in_freeze_mode = 0;
 };
 extern Debug debugging;
 
 // Sets the brightness of the screen
-struct ScreenState {
-  float darken_screen_factor = -1;
-  bool showGameClear = false;
+struct ScreenState
+{
+	float darken_screen_factor = -1;
+	bool showGameClear = false;
 };
 
 // A struct to refer to debugging graphics in the ECS
-struct DebugComponent {
-  // Note, an empty struct has size 1
+struct DebugComponent
+{
+	// Note, an empty struct has size 1
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl &
 // chicken.vs.glsl)
-struct ColoredVertex {
-  vec3 position;
-  vec3 color;
+struct ColoredVertex
+{
+	vec3 position;
+	vec3 color;
 };
-struct healthBar {};
+struct healthBar
+{
+};
 // Single Vertex Buffer element for textured sprites (textured.vs.glsl)
-struct TexturedVertex {
-  vec3 position;
-  vec2 texcoord;
+struct TexturedVertex
+{
+	vec3 position;
+	vec2 texcoord;
 };
 
 // Mesh datastructure for storing vertex and index buffers
-struct Mesh {
-  static bool loadFromOBJFile(std::string obj_path,
-                              std::vector<ColoredVertex> &out_vertices,
-                              std::vector<uint16_t> &out_vertex_indices,
-                              vec2 &out_size);
-  vec2 original_size = {1, 1};
-  std::vector<ColoredVertex> vertices;
-  std::vector<uint16_t> vertex_indices;
+struct Mesh
+{
+	static bool loadFromOBJFile(std::string obj_path,
+								std::vector<ColoredVertex> &out_vertices,
+								std::vector<uint16_t> &out_vertex_indices,
+								vec2 &out_size);
+	vec2 original_size = {1, 1};
+	std::vector<ColoredVertex> vertices;
+	std::vector<uint16_t> vertex_indices;
 };
 
-struct Environment {};
+struct Environment
+{
+};
 
-struct GoalDoor {};
+struct GoalDoor
+{
+};
 
 /**
  * The following enumerators represent global identifiers refering to graphic
@@ -145,40 +165,44 @@ struct GoalDoor {};
  * enums there are, and as a default value to represent uninitialized fields.
  */
 
-enum class TEXTURE_ASSET_ID {
-  INVADER = 0,
-  Enemy = INVADER + 1,
-  TOWER = Enemy + 1,
-  PROJECTILE = TOWER + 1,
-  GROUND = PROJECTILE + 1,
-  Wall = GROUND + 1,
-  Door = Wall + 1,
-  TEXTURE_COUNT
+enum class TEXTURE_ASSET_ID
+{
+	INVADER = 0,
+	Enemy = INVADER + 1,
+	TOWER = Enemy + 1,
+	PROJECTILE = TOWER + 1,
+	GROUND = PROJECTILE + 1,
+	Wall = GROUND + 1,
+	Door = Wall + 1,
+	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
-enum class EFFECT_ASSET_ID {
-  COLOURED = 0,
-  EGG = COLOURED + 1,
-  CHICKEN = EGG + 1,
-  TEXTURED = CHICKEN + 1,
-  VIGNETTE = TEXTURED + 1,
-  EFFECT_COUNT = VIGNETTE + 1
+enum class EFFECT_ASSET_ID
+{
+	COLOURED = 0,
+	EGG = COLOURED + 1,
+	CHICKEN = EGG + 1,
+	TEXTURED = CHICKEN + 1,
+	VIGNETTE = TEXTURED + 1,
+	EFFECT_COUNT = VIGNETTE + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
-enum class GEOMETRY_BUFFER_ID {
-  CHICKEN = 0,
-  SPRITE = CHICKEN + 1,
-  EGG = SPRITE + 1,
-  DEBUG_LINE = EGG + 1,
-  SCREEN_TRIANGLE = DEBUG_LINE + 1,
-  GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+enum class GEOMETRY_BUFFER_ID
+{
+	CHICKEN = 0,
+	SPRITE = CHICKEN + 1,
+	EGG = SPRITE + 1,
+	DEBUG_LINE = EGG + 1,
+	SCREEN_TRIANGLE = DEBUG_LINE + 1,
+	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
-struct RenderRequest {
-  TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
-  EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
-  GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+struct RenderRequest
+{
+	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
+	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
+	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };

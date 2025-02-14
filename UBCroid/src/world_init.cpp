@@ -6,7 +6,8 @@
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-Entity createGridLine(vec2 start_pos, vec2 end_pos) {
+Entity createGridLine(vec2 start_pos, vec2 end_pos)
+{
   Entity entity = Entity();
 
   // TODO A1: create a gridLine component
@@ -32,7 +33,8 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos) {
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
-                   vec2 travel_dist, bool has_tracking) {
+                   vec2 travel_dist, bool has_tracking)
+{
   // reserve an entity
   auto entity = Entity();
 
@@ -65,7 +67,8 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   return entity;
 }
 
-Entity createPlayer(RenderSystem *renderer, vec2 position) {
+Entity createPlayer(RenderSystem *renderer, vec2 position)
+{
   auto entity = Entity();
 
   // new player
@@ -81,7 +84,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position) {
 
   // Initialize the motion
   auto &motion = registry.motions.emplace(entity);
-  motion.velocity = {0.f, GRAVITY};
+  motion.velocity = {0.f, 0.f};
   motion.position = position;
   motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
   motion.angle = 0;
@@ -93,13 +96,16 @@ Entity createPlayer(RenderSystem *renderer, vec2 position) {
   return entity;
 }
 
-void removeTower(vec2 position) {
+void removeTower(vec2 position)
+{
   // remove any enemies at this position
-  for (Entity &tower_entity : registry.enemies.entities) {
+  for (Entity &tower_entity : registry.enemies.entities)
+  {
     // get each tower's position to determine it's row
     const Motion &tower_motion = registry.motions.get(tower_entity);
 
-    if (tower_motion.position.y == position.y) {
+    if (tower_motion.position.y == position.y)
+    {
       // remove this tower
       registry.remove_all_components_of(tower_entity);
       std::cout << "tower removed" << std::endl;
@@ -107,7 +113,8 @@ void removeTower(vec2 position) {
   }
 }
 
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy) {
+Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy)
+{
   auto entity = Entity();
 
   Motion &motion = registry.motions.emplace(entity);
@@ -127,35 +134,36 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy) {
 
 Entity createItem(vec2 pos)
 {
-	auto entity = Entity();
+  auto entity = Entity();
 
-	Motion &motion = registry.motions.emplace(entity);
-	motion.position = pos;
-	motion.scale = {ITEM_BB_WIDTH, ITEM_BB_HEIGHT};
-	motion.velocity = {0.f, 0.f};
-	motion.angle = 0.f;
+  Motion &motion = registry.motions.emplace(entity);
+  motion.position = pos;
+  motion.scale = {ITEM_BB_WIDTH, ITEM_BB_HEIGHT};
+  motion.velocity = {0.f, 0.f};
+  motion.angle = 0.f;
 
-	registry.renderRequests.insert(
-		entity,
-		{TEXTURE_ASSET_ID::PROJECTILE,
-		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE});
+  registry.renderRequests.insert(
+      entity,
+      {TEXTURE_ASSET_ID::PROJECTILE,
+       EFFECT_ASSET_ID::TEXTURED,
+       GEOMETRY_BUFFER_ID::SPRITE});
 
-	Item &item = registry.items.emplace(entity);
-	item.y_pos = pos.y;
-	item.loop_duration_sec = 2.f;
+  Item &item = registry.items.emplace(entity);
+  item.y_pos = pos.y;
+  item.loop_duration_sec = 2.f;
 
-	// Randomness for item effect
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<> distr(0, 2);
-	int randomNum = distr(gen);
-	item.effect = static_cast<ITEM_EFFECT>(randomNum);
+  // Randomness for item effect
+  std::random_device rd;
+  std::mt19937 gen(rd());
+  std::uniform_int_distribution<> distr(0, 2);
+  int randomNum = distr(gen);
+  item.effect = static_cast<ITEM_EFFECT>(randomNum);
 
-	return entity;
+  return entity;
 }
 
-Entity createLine(vec2 position, vec2 scale) {
+Entity createLine(vec2 position, vec2 scale)
+{
   Entity entity = Entity();
 
   // Store a reference to the potentially re-used mesh object (the value is
@@ -179,7 +187,8 @@ Entity createLine(vec2 position, vec2 scale) {
 }
 
 // to generate static environmental objects as entities
-Entity createEnvironment(vec2 pos, vec2 size) {
+Entity createEnvironment(vec2 pos, vec2 size)
+{
   auto entity = Entity();
   Motion &motion = registry.motions.emplace(entity);
   motion.position = pos;
@@ -195,19 +204,22 @@ Entity createEnvironment(vec2 pos, vec2 size) {
 }
 
 // for calculation of grid cell centers for environmental blocks
-vec2 gridCellCenter(vec2 gridPos) {
+vec2 gridCellCenter(vec2 gridPos)
+{
   float centerX = gridPos.x * ENV_BLOCK_WIDTH_PX + ENV_BLOCK_WIDTH_PX / 2.0f;
   float centerY = gridPos.y * ENV_BLOCK_HEIGHT_PX + ENV_BLOCK_HEIGHT_PX / 2.0f;
   return vec2(centerX, centerY);
 }
 
-Entity createEnvironmentCell(vec2 gridPos) {
+Entity createEnvironmentCell(vec2 gridPos)
+{
   vec2 centerPos = gridCellCenter(gridPos);
   vec2 cellSize = vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX);
   return createEnvironment(centerPos, cellSize);
 }
 
-Entity createHealthBar(float healthPercentage) {
+Entity createHealthBar(float healthPercentage)
+{
   vec2 barPos = vec2(420, 15);
   vec2 barSize =
       vec2((WINDOW_WIDTH_PX - 60) / 100.0f * healthPercentage, 30.0f);
@@ -233,7 +245,8 @@ Entity createHealthBar(float healthPercentage) {
   return entity;
 }
 
-Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size) {
+Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
+{
   auto entity = Entity();
 
   registry.goalDoors.emplace(entity);
