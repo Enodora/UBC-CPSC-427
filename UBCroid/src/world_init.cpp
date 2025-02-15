@@ -135,8 +135,10 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy)
 Entity createItem(vec2 pos)
 {
   auto entity = Entity();
+  std::cout << "Created Item Entity ID: " << entity << std::endl;
 
   Motion &motion = registry.motions.emplace(entity);
+  std::cout << "Entity Motion I: " << &motion << std::endl;
   motion.position = pos;
   motion.scale = {ITEM_BB_WIDTH, ITEM_BB_HEIGHT};
   motion.velocity = {0.f, 0.f};
@@ -220,13 +222,15 @@ Entity createEnvironmentCell(vec2 gridPos)
 
 Entity createHealthBar(float healthPercentage)
 {
-  vec2 barPos = vec2(420, 15);
-  vec2 barSize =
-      vec2((WINDOW_WIDTH_PX - 60) / 100.0f * healthPercentage, 30.0f);
+  vec2 barPos = vec2(0, 15);
+  float barWidth = WINDOW_WIDTH_PX; 
+  vec2 barSize = vec2(barWidth*2 , 30.0f);
 
   auto entity = Entity();
+  std::cout << "Created healtbar Entity ID: " << entity << std::endl;
   registry.healthBar.emplace(entity);
   Motion &motion = registry.motions.emplace(entity);
+  std::cout << "Entity Motion m: " << &motion << std::endl;
   motion.position = barPos;
   motion.scale = barSize;
 
@@ -235,10 +239,13 @@ Entity createHealthBar(float healthPercentage)
   motion_back.position = barPos;
   motion_back.scale = barSize;
   registry.colors.emplace(entity, vec3(0.0f, 1.0f, 0.0f));
+  std::cout << "Entity Back Motion: " << &motion_back << std::endl;
+  std::cout << "Entity Motion: " << &motion << std::endl;
 
-  registry.renderRequests.insert(entity_back, {TEXTURE_ASSET_ID::GROUND,
-                                               EFFECT_ASSET_ID::TEXTURED,
-                                               GEOMETRY_BUFFER_ID::SPRITE});
+
+  // registry.renderRequests.insert(entity_back, {TEXTURE_ASSET_ID::TEXTURE_COUNT,
+  //                                              EFFECT_ASSET_ID::EGG,
+  //                                              GEOMETRY_BUFFER_ID::SPRITE});
   registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::TEXTURE_COUNT,
                                           EFFECT_ASSET_ID::EGG,
                                           GEOMETRY_BUFFER_ID::DEBUG_LINE});

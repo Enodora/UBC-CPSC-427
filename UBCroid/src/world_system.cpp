@@ -375,8 +375,10 @@ void WorldSystem::handle_collisions()
 				std::cout << "Acquired: Invisiblity" << std::endl;
 				break;
 			}
+			std::cout << "Entity ID: " << b << std::endl;
 
 			registry.remove_all_components_of(b);
+			std::cout << "Health Bar ID after: " << registry.healthBar.entities[0] << std::endl;
 		}
 		else if (registry.players.has(b) && registry.items.has(a))
 		{
@@ -401,6 +403,7 @@ void WorldSystem::handle_collisions()
 			}
 
 			registry.remove_all_components_of(a);
+			std::cout << "Health Bar ID after: " << registry.healthBar.entities[0] << std::endl;
 		}
 
 		// projectile vs player
@@ -424,6 +427,7 @@ void WorldSystem::handle_collisions()
 			}
 			Player &player = registry.players.get(a);
 			player.health -= proj.damage;
+			
 			registry.remove_all_components_of(b);
 
 			if (player.health <= 0)
@@ -446,8 +450,16 @@ void WorldSystem::handle_collisions()
 
 			Entity healthBar = registry.healthBar.entities[0];
 			Motion &healthBar_motion = registry.motions.get(healthBar);
-			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * player.health, 30.0f);
-			std::cout << player.health << std::endl;
+
+			// Get new health percentage
+			float barWidth = WINDOW_WIDTH_PX;
+			float newWidth = barWidth * (player.health / 100.0f);
+
+			// 🚀 **Ensure the Left Edge Stays Fixed**
+			healthBar_motion.scale.x = newWidth;
+			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
+
+			std::cout << "Player Health: " << player.health << std::endl;
 		}
 
 		else if (registry.players.has(b) && registry.enemies.has(a))
@@ -461,8 +473,16 @@ void WorldSystem::handle_collisions()
 
 			Entity healthBar = registry.healthBar.entities[0];
 			Motion &healthBar_motion = registry.motions.get(healthBar);
-			healthBar_motion.scale = vec2((WINDOW_WIDTH_PX - 60) / 100.0f * player.health, 30.0f);
-			std::cout << player.health << std::endl;
+
+			// Get new health percentage
+			float barWidth = WINDOW_WIDTH_PX;
+			float newWidth = barWidth * (player.health / 100.0f);
+
+			// 🚀 **Ensure the Left Edge Stays Fixed**
+			healthBar_motion.scale.x = newWidth;
+			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
+
+    		std::cout << "Player Health: " << player.health << std::endl;
 		}
 
 		// player hits door
@@ -646,6 +666,5 @@ void WorldSystem::LoadLevel1()
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	Player &player = registry.players.get(player_entity);
-	Entity healthBar = createHealthBar(player.health); // Full health
-	printf("Created Health Bar Entity: %d\n", (int)player.health);
+	Entity healthBar = createHealthBar(100.0f);
 }
