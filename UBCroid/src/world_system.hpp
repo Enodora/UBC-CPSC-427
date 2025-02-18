@@ -44,7 +44,7 @@ public:
 	// should the game be over ?
 	bool is_over() const;
 
-	float WorldSystem::lerp(float startPos, float endPos, float t);
+	float lerp(float startPos, float endPos, float t);
 
 private:
 	float mouse_pos_x = 0.0f;

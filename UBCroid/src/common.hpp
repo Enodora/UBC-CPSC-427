@@ -55,12 +55,13 @@ const int PROJECTILE_DAMAGE = 10;
 // For our Project
 extern float elapsed_ms;
 extern float accumulated_ms;
-const float GRAVITY_ACCELERATION = 9.81f * 50.f;
+const float GRAVITY_ACCELERATION = 9.81f * 40.f;
 const float JUMP_ACCELERATION = GRAVITY_ACCELERATION * 2.f;
 
-const int PLAYER_VELOCITY = 300;
+const int PLAYER_VELOCITY = 250;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
 const vec2 PLAYER_STARTING_POS = vec2{100, 100};
+const float PLAYER_JUMP_VELOCITY = 100.0f;
 
 const float ITEM_MOVEMENT_RANGE = 10.f;
 
