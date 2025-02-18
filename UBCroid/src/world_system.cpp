@@ -539,6 +539,8 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 
+		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+
 		if (isRightPressed)
 		{
 			motion.velocity.x = PLAYER_VELOCITY;
@@ -547,14 +549,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 		else if (isLeftPressed)
 		{
-			motion.velocity.x = -PLAYER_VELOCITY;
 			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		}
-		else
-		{
-			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
-		}
+		
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
 	}
