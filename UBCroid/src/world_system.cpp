@@ -623,6 +623,41 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
 	}
 }
+constexpr vec2 LEVEL_MAP[][2] = {
+    {vec2{2, 10.5}, vec2{2100, 10}},  
+    {vec2{23, 11.7}, vec2{60, 20}},   
+    {vec2{19.5, 8.25}, vec2{10, 280}}, 
+	{vec2{21, 10}, vec2{20, 20}}, 
+	{vec2{21, 6}, vec2{20, 20}}, 
+	{vec2{23, 8}, vec2{20, 20}}, 
+	{vec2{17.5, 6.1}, vec2{10, 200}}, 
+	{vec2{10.5, 7.8}, vec2{850, 10}},
+	{vec2{0.5, 8.8}, vec2{20, 20}}, 
+	{vec2{3.5, 4.2}, vec2{10, 300}},
+	{vec2{2, 7.8}, vec2{10, 5}}, 
+	{vec2{0.5, 6}, vec2{20, 20}}, 
+	{vec2{2, 4.5}, vec2{10, 5}}, 
+	{vec2{3, 3}, vec2{10, 5}},
+	{vec2{4.5, 2.5}, vec2{10, 250}},
+	{vec2{20, 4.5}, vec2{410, 10}},
+	{vec2{7, 4.5}, vec2{300, 10}},
+	{vec2{7.5, 6.5}, vec2{300, 10}},
+	{vec2{14.5, 5.5}, vec2{300, 10}},
+	{vec2{15, 3.5}, vec2{300, 10}},
+	{vec2{22.5, 3.3}, vec2{710, 150}}, 
+
+};
+
+constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = {
+	{vec2{400, 200}, vec2{30, 40}, vec2{200, 100}},
+	{vec2{300, 500}, vec2{30, 5}, vec2{120, 10}},
+	{vec2{500, 500}, vec2{30, 0}, vec2{120, 0}},
+	{vec2{480, 400}, vec2{25, 0}, vec2{130, 0}},
+	{vec2{500, 200}, vec2{25, 0}, vec2{130, 0}},
+	{vec2{900, 350}, vec2{25, 0}, vec2{130, 0}}};
+
+
+
 
 void WorldSystem::LoadLevel1()
 {
@@ -653,13 +688,17 @@ void WorldSystem::LoadLevel1()
 	{
 		createEnemy(renderer, data[0], data[1], data[2], false);
 	}
+	for (const auto &data : LEVEL_MAP)
+	{
+		std::cout << "MADEEEEE" << std::endl;
+		createEnvironmentCell(data[0], data[1]);
+	}
 
 	createEnemy(renderer, vec2{400, 200}, vec2{30, 40}, vec2{0, 0}, true);
 
-	createEnvironmentCell(vec2{2, 6.5});
-	createEnvironmentCell(vec2{5, 8});
+	// createEnvironmentCell(vec2{2, 6.5});
 
-	createItem(vec2{300, 650});
+	createItem(vec2{270, 180});
 
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);

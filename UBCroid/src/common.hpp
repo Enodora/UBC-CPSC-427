@@ -33,11 +33,11 @@ inline std::string mesh_path(const std::string &name) { return data_path() + "/m
 //
 // game constants
 //
-const int WINDOW_WIDTH_PX = 1200;
-const int WINDOW_HEIGHT_PX = 720;
+const int WINDOW_WIDTH_PX = 1500;
+const int WINDOW_HEIGHT_PX = 900;
 
-const int GRID_CELL_WIDTH_PX = 60;
-const int GRID_CELL_HEIGHT_PX = 60;
+const int GRID_CELL_WIDTH_PX = 45;
+const int GRID_CELL_HEIGHT_PX = 45;
 const int GRID_LINE_WIDTH_PX = 2;
 
 // if u want to change env block size, change here
@@ -60,7 +60,7 @@ const float JUMP_ACCELERATION = GRAVITY_ACCELERATION * 2.f;
 
 const int PLAYER_VELOCITY = 250;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
-const vec2 PLAYER_STARTING_POS = vec2{100, 100};
+const vec2 PLAYER_STARTING_POS = vec2{100, 700};
 const float PLAYER_JUMP_VELOCITY = 100.0f;
 
 const float ITEM_MOVEMENT_RANGE = 10.f;
@@ -78,10 +78,6 @@ const float TOWER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 const float ITEM_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
 const float ITEM_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
-constexpr vec2 LEVEL_1_ENEMY_DATA[3][3] = {
-	{vec2{400, 200}, vec2{30, 40}, vec2{200, 100}},
-	{vec2{300, 500}, vec2{30, 5}, vec2{120, 10}},
-	{vec2{400, 550}, vec2{25, 0}, vec2{90, 10}}};
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
