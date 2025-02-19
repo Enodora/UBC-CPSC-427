@@ -50,9 +50,14 @@ vec2 get_bounding_box(const Motion &motion)
 // 	return false;
 // }
 
+
+float getRandomMultiplier() {
+  return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
+}
 void PhysicsSystem::step()
 {
   auto &motion_registry = registry.motions;
+  const float MAX_VELOCITY = 75.0f;
   for (uint i = 0; i < motion_registry.size(); i++)
   {
     Motion &motion = motion_registry.components[i];
@@ -84,17 +89,18 @@ void PhysicsSystem::step()
       {
         continue;
       }
-      if (std::abs(motion.position.x - motion.init_position.x) >
-          motion.travel_dist.x)
-      {
-        motion.velocity.x = -(motion.velocity.x);
-      }
-      if (std::abs(motion.position.y - motion.init_position.y) >
-          motion.travel_dist.y)
-      {
-        motion.velocity.y = -(motion.velocity.y);
-      }
+      if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
+        motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+        motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+      
     }
+    
+    if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
+      motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+      motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+    
+    }
+  }
   }
 
   // Collision detection (using AABB)

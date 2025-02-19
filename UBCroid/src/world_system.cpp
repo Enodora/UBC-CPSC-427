@@ -649,11 +649,14 @@ constexpr vec2 LEVEL_MAP[][2] = {
 };
 
 constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = {
-	{vec2{400, 200}, vec2{30, 40}, vec2{200, 100}},
-	{vec2{300, 500}, vec2{30, 5}, vec2{120, 10}},
-	{vec2{500, 500}, vec2{30, 0}, vec2{120, 0}},
+	{vec2{480, 170}, vec2{30, 40}, vec2{120, 70}},
+	{vec2{480, 780}, vec2{30, 0}, vec2{120, 0}},
+	{vec2{700, 800}, vec2{30, 0}, vec2{120, 0}},
+	{vec2{550, 590}, vec2{-30, -20}, vec2{400, 30}},
+	{vec2{550, 590}, vec2{30, 75}, vec2{400, 30}},
 	{vec2{480, 400}, vec2{25, 0}, vec2{130, 0}},
 	{vec2{500, 200}, vec2{25, 0}, vec2{130, 0}},
+	{vec2{125, 180}, vec2{0, 20}, vec2{0, 70}},
 	{vec2{900, 350}, vec2{25, 0}, vec2{130, 0}}};
 
 
@@ -699,7 +702,7 @@ void WorldSystem::LoadLevel1()
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
-
+	createGoalDoor(renderer, vec2{1400, 100},vec2{100, 180});
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	Player &player = registry.players.get(player_entity);
