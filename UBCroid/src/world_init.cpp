@@ -213,10 +213,12 @@ vec2 gridCellCenter(vec2 gridPos)
   return vec2(centerX, centerY);
 }
 
-Entity createEnvironmentCell(vec2 gridPos)
+Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 {
   vec2 centerPos = gridCellCenter(gridPos);
-  vec2 cellSize = vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX);
+  std::cout << "Placing block at: (" << gridPos.x << ", " << gridPos.y << ") with size: (" << size.x << ", " << size.y << ")\n";
+
+  vec2 cellSize = size;
   return createEnvironment(centerPos, cellSize);
 }
 

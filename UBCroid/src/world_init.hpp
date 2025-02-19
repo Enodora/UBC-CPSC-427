@@ -28,7 +28,7 @@ Entity createLine(vec2 position, vec2 size);
 // the player
 Entity createChicken(RenderSystem *renderer, vec2 position);
 
-Entity createEnvironmentCell(vec2 gridPos);
+Entity createEnvironmentCell(vec2 gridPos, vec2 size=vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
 
 vec2 gridCellCenter(vec2 gridPos);
 
