@@ -14,8 +14,8 @@ using std::vector;
 // Helper: Given a world position (in pixels), compute its grid cell coordinate.
 ivec2 gridCoordFromPosition(const vec2 &pos)
 {
-  int cellX = static_cast<int>(std::floor(pos.x / GRID_CELL_WIDTH_PX));
-  int cellY = static_cast<int>(std::floor(pos.y / GRID_CELL_HEIGHT_PX));
+  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
+  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
   return ivec2(cellX, cellY);
 }
 
@@ -120,8 +120,8 @@ void EnemyPathFindingSystem::step()
   ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
 
   // Determine grid dimensions.
-  int cols = WINDOW_WIDTH_PX / GRID_CELL_WIDTH_PX;
-  int rows = WINDOW_HEIGHT_PX / GRID_CELL_HEIGHT_PX;
+  int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
+  int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;
 
   // Build a 2D grid of "walkable" cells.
   // Initially, assume every cell is walkable.
