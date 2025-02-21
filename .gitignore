@@ -1,3 +1,12 @@
 UBCroid/Build/
 Build/
 .vscode/
+UBCroid/.DS_Store
+.gitignore
+UBCroid/data/textures/.DS_Store
+UBCroid/data/textures/door/.DS_Store
+UBCroid/data/textures/environment/.DS_Store
+UBCroid/data/.DS_Store
+
+.DS_Store
+.vscode/settings.json
