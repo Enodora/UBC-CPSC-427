@@ -72,6 +72,7 @@ struct Motion
 	vec2 velocity = {0, 0};
 	vec2 travel_dist = {0, 0};
 	vec2 scale = {10, 10};
+	vec2 grid_pos = {0,0};
 };
 
 // Stucture to store collision information
@@ -167,13 +168,28 @@ struct GoalDoor
 
 enum class TEXTURE_ASSET_ID
 {
-	INVADER = 0,
-	Enemy = INVADER + 1,
+	PLAYER_RUN_1 = 0,
+	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
+	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
+	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,
+	PLAYER_RUN_5 = PLAYER_RUN_4 + 1,
+	PLAYER_RUN_6 = PLAYER_RUN_5 + 1,
+	PLAYER_RUN_7 = PLAYER_RUN_6 + 1,
+	Enemy = PLAYER_RUN_7 + 1,
 	TOWER = Enemy + 1,
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
 	Wall = GROUND + 1,
-	Door = Wall + 1,
+	CYBERPUNK_DOOR = Wall + 1,
+	PLAYER_SHOOT = CYBERPUNK_DOOR + 1, 
+	PLAYER_IDLE_1 = PLAYER_SHOOT + 1,
+	PLAYER_IDLE_2 = PLAYER_IDLE_1 + 1,
+	PLAYER_IDLE_3 = PLAYER_IDLE_2 + 1,
+	PLAYER_JUMP_1 = PLAYER_IDLE_3 + 1,
+	PLAYER_JUMP_2 = PLAYER_JUMP_1 + 1,
+	PLAYER_JUMP_3 = PLAYER_JUMP_2 + 1,
+	BACKGROUND = PLAYER_JUMP_3 + 1,
+
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -206,3 +222,9 @@ struct RenderRequest
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
+
+struct Animation {
+	float acc = 0.0f; // time acc in ms
+	int frame = 0;
+	TEXTURE_ASSET_ID type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+  };

@@ -36,3 +36,4 @@ Entity createEnvironment(vec2 pos, vec2 size);
 Entity createHealthBar(float healthPercentage);
 
 Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size);
+Entity createBackground(RenderSystem *renderer);

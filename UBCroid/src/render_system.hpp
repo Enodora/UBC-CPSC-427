@@ -30,13 +30,27 @@ class RenderSystem
 
 	// Make sure these paths remain in sync with the associated enumerators (see TEXTURE_ASSET_ID).
 	const std::array<std::string, texture_count> texture_paths = {
-		textures_path("invaders/blue_1.png"),
-		textures_path("invaders/red_1.png"),
+		textures_path("player/women/run-1.png"),
+		textures_path("player/women/run-2.png"),
+		textures_path("player/women/run-3.png"),
+		textures_path("player/women/run-4.png"),
+		textures_path("player/women/run-5.png"),
+		textures_path("player/women/run-6.png"),
+		textures_path("player/women/run-7.png"),
+		textures_path("drone/cyberpunk/drone-1.png"),
 		textures_path("towers/tower01.png"),
 		textures_path("projectiles/gold_bubble.png"),
 		textures_path("environment/black_box_60x60.png"),
 		textures_path("environment/black_box_60x60.png"),
-		textures_path("towers/tower01.png"),   // here we should add door image
+		textures_path("door/cyberpunk-door.png"),   // here we should add door image
+		textures_path("player/women/shoot.png"),
+		textures_path("player/women/idle-1.png"),
+		textures_path("player/women/idle-2.png"),
+		textures_path("player/women/idle-3.png"),
+		textures_path("player/women/jump-1.png"),
+		textures_path("player/women/jump-2.png"),
+		textures_path("player/women/jump-3.png"),
+		textures_path("environment/background.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
