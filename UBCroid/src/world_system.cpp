@@ -666,7 +666,7 @@ void WorldSystem::LoadLevel1()
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
 	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
-
+	createBackground(renderer);
 	// ceiling
 	for (int x = 0; x < columns; x++)
 	{
