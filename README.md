@@ -9,7 +9,7 @@ The up and down motion is what we used linear interpolation on. Our approach is 
 
 # Sources
 
-We used Chat GPT to help generate images and assets. We talked with the TA and he said AI generated images are okay as long as we source the AI platform.
+We used Chat GPT to help generate images and assets for milestone 0. We talked with the TA and he said AI generated images are okay as long as we source the AI platform. These assets where only used for the milestone document.
 https://chatgpt.com/
 
 Prompts used:
@@ -20,3 +20,6 @@ Prompts used:
 "give me the background for the underwater cyberpunk dystopian level"
 "give me pixel art of enemies in the underwater cyberpunk level"
 "give me the background for the overgrown nature cyberpunk level"
+
+Game asset:
+https://ansimuz.itch.io/warped-city
