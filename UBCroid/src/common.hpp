@@ -36,13 +36,13 @@ inline std::string mesh_path(const std::string &name) { return data_path() + "/m
 const int WINDOW_WIDTH_PX = 1500;
 const int WINDOW_HEIGHT_PX = 900;
 
-const int GRID_CELL_WIDTH_PX = 60;
-const int GRID_CELL_HEIGHT_PX = 60;
+const int GRID_CELL_WIDTH_PX = 45;
+const int GRID_CELL_HEIGHT_PX = 45;
 const int GRID_LINE_WIDTH_PX = 2;
 
 // if u want to change env block size, change here
-const int ENV_BLOCK_WIDTH_PX = 10;	// GRID_CELL_WIDTH_PX*0.8,
-const int ENV_BLOCK_HEIGHT_PX = 10; // GRID_CELL_HEIGHT_PX*0.5
+const int ENV_BLOCK_WIDTH_PX = 60;	// GRID_CELL_WIDTH_PX*0.8,
+const int ENV_BLOCK_HEIGHT_PX = 60; // GRID_CELL_HEIGHT_PX*0.5
 
 const int TOWER_TIMER_MS = 1000; // number of milliseconds between tower shots
 const int MAX_TOWERS_START = 5;

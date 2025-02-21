@@ -558,6 +558,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	{
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+
 		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
 
 		if (isRightPressed)
@@ -583,9 +584,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		{
 			Entity player = registry.players.entities[0];
 			Motion &player_motion = registry.motions.get(player);
-			Animation &player_animation = registry.animations.get(player);
-			player_animation.type = TEXTURE_ASSET_ID::PLAYER_SHOOT;
-			player_animation.acc = 300.0f;
 
 			float bullet_speed = 300.0f;
 			vec2 bullet_velocity;
@@ -625,7 +623,29 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
 	}
 }
-constexpr vec2 LEVEL_MAP[][1] = {
+constexpr vec2 LEVEL_MAP[][2] = {
+    {vec2{2, 10.5}, vec2{2100, 10}},  
+    {vec2{23, 11.7}, vec2{60, 20}},   
+    {vec2{19.5, 8.25}, vec2{10, 280}}, 
+	{vec2{21, 10}, vec2{20, 20}}, 
+	{vec2{21, 6}, vec2{20, 20}}, 
+	{vec2{23, 8}, vec2{20, 20}}, 
+	{vec2{17.5, 6.1}, vec2{10, 200}}, 
+	{vec2{10.5, 7.8}, vec2{850, 10}},
+	{vec2{0.5, 8.8}, vec2{20, 20}}, 
+	{vec2{3.5, 4.2}, vec2{10, 300}},
+	{vec2{2, 7.8}, vec2{10, 5}}, 
+	{vec2{0.5, 6}, vec2{20, 20}}, 
+	{vec2{2, 4.5}, vec2{10, 5}}, 
+	{vec2{3, 3}, vec2{10, 5}},
+	{vec2{4.5, 2.5}, vec2{10, 250}},
+	{vec2{20, 4.5}, vec2{410, 10}},
+	{vec2{7, 4.5}, vec2{300, 10}},
+	{vec2{7.5, 6.5}, vec2{300, 10}},
+	{vec2{14.5, 5.5}, vec2{300, 10}},
+	{vec2{15, 3.5}, vec2{300, 10}},
+	{vec2{22.5, 3.3}, vec2{710, 150}}, 
+
 };
 
 constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = {
@@ -671,135 +691,18 @@ void WorldSystem::LoadLevel1()
 	{
 		createEnemy(renderer, data[0], data[1], data[2], false);
 	}
-
-	// for (const auto &data : LEVEL_MAP)
-	// {
-	// 	std::cout << "MADEEEEE" << std::endl;
-	// 	createEnvironmentCell(data[0]);
-	// }
-
-	for (int x = 0; x < 125; x++)
+	for (const auto &data : LEVEL_MAP)
 	{
-		createEnvironmentCell(vec2(x, 68));
+		std::cout << "MADEEEEE" << std::endl;
+		createEnvironmentCell(data[0], data[1]);
 	}
-
-	for (int x = 140; x < 150; x++)
-	{
-		createEnvironmentCell(vec2(x, 78));
-		createEnvironmentCell(vec2(x, 79));
-	}
-
-	createEnvironmentCell(vec2(130, 68));
-	createEnvironmentCell(vec2(131, 68));
-	createEnvironmentCell(vec2(132, 68));
-
-	for (int y = 70; y > 40; y-- ) {
-		createEnvironmentCell(vec2(125, y));
-	}
-
-	createEnvironmentCell(vec2(149, 60));
-	createEnvironmentCell(vec2(148, 60));
-	createEnvironmentCell(vec2(147, 60));
-	createEnvironmentCell(vec2(146, 60));
-	createEnvironmentCell(vec2(145, 60));
-
-	for (int x = 125; x < 133; x++) {
-		createEnvironmentCell(vec2(x, 55));
-	}
-
-	for (int x = 149; x > 140; x--) {
-		createEnvironmentCell(vec2(x, 50));
-	}
-
-	for (int y = 15; y < 50; y++) {
-		createEnvironmentCell(vec2(110, y));
-	}
-
-	for (int x = 110; x < 150; x++) {
-		createEnvironmentCell(vec2(x, 15));
-	}
-
-	for (int x = 110; x < 150; x++) {
-		createEnvironmentCell(vec2(x, 30));
-	}
-
-	for (int x = 38; x < 110 ; x++) {
-		createEnvironmentCell(vec2(x, 50));
-	}
-
-	for (int x = 1; x <5; x++) {
-		createEnvironmentCell(vec2(x, 60));
-	}
-	
-
-	for (int x = 18; x < 21; x++) {
-		createEnvironmentCell(vec2(x, 50));
-	}
-
-	for (int y = 40; y > 0; y--) {
-		createEnvironmentCell(vec2(31, y));
-	}
-
-	for (int x = 1; x< 5; x++) {
-		createEnvironmentCell(vec2(x, 45));
-	}
-
-	for (int y = 40; y > 10; y--) {
-		createEnvironmentCell(vec2(20, y));
-	}
-
-	for (int x = 15; x< 21; x++) {
-		createEnvironmentCell(vec2(x, 40));
-	}
-
-	for (int x = 1; x< 5; x++) {
-		createEnvironmentCell(vec2(x, 35));
-	}
-
-	for (int x = 15; x< 21; x++) {
-		createEnvironmentCell(vec2(x, 30));
-	}
-
-	for (int x = 1; x< 5; x++) {
-		createEnvironmentCell(vec2(x, 25));
-	}
-
-	for (int x = 15; x< 21; x++) {
-		createEnvironmentCell(vec2(x, 20));
-	}
-
-	for (int x = 1; x< 5; x++) {
-		createEnvironmentCell(vec2(x, 15));
-	}
-
-	for (int x = 15; x< 21; x++) {
-		createEnvironmentCell(vec2(x, 10));
-	}
-
-	for (int x = 50; x < 70; x++) {
-		createEnvironmentCell(vec2(x, 42));
-	}
-
-	for (int x = 80; x < 110; x++) {
-		createEnvironmentCell(vec2(x, 38));
-	}
-
-	for (int x = 31; x < 60; x++) {
-		createEnvironmentCell(vec2(x, 30));
-	}
-
-	for (int x = 80; x < 110; x++) {
-		createEnvironmentCell(vec2(x, 20));
-	}
-
-
 
 	createEnemy(renderer, vec2{400, 200}, vec2{30, 40}, vec2{0, 0}, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
-	createGoalDoor(renderer, vec2{1400, 90},vec2{75, 130});
+	createGoalDoor(renderer, vec2{1400, 100},vec2{100, 180});
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	Player &player = registry.players.get(player_entity);
