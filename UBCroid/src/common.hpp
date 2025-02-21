@@ -36,8 +36,8 @@ inline std::string mesh_path(const std::string &name) { return data_path() + "/m
 const int WINDOW_WIDTH_PX = 1500;
 const int WINDOW_HEIGHT_PX = 900;
 
-const int GRID_CELL_WIDTH_PX = 40;
-const int GRID_CELL_HEIGHT_PX = 40;
+const int GRID_CELL_WIDTH_PX = 60;
+const int GRID_CELL_HEIGHT_PX = 60;
 const int GRID_LINE_WIDTH_PX = 2;
 
 // if u want to change env block size, change here

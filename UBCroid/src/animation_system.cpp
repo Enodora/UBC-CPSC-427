@@ -30,6 +30,7 @@ void AnimationSystem::step(float elapsed_ms) {
           rr.used_texture = TEXTURE_ASSET_ID::PLAYER_SHOOT;
           if (anim.frame == 2) {
             anim.type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+            anim.acc = 0.0f;
           }
         } 
 
@@ -58,6 +59,18 @@ void AnimationSystem::step(float elapsed_ms) {
               rr.used_texture = TEXTURE_ASSET_ID::PLAYER_RUN_3;
           } 
         }
+
+        // Jump animation
+        if (motion.velocity[1] > 20) {
+            if (anim.frame == 0)
+              rr.used_texture = TEXTURE_ASSET_ID::PLAYER_JUMP_1;
+            else if (anim.frame == 1)
+              rr.used_texture = TEXTURE_ASSET_ID::PLAYER_JUMP_2;
+            else if (anim.frame == 2)
+              rr.used_texture = TEXTURE_ASSET_ID::PLAYER_JUMP_3;
+              anim.type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+          } 
+        
     }
     
   }

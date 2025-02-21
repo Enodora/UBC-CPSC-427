@@ -558,7 +558,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	{
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
-
 		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
 
 		if (isRightPressed)
@@ -729,7 +728,7 @@ void WorldSystem::LoadLevel1()
 	}
 
 	for (int x = 1; x <5; x++) {
-		createEnvironmentCell(vec2(x, 55));
+		createEnvironmentCell(vec2(x, 60));
 	}
 	
 

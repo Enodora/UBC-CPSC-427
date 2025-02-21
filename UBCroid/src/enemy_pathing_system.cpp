@@ -214,7 +214,7 @@ void EnemyPathFindingSystem::step()
       {
         // Normalize the direction vector
         direction = glm::normalize(direction);
-        // Set enemy speed (you can tweak this value).
+
         float enemySpeed = 100.0f; // units per second
         enemyMotion.velocity = direction * enemySpeed;
       }
