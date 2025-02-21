@@ -285,7 +285,7 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
   motion.velocity = vec2(0, 0);
   motion.angle = 0.f;
 
-  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::Door,
+  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::CYBERPUNK_DOOR,
                                           EFFECT_ASSET_ID::TEXTURED,
                                           GEOMETRY_BUFFER_ID::SPRITE});
 

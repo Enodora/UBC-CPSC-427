@@ -799,7 +799,7 @@ void WorldSystem::LoadLevel1()
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
-	createGoalDoor(renderer, vec2{1400, 100},vec2{100, 180});
+	createGoalDoor(renderer, vec2{1400, 90},vec2{75, 130});
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	Player &player = registry.players.get(player_entity);
