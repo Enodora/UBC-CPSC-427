@@ -223,6 +223,15 @@ vec2 gridCellCenter(vec2 gridPos)
   return vec2(centerX, centerY);
 }
 
+// Helper: Given a world position (in pixels), compute its grid cell coordinate.
+ivec2 gridCoordFromPosition(const vec2 &pos)
+{
+  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
+  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
+  return ivec2(cellX, cellY);
+}
+
+
 Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 {
   vec2 centerPos = gridCellCenter(gridPos);

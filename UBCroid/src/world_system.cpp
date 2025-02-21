@@ -681,7 +681,7 @@ void WorldSystem::LoadLevel1()
 
 	for (int x = 0; x < 125; x++)
 	{
-		createEnvironmentCell(vec2(x, 65));
+		createEnvironmentCell(vec2(x, 68));
 	}
 
 	for (int x = 140; x < 150; x++)
@@ -694,7 +694,7 @@ void WorldSystem::LoadLevel1()
 	createEnvironmentCell(vec2(131, 68));
 	createEnvironmentCell(vec2(132, 68));
 
-	for (int y = 65; y > 40; y-- ) {
+	for (int y = 70; y > 40; y-- ) {
 		createEnvironmentCell(vec2(125, y));
 	}
 

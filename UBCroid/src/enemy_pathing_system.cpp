@@ -11,15 +11,8 @@ using glm::ivec2;
 using std::queue;
 using std::vector;
 
-vec2 prev_next_path = vec2{0,0};
-
-// Helper: Given a world position (in pixels), compute its grid cell coordinate.
-ivec2 gridCoordFromPosition(const vec2 &pos)
-{
-  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
-  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
-  return ivec2(cellX, cellY);
-}
+int inflationCellsX = (int)ceil((INVADER_BB_WIDTH / 2.0f) / ENV_BLOCK_WIDTH_PX);
+int inflationCellsY = (int)ceil((INVADER_BB_HEIGHT / 2.0f) / ENV_BLOCK_HEIGHT_PX);
 
 /**
  * @brief Perform a breadth-first search (BFS) to find a path from start to goal
@@ -121,6 +114,7 @@ void EnemyPathFindingSystem::step()
   // the goal is the player
   ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
 
+
   // Determine grid dimensions.
   int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
   int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;
@@ -138,13 +132,13 @@ void EnemyPathFindingSystem::step()
   {
     Motion &envMotion = registry.motions.get(env);
     ivec2 cell = gridCoordFromPosition(envMotion.position);
-    if (cell.y < rows - 1)  // exclude ground row if desired
+    if (cell.y < rows - 1) 
     {
         // Mark the obstacle cell and its 8 neighbors as unwalkable.
         // stop clipping
-        for (int dy = -1; dy <= 2; ++dy)
+        for (int dy = -inflationCellsY; dy <= inflationCellsY; ++dy)
         {
-            for (int dx = -1; dx <= 2; ++dx)
+            for (int dx = -inflationCellsX; dx <= inflationCellsX; ++dx)
             {
                 int nx = cell.x + dx;
                 int ny = cell.y + dy;
@@ -176,6 +170,10 @@ void EnemyPathFindingSystem::step()
   // }
   // std::cout << "==============" << std::endl;
 
+  if (goalCell.x >= 0 && goalCell.x < cols && goalCell.y >= 0 && goalCell.y < rows) {
+    walkable[goalCell.y][goalCell.x] = true;
+  }
+
   // For each enemy, compute a path to the player and update its velocity.
   for (Entity enemy : registry.enemies.entities)
   {
@@ -200,12 +198,12 @@ void EnemyPathFindingSystem::step()
     // std::cout << "Start cell: " << startCell[0] << startCell[1] << std::endl;
     // std::cout <<"Prev next path: " << prev_next_path[0] << prev_next_path[1] << std::endl;
 
+    std::cout << "Found Path: " << foundPath << std::endl;
 
     // If path found and there is a path
     if (foundPath && path.size() > 1)
     {
       ivec2 nextCell = path[1];
-      prev_next_path = path[1];
 
       // get the center of the grid cell
       vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
