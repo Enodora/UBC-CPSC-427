@@ -12,6 +12,7 @@
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
+#include "animation_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -24,6 +25,7 @@ int main()
   RenderSystem renderer_system;
   PhysicsSystem physics_system;
   EnemyPathFindingSystem enemy_pathing_system;
+  AnimationSystem animation_system;
 
   // initialize window
   GLFWwindow *window = world_system.create_window();
@@ -71,7 +73,8 @@ int main()
     physics_system.handleStaticCollisions();
     world_system.handle_collisions();
     enemy_pathing_system.step();
-
+    animation_system.step(elapsed_ms);
+    
     renderer_system.draw();
   }
 

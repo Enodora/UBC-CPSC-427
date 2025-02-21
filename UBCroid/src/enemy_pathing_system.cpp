@@ -11,6 +11,8 @@ using glm::ivec2;
 using std::queue;
 using std::vector;
 
+vec2 prev_next_path = vec2{0,0};
+
 // Helper: Given a world position (in pixels), compute its grid cell coordinate.
 ivec2 gridCoordFromPosition(const vec2 &pos)
 {
@@ -136,12 +138,22 @@ void EnemyPathFindingSystem::step()
   {
     Motion &envMotion = registry.motions.get(env);
     ivec2 cell = gridCoordFromPosition(envMotion.position);
-    if (cell.y < rows - 1)
-    { // not on the ground row
-      if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
-      {
-        walkable[cell.y][cell.x] = false;
-      }
+    if (cell.y < rows - 1)  // exclude ground row if desired
+    {
+        // Mark the obstacle cell and its 8 neighbors as unwalkable.
+        // stop clipping
+        for (int dy = -1; dy <= 2; ++dy)
+        {
+            for (int dx = -1; dx <= 2; ++dx)
+            {
+                int nx = cell.x + dx;
+                int ny = cell.y + dy;
+                if (nx >= 0 && nx < cols && ny >= 0 && ny < rows)
+                {
+                    walkable[ny][nx] = false;
+                }
+            }
+        }
     }
   }
 
@@ -151,6 +163,18 @@ void EnemyPathFindingSystem::step()
     walkable[y][0] = false;
     walkable[y][cols - 1] = false;
   }
+
+  // print walkable
+  // std::cout << "==============" << std::endl;
+  // for (int i = 0; i < rows; i++)
+  // {
+  //   for (int j = 0; j < cols; j++)
+  //   {
+  //     std::cout << walkable[i][j];
+  //   }
+  //   std::cout << std::endl;
+  // }
+  // std::cout << "==============" << std::endl;
 
   // For each enemy, compute a path to the player and update its velocity.
   for (Entity enemy : registry.enemies.entities)
@@ -162,16 +186,26 @@ void EnemyPathFindingSystem::step()
     }
 
     Motion &enemyMotion = registry.motions.get(enemy);
+    vec2 enemyCenter = enemyMotion.position;
     // starts from the enemy's current position
-    ivec2 startCell = gridCoordFromPosition(enemyMotion.position);
+    ivec2 startCell = gridCoordFromPosition(enemyCenter);
 
     vector<ivec2> path;
+
     bool foundPath = bfs(walkable, startCell, goalCell, cols, rows, path);
+
+
+    // std::cout << "Found path: " << foundPath << std::endl;
+    // std::cout<< "Next path " << path[1][0] << path[1][1] << std::endl;
+    // std::cout << "Start cell: " << startCell[0] << startCell[1] << std::endl;
+    // std::cout <<"Prev next path: " << prev_next_path[0] << prev_next_path[1] << std::endl;
+
 
     // If path found and there is a path
     if (foundPath && path.size() > 1)
     {
       ivec2 nextCell = path[1];
+      prev_next_path = path[1];
 
       // get the center of the grid cell
       vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
