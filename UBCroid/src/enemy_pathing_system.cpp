@@ -208,6 +208,7 @@ void EnemyPathFindingSystem::step()
     Motion &enemyMotion = registry.motions.get(enemy);
     // starts from the enemy's current position
     ivec2 startCell = gridCoordFromPosition(enemyMotion.position);
+    walkable[startCell[1]][startCell[0]] = true;
 
     vector<ivec2> path;
     bool foundPath = bfs(walkable, startCell, goalCell, cols, rows, path);
