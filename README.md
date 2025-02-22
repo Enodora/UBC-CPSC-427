@@ -4,8 +4,7 @@ Team members: Alex Lee (14223861), Jason Zhao (36658664), Shadi Rezaeikeramati (
 
 # M1 interpolation implementation
 
-We decided to implement our linear interpolation for item movement. Items will be moving up and down on the map before the player gets the item.
-The up and down motion is what we used linear interpolation on. Our approach is to
+We implemented linear interpolation by creating a lerp method that performs the interpolation calculation. This method takes three parameters: the starting position, the target position, and time. Once the lerp function was working, we integrated it into the Step method in world_system.cpp to update item movement. Within this method, we use the sine function to generate a smooth, sinusoidal time variable. By passing this time value into the lerp function, we achieved a linear up-and-down movement for the item.
 
 # Sources
 
