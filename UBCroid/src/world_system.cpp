@@ -699,7 +699,7 @@ void WorldSystem::LoadLevel1()
 		createEnvironmentCell(data[0], data[1]);
 	}
 
-	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{1200, 700}, vec2{1000, 150}, vec2{0, 0}, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});
 

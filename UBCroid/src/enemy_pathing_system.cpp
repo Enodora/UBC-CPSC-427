@@ -11,12 +11,24 @@ using glm::ivec2;
 using std::queue;
 using std::vector;
 
+const float PATH_CELL_SIZE = 15.0f;
+
+const float inflationMultiplierX = 0.00009f; // [0,1]
+const float inflationMultiplierY = 0.00009f; // [0,1]
+
 // Helper: Given a world position (in pixels), compute its grid cell coordinate.
 ivec2 gridCoordFromPosition(const vec2 &pos)
 {
-  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
-  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
+  int cellX = static_cast<int>(std::floor(pos.x / PATH_CELL_SIZE));
+  int cellY = static_cast<int>(std::floor(pos.y / PATH_CELL_SIZE));
   return ivec2(cellX, cellY);
+}
+
+vec2 gridCellCenter2(const vec2 &gridPos)
+{
+  float centerX = gridPos.x * PATH_CELL_SIZE + PATH_CELL_SIZE / 2.0f;
+  float centerY = gridPos.y * PATH_CELL_SIZE + PATH_CELL_SIZE / 2.0f;
+  return vec2(centerX, centerY);
 }
 
 /**
@@ -119,9 +131,11 @@ void EnemyPathFindingSystem::step()
   // the goal is the player
   ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
 
+  std::cout << "Player position: " << goalCell[0] << ", " << goalCell[1] << std::endl;
+
   // Determine grid dimensions.
-  int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
-  int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;
+  int cols = WINDOW_WIDTH_PX / PATH_CELL_SIZE;
+  int rows = WINDOW_HEIGHT_PX / PATH_CELL_SIZE;
 
   // Build a 2D grid of "walkable" cells.
   // Initially, assume every cell is walkable.
@@ -135,13 +149,29 @@ void EnemyPathFindingSystem::step()
   for (Entity env : registry.environments.entities)
   {
     Motion &envMotion = registry.motions.get(env);
-    ivec2 cell = gridCoordFromPosition(envMotion.position);
-    if (cell.y < rows - 1)
-    { // not on the ground row
-      if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
-      {
-        walkable[cell.y][cell.x] = false;
-      }
+    // Compute the half extents from the environment's scale.
+    float halfW = envMotion.scale.x / 2.0f;
+    float halfH = envMotion.scale.y / 2.0f;
+    // Determine the min and max world coordinates of the environment block.
+    float minX = envMotion.position.x - halfW;
+    float maxX = envMotion.position.x + halfW;
+    float minY = envMotion.position.y - halfH;
+    float maxY = envMotion.position.y + halfH;
+    // Convert these to grid cell coordinates.
+    ivec2 cellMin = gridCoordFromPosition(vec2(minX, minY));
+    ivec2 cellMax = gridCoordFromPosition(vec2(maxX, maxY));
+    int inflationCellsX = static_cast<int>(std::ceil((halfW * inflationMultiplierX) / PATH_CELL_SIZE));
+    int inflationCellsY = static_cast<int>(std::ceil((halfH * inflationMultiplierY) / PATH_CELL_SIZE));
+    // Mark every cell covered by this AABB as unwalkable.
+    for (int y = cellMin.y - inflationCellsY; y <= cellMax.y + inflationCellsY; y++)
+    {
+        for (int x = cellMin.x - inflationCellsX; x <= cellMax.x + inflationCellsX; x++)
+        {
+            if (x >= 0 && x < cols && y >= 0 && y < rows)
+            {
+                walkable[y][x] = false;
+            }
+        }
     }
   }
 
@@ -151,6 +181,20 @@ void EnemyPathFindingSystem::step()
     walkable[y][0] = false;
     walkable[y][cols - 1] = false;
   }
+
+  // print walkable
+  std::cout << "=============" << std::endl;
+  for (int y = 0; y < rows; y++)
+  {
+    for (int x = 0; x < cols; x++)
+    {
+      std::cout << walkable[y][x] << " ";
+    }
+    std::cout << std::endl;
+  }
+  std::cout << "=============" << std::endl;
+
+  walkable[goalCell[1]][goalCell[0]] = true;
 
   // For each enemy, compute a path to the player and update its velocity.
   for (Entity enemy : registry.enemies.entities)
@@ -174,7 +218,7 @@ void EnemyPathFindingSystem::step()
       ivec2 nextCell = path[1];
 
       // get the center of the grid cell
-      vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
+      vec2 targetPos = gridCellCenter2(vec2(nextCell.x, nextCell.y));
       // Calc the direction vector from the enemy’s current position to target
       vec2 direction = targetPos - enemyMotion.position;
       float dist = glm::length(direction);
