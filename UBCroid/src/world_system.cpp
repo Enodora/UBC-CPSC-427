@@ -279,6 +279,11 @@ bool WorldSystem::step()
 	return true;
 }
 
+/*
+We decided to implement our linear interpolation for the item movement. Items will be moving up and down on the map before the player gets the item.
+The up and down motion is what we used linear interpolation on. It takes in starting position and target position. By multiplying by time, it will
+achive linear movement.
+*/
 float WorldSystem::lerp(float startPos, float endPos, float t)
 {
 	return startPos * (1 - t) + endPos * t;
@@ -368,7 +373,7 @@ void WorldSystem::handle_collisions()
 			case ITEM_EFFECT::AGILITY:
 				// Add agility effect to the player
 				std::cout << "Acquired: Agility" << std::endl;
-				motion.velocity.x *= 2.f;
+				// motion.velocity.x *= 2.f;
 				break;
 			case ITEM_EFFECT::INVISIBILITY:
 				// Add invisibility effect to the player
@@ -427,7 +432,7 @@ void WorldSystem::handle_collisions()
 			}
 			Player &player = registry.players.get(a);
 			player.health -= proj.damage;
-			
+
 			registry.remove_all_components_of(b);
 
 			if (player.health <= 0)
@@ -482,7 +487,7 @@ void WorldSystem::handle_collisions()
 			healthBar_motion.scale.x = newWidth;
 			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 
-    		std::cout << "Player Health: " << player.health << std::endl;
+			std::cout << "Player Health: " << player.health << std::endl;
 		}
 
 		// player hits door
@@ -572,7 +577,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		}
-		
+
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
 	}
@@ -624,19 +629,19 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	}
 }
 constexpr vec2 LEVEL_MAP[][2] = {
-    {vec2{2, 10.5}, vec2{2100, 10}},  
-    {vec2{23, 11.7}, vec2{60, 20}},   
-    {vec2{19.5, 8.25}, vec2{10, 280}}, 
-	{vec2{21, 10}, vec2{20, 20}}, 
-	{vec2{21, 6}, vec2{20, 20}}, 
-	{vec2{23, 8}, vec2{20, 20}}, 
-	{vec2{17.5, 6.1}, vec2{10, 200}}, 
+	{vec2{2, 10.5}, vec2{2100, 10}},
+	{vec2{23, 11.7}, vec2{60, 20}},
+	{vec2{19.5, 8.25}, vec2{10, 280}},
+	{vec2{21, 10}, vec2{20, 20}},
+	{vec2{21, 6}, vec2{20, 20}},
+	{vec2{23, 8}, vec2{20, 20}},
+	{vec2{17.5, 6.1}, vec2{10, 200}},
 	{vec2{10.5, 7.8}, vec2{850, 10}},
-	{vec2{0.5, 8.8}, vec2{20, 20}}, 
+	{vec2{0.5, 8.8}, vec2{20, 20}},
 	{vec2{3.5, 4.2}, vec2{10, 300}},
-	{vec2{2, 7.8}, vec2{10, 5}}, 
-	{vec2{0.5, 6}, vec2{20, 20}}, 
-	{vec2{2, 4.5}, vec2{10, 5}}, 
+	{vec2{2, 7.8}, vec2{10, 5}},
+	{vec2{0.5, 6}, vec2{20, 20}},
+	{vec2{2, 4.5}, vec2{10, 5}},
 	{vec2{3, 3}, vec2{10, 5}},
 	{vec2{4.5, 2.5}, vec2{10, 250}},
 	{vec2{20, 4.5}, vec2{410, 10}},
@@ -644,7 +649,7 @@ constexpr vec2 LEVEL_MAP[][2] = {
 	{vec2{7.5, 6.5}, vec2{300, 10}},
 	{vec2{14.5, 5.5}, vec2{300, 10}},
 	{vec2{15, 3.5}, vec2{300, 10}},
-	{vec2{22.5, 3.3}, vec2{710, 150}}, 
+	{vec2{22.5, 3.3}, vec2{710, 150}},
 
 };
 
@@ -658,9 +663,6 @@ constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = {
 	{vec2{500, 200}, vec2{25, 0}, vec2{130, 0}},
 	{vec2{125, 180}, vec2{0, 20}, vec2{0, 70}},
 	{vec2{900, 350}, vec2{25, 0}, vec2{130, 0}}};
-
-
-
 
 void WorldSystem::LoadLevel1()
 {
@@ -702,7 +704,7 @@ void WorldSystem::LoadLevel1()
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
-	createGoalDoor(renderer, vec2{1400, 100},vec2{100, 180});
+	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	Player &player = registry.players.get(player_entity);
