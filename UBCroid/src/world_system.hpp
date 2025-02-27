@@ -44,11 +44,6 @@ public:
 	// should the game be over ?
 	bool is_over() const;
 
-	/*
-	We decided to implement our linear interpolation for the item movement. Items will be moving up and down on the map before the player gets the item.
-	The up and down motion is what we used linear interpolation on. It takes in starting position and target position. By multiplying by time, it will
-	achive linear movement.
-	*/
 	float lerp(float startPos, float endPos, float t);
 
 private:

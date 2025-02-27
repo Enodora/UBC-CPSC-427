@@ -54,6 +54,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   motion.position = position;
   motion.init_position = position;
   motion.travel_dist = travel_dist;
+  
   // resize, set scale to negative if you want to make it face the opposite way
   // motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_WIDTH });
   motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
@@ -89,7 +90,15 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
   motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
   motion.angle = 0;
 
-  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::PLAYER_SHOOT,
+  // Initialize the animation
+  auto &animation = registry.animations.emplace(entity);
+
+  animation.frame = 0;
+  animation.acc = 0.0f;
+  // set the type of animation based on the invader type
+  animation.type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+
+  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::PLAYER_RUN_1,
                                           EFFECT_ASSET_ID::TEXTURED,
                                           GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -189,7 +198,7 @@ Entity createLine(vec2 position, vec2 scale)
 }
 
 // to generate static environmental objects as entities
-Entity createEnvironment(vec2 pos, vec2 size)
+Entity createEnvironment(vec2 pos, vec2 size, vec2 gridPos)
 {
   auto entity = Entity();
   Motion &motion = registry.motions.emplace(entity);
@@ -197,6 +206,7 @@ Entity createEnvironment(vec2 pos, vec2 size)
   motion.scale = size;
   motion.velocity = vec2(0, 0);
   motion.angle = 0.f;
+  motion.grid_pos = gridPos;
 
   registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::GROUND,
                                           EFFECT_ASSET_ID::TEXTURED,
@@ -213,13 +223,22 @@ vec2 gridCellCenter(vec2 gridPos)
   return vec2(centerX, centerY);
 }
 
+// Helper: Given a world position (in pixels), compute its grid cell coordinate.
+ivec2 gridCoordFromPosition(const vec2 &pos)
+{
+  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
+  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
+  return ivec2(cellX, cellY);
+}
+
+
 Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 {
   vec2 centerPos = gridCellCenter(gridPos);
   std::cout << "Placing block at: (" << gridPos.x << ", " << gridPos.y << ") with size: (" << size.x << ", " << size.y << ")\n";
 
   vec2 cellSize = size;
-  return createEnvironment(centerPos, cellSize);
+  return createEnvironment(centerPos, cellSize, gridPos);
 }
 
 Entity createHealthBar(float healthPercentage)
@@ -271,22 +290,4 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
                                           GEOMETRY_BUFFER_ID::SPRITE});
 
   return entity;
-}
-Entity createBackground(RenderSystem *renderer)
-{
-    Entity entity = Entity();
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
-    motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
-
-    registry.renderRequests.insert(entity, 
-    {
-        TEXTURE_ASSET_ID::BACKGROUND,  
-        EFFECT_ASSET_ID::TEXTURED,
-        GEOMETRY_BUFFER_ID::SPRITE
-    });
-
-    return entity;
 }
