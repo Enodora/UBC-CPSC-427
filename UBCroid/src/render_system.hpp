@@ -50,6 +50,7 @@ class RenderSystem
 		textures_path("player/women/jump-1.png"),
 		textures_path("player/women/jump-2.png"),
 		textures_path("player/women/jump-3.png"),
+		textures_path("environment/background_skyline.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -646,11 +646,13 @@ void WorldSystem::LoadLevel1()
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
 	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
+	createBackground(renderer);
 
 	// ceiling
 	for (int x = 0; x < columns; x++)
 	{
 		createEnvironmentCell(vec2(x, 0));
+		createEnvironmentCell(vec2(x, 1));
 	}
 
 	// ground
@@ -663,7 +665,9 @@ void WorldSystem::LoadLevel1()
 	for (int y = 0; y < rows; y++)
 	{
 		createEnvironmentCell(vec2(0, y));			 // left
+		createEnvironmentCell(vec2(1, y));
 		createEnvironmentCell(vec2(columns - 1, y)); // right
+		createEnvironmentCell(vec2(columns - 2, y));
 	}
 
 	// create enemy

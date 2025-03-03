@@ -291,3 +291,22 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
 
   return entity;
 }
+
+Entity createBackground(RenderSystem *renderer)
+{
+    Entity entity = Entity();
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
+    motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
+    motion.velocity = vec2(0, 0);
+    motion.angle = 0.f;
+
+    registry.renderRequests.insert(entity, 
+    {
+        TEXTURE_ASSET_ID::BACKGROUND,  
+        EFFECT_ASSET_ID::TEXTURED,
+        GEOMETRY_BUFFER_ID::SPRITE
+    });
+
+    return entity;
+}
