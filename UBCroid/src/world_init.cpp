@@ -54,6 +54,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   motion.position = position;
   motion.init_position = position;
   motion.travel_dist = travel_dist;
+  
   // resize, set scale to negative if you want to make it face the opposite way
   // motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_WIDTH });
   motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
@@ -89,7 +90,15 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
   motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
   motion.angle = 0;
 
-  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::PLAYER_SHOOT,
+  // Initialize the animation
+  auto &animation = registry.animations.emplace(entity);
+
+  animation.frame = 0;
+  animation.acc = 0.0f;
+  // set the type of animation based on the invader type
+  animation.type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+
+  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::PLAYER_RUN_1,
                                           EFFECT_ASSET_ID::TEXTURED,
                                           GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -213,6 +222,15 @@ vec2 gridCellCenter(vec2 gridPos)
   return vec2(centerX, centerY);
 }
 
+// Helper: Given a world position (in pixels), compute its grid cell coordinate.
+ivec2 gridCoordFromPosition(const vec2 &pos)
+{
+  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
+  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
+  return ivec2(cellX, cellY);
+}
+
+
 Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 {
   vec2 centerPos = gridCellCenter(gridPos);
@@ -272,6 +290,7 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
 
   return entity;
 }
+
 Entity createBackground(RenderSystem *renderer)
 {
     Entity entity = Entity();

@@ -11,13 +11,8 @@ using glm::ivec2;
 using std::queue;
 using std::vector;
 
-// Helper: Given a world position (in pixels), compute its grid cell coordinate.
-ivec2 gridCoordFromPosition(const vec2 &pos)
-{
-  int cellX = static_cast<int>(std::floor(pos.x / ENV_BLOCK_WIDTH_PX));
-  int cellY = static_cast<int>(std::floor(pos.y / ENV_BLOCK_HEIGHT_PX));
-  return ivec2(cellX, cellY);
-}
+int inflationCellsX = (int)ceil((INVADER_BB_WIDTH / 2.0f) / ENV_BLOCK_WIDTH_PX);
+int inflationCellsY = (int)ceil((INVADER_BB_HEIGHT / 2.0f) / ENV_BLOCK_HEIGHT_PX);
 
 /**
  * @brief Perform a breadth-first search (BFS) to find a path from start to goal
@@ -119,6 +114,7 @@ void EnemyPathFindingSystem::step()
   // the goal is the player
   ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
 
+
   // Determine grid dimensions.
   int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
   int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;
@@ -136,12 +132,23 @@ void EnemyPathFindingSystem::step()
   {
     Motion &envMotion = registry.motions.get(env);
     ivec2 cell = gridCoordFromPosition(envMotion.position);
-    if (cell.y < rows - 1)
-    { // not on the ground row
-      if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
-      {
+    if (cell.y < rows - 1) 
+    {
+        // Mark the obstacle cell and its 8 neighbors as unwalkable.
+        // stop clipping
+        // for (int dy = -inflationCellsY; dy <= inflationCellsY; ++dy)
+        // {
+        //     for (int dx = -inflationCellsX; dx <= inflationCellsX; ++dx)
+        //     {
+        //         int nx = cell.x + dx;
+        //         int ny = cell.y + dy;
+        //         if (nx >= 0 && nx < cols && ny >= 0 && ny < rows)
+        //         {
+        //             walkable[ny][nx] = false;
+        //         }
+        //     }
+        // }
         walkable[cell.y][cell.x] = false;
-      }
     }
   }
 
@@ -151,6 +158,19 @@ void EnemyPathFindingSystem::step()
     walkable[y][0] = false;
     walkable[y][cols - 1] = false;
   }
+
+  // print walkable
+  // std::cout << "==============" << std::endl;
+  // for (int i = 0; i < rows; i++)
+  // {
+  //   for (int j = 0; j < cols; j++)
+  //   {
+  //     std::cout << walkable[i][j];
+  //   }
+  //   std::cout << std::endl;
+  // }
+  // std::cout << "==============" << std::endl;
+  
 
   // For each enemy, compute a path to the player and update its velocity.
   for (Entity enemy : registry.enemies.entities)
@@ -162,11 +182,24 @@ void EnemyPathFindingSystem::step()
     }
 
     Motion &enemyMotion = registry.motions.get(enemy);
+    vec2 enemyCenter = enemyMotion.position;
     // starts from the enemy's current position
-    ivec2 startCell = gridCoordFromPosition(enemyMotion.position);
+    ivec2 startCell = gridCoordFromPosition(enemyCenter);
+
+    walkable[goalCell.y][goalCell.x] = true;
+    walkable[startCell.y][startCell.x] = true;
 
     vector<ivec2> path;
+
     bool foundPath = bfs(walkable, startCell, goalCell, cols, rows, path);
+
+
+    // std::cout << "Found path: " << foundPath << std::endl;
+    // std::cout<< "Next path " << path[1][0] << path[1][1] << std::endl;
+    // std::cout << "Start cell: " << startCell[0] << startCell[1] << std::endl;
+    // std::cout <<"Prev next path: " << prev_next_path[0] << prev_next_path[1] << std::endl;
+
+    std::cout << "Found Path: " << foundPath << std::endl;
 
     // If path found and there is a path
     if (foundPath && path.size() > 1)
@@ -182,7 +215,7 @@ void EnemyPathFindingSystem::step()
       {
         // Normalize the direction vector
         direction = glm::normalize(direction);
-        // Set enemy speed (you can tweak this value).
+
         float enemySpeed = 100.0f; // units per second
         enemyMotion.velocity = direction * enemySpeed;
       }
