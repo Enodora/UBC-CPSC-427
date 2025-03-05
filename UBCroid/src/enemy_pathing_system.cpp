@@ -136,18 +136,19 @@ void EnemyPathFindingSystem::step()
     {
         // Mark the obstacle cell and its 8 neighbors as unwalkable.
         // stop clipping
-        for (int dy = -inflationCellsY; dy <= inflationCellsY; ++dy)
-        {
-            for (int dx = -inflationCellsX; dx <= inflationCellsX; ++dx)
-            {
-                int nx = cell.x + dx;
-                int ny = cell.y + dy;
-                if (nx >= 0 && nx < cols && ny >= 0 && ny < rows)
-                {
-                    walkable[ny][nx] = false;
-                }
-            }
-        }
+        // for (int dy = -inflationCellsY; dy <= inflationCellsY; ++dy)
+        // {
+        //     for (int dx = -inflationCellsX; dx <= inflationCellsX; ++dx)
+        //     {
+        //         int nx = cell.x + dx;
+        //         int ny = cell.y + dy;
+        //         if (nx >= 0 && nx < cols && ny >= 0 && ny < rows)
+        //         {
+        //             walkable[ny][nx] = false;
+        //         }
+        //     }
+        // }
+        walkable[cell.y][cell.x] = false;
     }
   }
 
@@ -169,10 +170,7 @@ void EnemyPathFindingSystem::step()
   //   std::cout << std::endl;
   // }
   // std::cout << "==============" << std::endl;
-
-  if (goalCell.x >= 0 && goalCell.x < cols && goalCell.y >= 0 && goalCell.y < rows) {
-    walkable[goalCell.y][goalCell.x] = true;
-  }
+  
 
   // For each enemy, compute a path to the player and update its velocity.
   for (Entity enemy : registry.enemies.entities)
@@ -187,6 +185,9 @@ void EnemyPathFindingSystem::step()
     vec2 enemyCenter = enemyMotion.position;
     // starts from the enemy's current position
     ivec2 startCell = gridCoordFromPosition(enemyCenter);
+
+    walkable[goalCell.y][goalCell.x] = true;
+    walkable[startCell.y][startCell.x] = true;
 
     vector<ivec2> path;
 

@@ -198,7 +198,7 @@ Entity createLine(vec2 position, vec2 scale)
 }
 
 // to generate static environmental objects as entities
-Entity createEnvironment(vec2 pos, vec2 size, vec2 gridPos)
+Entity createEnvironment(vec2 pos, vec2 size)
 {
   auto entity = Entity();
   Motion &motion = registry.motions.emplace(entity);
@@ -206,7 +206,6 @@ Entity createEnvironment(vec2 pos, vec2 size, vec2 gridPos)
   motion.scale = size;
   motion.velocity = vec2(0, 0);
   motion.angle = 0.f;
-  motion.grid_pos = gridPos;
 
   registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::GROUND,
                                           EFFECT_ASSET_ID::TEXTURED,
@@ -238,7 +237,7 @@ Entity createEnvironmentCell(vec2 gridPos, vec2 size)
   std::cout << "Placing block at: (" << gridPos.x << ", " << gridPos.y << ") with size: (" << size.x << ", " << size.y << ")\n";
 
   vec2 cellSize = size;
-  return createEnvironment(centerPos, cellSize, gridPos);
+  return createEnvironment(centerPos, cellSize);
 }
 
 Entity createHealthBar(float healthPercentage)
