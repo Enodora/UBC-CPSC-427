@@ -250,9 +250,14 @@ bool WorldSystem::step()
 	// 	}
 	// }
 
+	float fps = 1000.0f / elapsed_ms;
+    int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
+    int minutes = total_seconds / 60;
+    int seconds = total_seconds % 60;
+
 	// Updating window title with points
 	std::stringstream title_ss;
-	title_ss << "Points: " << points;
+    title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s" << " - FPS: " << static_cast<int>(fps);
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -299,6 +304,7 @@ void WorldSystem::restart_game()
 	registry.list_all_components();
 
 	points = 0;
+	accumulated_ms = 0.f;
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -332,6 +338,7 @@ void WorldSystem::handle_collisions()
 			if (enemy.health <= 0)
 			{
 				registry.remove_all_components_of(b);
+				points++;
 			}
 		}
 		else if (registry.projectiles.has(b) && registry.enemies.has(a))
@@ -345,6 +352,7 @@ void WorldSystem::handle_collisions()
 			if (enemy.health <= 0)
 			{
 				registry.remove_all_components_of(a);
+				points++;
 			}
 		}
 
