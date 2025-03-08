@@ -182,36 +182,52 @@ void PhysicsSystem::step()
       motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
       Entity currentEntity = motion_registry.entities[i];
 
-      // For players, apply gravity if the jump timer has expired
-      if (registry.players.has(currentEntity)) 
+    // For players, apply gravity if the jump timer has expired
+    if (registry.players.has(currentEntity))
+    {
+      Player &player = registry.players.get(currentEntity);
+      if (player.jump_timer <= 0)
       {
-          Player &player = registry.players.get(currentEntity);
-          if (player.jump_timer <= 0)
-          {
-            motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
-          }
-          else 
-          {
-              motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
-              player.jump_timer -= elapsed_ms / 1000.f;
-          }
-        } 
-        else if (registry.enemies.has(currentEntity)) 
-        {
-          Enemy &enemy = registry.enemies.get(currentEntity);
-          if (enemy.has_tracking)
-          {
-              continue;
-          }
-          if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
-              motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
-              motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
-          }
-          if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
-              motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
-              motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
-          }
+        motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
       }
+      else
+      {
+        motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
+        player.jump_timer -= elapsed_ms / 1000.f;
+      }
+    }
+    else if (registry.enemies.has(currentEntity))
+    {
+        Enemy &enemy = registry.enemies.get(currentEntity);
+        // For normal enemies that have tracking (and are not bosses), skip gravity.
+        if (enemy.has_tracking && !enemy.is_boss)
+        {
+            continue;
+        }
+
+        // add gravity to boss enemies
+        // TODO: fix but where tracking overrides this gravity
+        motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+        
+        // Existing movement bounds handling:
+        if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
+            motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+            motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+        }
+        if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
+            motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+            motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+        }
+
+        // Make boss face correct direction
+        if (enemy.is_boss) {
+            if (motion.velocity.x > 0)
+                motion.scale.x = -fabs(motion.scale.x);
+            else if (motion.velocity.x < 0)
+                motion.scale.x = fabs(motion.scale.x);
+        }
+    }
+
   }
     
   // Collision detection (using AABB)

@@ -6,228 +6,211 @@
 #include <iostream>
 #include <queue>
 #include <vector>
+#include <unordered_set>
+#include <functional>
+
 
 using glm::ivec2;
 using std::queue;
 using std::vector;
 
+// Manhattan distance between two grid cells
+uint manhattanDistance(const ivec2& a, const ivec2& b) {
+  return abs(a.x - b.x) + abs(a.y - b.y);
+}
+
+// Inflate the walls to avoid clipping issues
 int inflationCellsX = (int)ceil((INVADER_BB_WIDTH / 2.0f) / ENV_BLOCK_WIDTH_PX);
 int inflationCellsY = (int)ceil((INVADER_BB_HEIGHT / 2.0f) / ENV_BLOCK_HEIGHT_PX);
 
-/**
- * @brief Perform a breadth-first search (BFS) to find a path from start to goal
- * in a 2D grid.
- * @param walkable A 2D grid of booleans indicating whether a cell is walkable.
- * @param start The starting cell.
- * @param goal The goal cell.
- * @param cols The number of columns in the grid.
- * @param rows The number of rows in the grid.
- * @param path The output path from start to goal.
- * @return True if a path was found, false otherwise.
- */
-bool bfs(const vector<vector<bool>> &walkable, const ivec2 &start,
-         const ivec2 &goal, int cols, int rows, vector<ivec2> &path)
+// A* search routine that returns a path from start to goal.
+bool aStarSearch(const vector<vector<bool>> &walkable, const ivec2 &start,
+  const ivec2 &goal, int cols, int rows,
+  vector<ivec2> &path,
+  std::function<uint(const ivec2&)> hFunc)
 {
-  // Create visited and "previous node" matrices.
-  vector<vector<bool>> visited(rows, vector<bool>(cols, false));
-  vector<vector<ivec2>> prev(rows, vector<ivec2>(cols, ivec2(-1, -1)));
-  queue<ivec2> q;
+  // Priority queue ordered by F (lowest first)
+  auto cmp = [](const Node &a, const Node &b) { return a.F > b.F; };
+  std::priority_queue<Node, vector<Node>, decltype(cmp)> openList(cmp);
+  vector<ivec2> closedList; // stores visited positions
 
-  // Inside the bounds
-  if (start.x < 0 || start.x >= cols || start.y < 0 || start.y >= rows)
-    return false;
-  if (goal.x < 0 || goal.x >= cols || goal.y < 0 || goal.y >= rows)
-    return false;
+  uint startH = hFunc(start);
+  openList.push(Node(start, ivec2(-1, -1), 0, startH));
+  std::unordered_map<int, Node> allNodes; // key: y*cols+x
 
-  // Begin BFS.
-  q.push(start);
-  visited[start.y][start.x] = true;
-  bool found = false;
+  auto posKey = [cols](const ivec2 &pos) -> int {
+  return pos.y * cols + pos.x;
+  };
 
-  while (!q.empty())
-  {
-    ivec2 cur = q.front();
-    q.pop();
+  while (!openList.empty()) {
+  Node current = openList.top();
+  openList.pop();
 
-    if (cur == goal)
-    {
-      found = true;
-      break;
-    }
+  // Skip if already visited.
+  if (std::find(closedList.begin(), closedList.end(), current.position) != closedList.end())
+      continue;
+  closedList.push_back(current.position);
+  allNodes[posKey(current.position)] = current;
 
-    // 8 neighbors: right, left, down, up and diagonals
-    vector<ivec2> neighbors = {
-        ivec2(cur.x - 1, cur.y),     // left
-        ivec2(cur.x + 1, cur.y),     // right
-        ivec2(cur.x, cur.y - 1),     // up
-        ivec2(cur.x, cur.y + 1),     // down
-        ivec2(cur.x - 1, cur.y - 1), // up-left
-        ivec2(cur.x + 1, cur.y - 1), // up-right
-        ivec2(cur.x - 1, cur.y + 1), // down-left
-        ivec2(cur.x + 1, cur.y + 1)  // down-right
-    };
-
-    for (auto nb : neighbors)
-    {
-      if (nb.x >= 0 && nb.x < cols && nb.y >= 0 && nb.y < rows)
-      {
-        if (!visited[nb.y][nb.x] && walkable[nb.y][nb.x])
-        {
-          visited[nb.y][nb.x] = true;
-          prev[nb.y][nb.x] = cur;
-          q.push(nb);
-        }
+  if (current.position == goal) {
+      // Reconstruct path.
+      vector<ivec2> revPath;
+      Node node = current;
+      while (!(node.parent.x == -1 && node.parent.y == -1)) {
+          revPath.push_back(node.position);
+          node = allNodes[posKey(node.parent)];
       }
+      revPath.push_back(start);
+      std::reverse(revPath.begin(), revPath.end());
+      path = revPath;
+      return true;
+  }
+
+  // 8-directional moves.
+  vector<ivec2> directions = {
+      ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+      ivec2(-1, -1), ivec2(1, -1), ivec2(-1, 1), ivec2(1, 1)
+  };
+
+  for (const ivec2 &dir : directions) {
+      ivec2 neighborPos = current.position + dir;
+      if (neighborPos.x < 0 || neighborPos.x >= cols ||
+          neighborPos.y < 0 || neighborPos.y >= rows)
+          continue;
+      if (!walkable[neighborPos.y][neighborPos.x])
+          continue;
+      if (std::find(closedList.begin(), closedList.end(), neighborPos) != closedList.end())
+          continue;
+
+      uint tentativeG = current.G + 1;
+      uint neighborH = hFunc(neighborPos);
+      Node neighborNode(neighborPos, current.position, tentativeG, neighborH);
+      openList.push(neighborNode);
     }
   }
-
-  if (!found)
-    return false;
-
-  // Reconstruct path by walking backwards from the goal.
-  vector<ivec2> revPath;
-  ivec2 cur = goal;
-  while (!(cur.x == -1 && cur.y == -1))
-  {
-    revPath.push_back(cur);
-    cur = prev[cur.y][cur.x];
-  }
-  std::reverse(revPath.begin(), revPath.end());
-  path = revPath;
-  return true;
+  return false;
 }
 
-// For each enemy, compute a BFS path to the player and update its velocity to
-// move toward the next cell.
+
 void EnemyPathFindingSystem::step()
 {
-  // Make sure there is at least one player.
-  if (registry.players.entities.empty())
-  {
-    return;
-  }
-
-  // Assume a single player
-  Entity playerEntity = registry.players.entities[0];
-
-  Motion &playerMotion = registry.motions.get(playerEntity);
-  // the goal is the player
-  ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
-
-
   // Determine grid dimensions.
   int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
   int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;
 
-  // Build a 2D grid of "walkable" cells.
-  // Initially, assume every cell is walkable.
-  vector<vector<bool>> walkable(rows, vector<bool>(cols, true));
-
-  // TODO: We should probably cache this in a global var so that we do not need
-  // to recalculate it every frame.
-  // recreates the stage in a grid of 1 and 0
-  // true is walkable and false is not
-  // Mark environment obstacles
-  for (Entity env : registry.environments.entities)
-  {
-    Motion &envMotion = registry.motions.get(env);
-    ivec2 cell = gridCoordFromPosition(envMotion.position);
-    if (cell.y < rows - 1) 
-    {
-        // Mark the obstacle cell and its 8 neighbors as unwalkable.
-        // stop clipping
-        // for (int dy = -inflationCellsY; dy <= inflationCellsY; ++dy)
-        // {
-        //     for (int dx = -inflationCellsX; dx <= inflationCellsX; ++dx)
-        //     {
-        //         int nx = cell.x + dx;
-        //         int ny = cell.y + dy;
-        //         if (nx >= 0 && nx < cols && ny >= 0 && ny < rows)
-        //         {
-        //             walkable[ny][nx] = false;
-        //         }
-        //     }
-        // }
-        walkable[cell.y][cell.x] = false;
-    }
+  // Build a base walkable grid.
+  vector<vector<bool>> baseWalkable(rows, vector<bool>(cols, true));
+  // Mark environment obstacles.
+  for (Entity env : registry.environments.entities) {
+      Motion &envMotion = registry.motions.get(env);
+      ivec2 cell = gridCoordFromPosition(envMotion.position);
+      if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
+          baseWalkable[cell.y][cell.x] = false;
+  }
+  // Mark borders as unwalkable.
+  for (int y = 0; y < rows; y++) {
+      baseWalkable[y][0] = false;
+      baseWalkable[y][cols - 1] = false;
   }
 
-  // leftmost and rightmost are not walkable
-  for (int y = 0; y < rows; y++)
-  {
-    walkable[y][0] = false;
-    walkable[y][cols - 1] = false;
+  // A* for enemy tracking
+  // Make sure there is at least one player.
+  if (registry.players.entities.empty())
+      return;
+
+  Entity playerEntity = registry.players.entities[0];
+  Motion &playerMotion = registry.motions.get(playerEntity);
+
+  ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
+
+  for (Entity enemy : registry.enemies.entities) {
+      Enemy &enemyData = registry.enemies.get(enemy);
+      // If not tracking then dont do tracking
+      if (!enemyData.has_tracking)
+          continue;
+
+      Motion &enemyMotion = registry.motions.get(enemy);
+      ivec2 startCell = gridCoordFromPosition(enemyMotion.position);
+
+      // Copy base grid and mark start and goal as walkable.
+      vector<vector<bool>> enemyWalkable = baseWalkable;
+      enemyWalkable[startCell.y][startCell.x] = true;
+      enemyWalkable[goalCell.y][goalCell.x] = true;
+
+      vector<ivec2> path;
+
+
+      auto enemyHeuristic = [goalCell](const ivec2 &pos) -> uint {
+          return manhattanDistance(pos, goalCell);
+      };
+
+      bool foundPath = aStarSearch(enemyWalkable, startCell, goalCell, cols, rows, path, enemyHeuristic);
+
+      if (foundPath && path.size() > 1) {
+          ivec2 nextCell = path[1];
+          vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
+          vec2 direction = targetPos - enemyMotion.position;
+          float dist = glm::length(direction);
+          if (dist > 0.1f) {
+              enemyMotion.velocity = glm::normalize(direction) * 100.0f; // enemy speed
+          } else {
+              enemyMotion.velocity = vec2(0, 0);
+          }
+      } else {
+          enemyMotion.velocity = vec2(0, 0);
+      }
   }
 
-  // print walkable
-  // std::cout << "==============" << std::endl;
-  // for (int i = 0; i < rows; i++)
-  // {
-  //   for (int j = 0; j < cols; j++)
-  //   {
-  //     std::cout << walkable[i][j];
-  //   }
-  //   std::cout << std::endl;
-  // }
-  // std::cout << "==============" << std::endl;
-  
-
-  // For each enemy, compute a path to the player and update its velocity.
-  for (Entity enemy : registry.enemies.entities)
-  {
-    Enemy &enemyData = registry.enemies.get(enemy);
-    if (!enemyData.has_tracking)
-    {
-      continue;
-    }
-
-    Motion &enemyMotion = registry.motions.get(enemy);
-    vec2 enemyCenter = enemyMotion.position;
-    // starts from the enemy's current position
-    ivec2 startCell = gridCoordFromPosition(enemyCenter);
-
-    walkable[goalCell.y][goalCell.x] = true;
-    walkable[startCell.y][startCell.x] = true;
-
-    vector<ivec2> path;
-
-    bool foundPath = bfs(walkable, startCell, goalCell, cols, rows, path);
-
-
-    // std::cout << "Found path: " << foundPath << std::endl;
-    // std::cout<< "Next path " << path[1][0] << path[1][1] << std::endl;
-    // std::cout << "Start cell: " << startCell[0] << startCell[1] << std::endl;
-    // std::cout <<"Prev next path: " << prev_next_path[0] << prev_next_path[1] << std::endl;
-
-    std::cout << "Found Path: " << foundPath << std::endl;
-
-    // If path found and there is a path
-    if (foundPath && path.size() > 1)
-    {
-      ivec2 nextCell = path[1];
-
-      // get the center of the grid cell
-      vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
-      // Calc the direction vector from the enemy’s current position to target
-      vec2 direction = targetPos - enemyMotion.position;
-      float dist = glm::length(direction);
-      if (dist > 0.1f)
-      {
-        // Normalize the direction vector
-        direction = glm::normalize(direction);
-
-        float enemySpeed = 100.0f; // units per second
-        enemyMotion.velocity = direction * enemySpeed;
+  // A* for projectile tracking
+  ivec2 bossCell;
+  bool bossFound = false;
+  for (Entity enemy : registry.enemies.entities) {
+      Enemy &enemyData = registry.enemies.get(enemy);
+      if (enemyData.is_boss) {
+          Motion &bossMotion = registry.motions.get(enemy);
+          bossCell = gridCoordFromPosition(bossMotion.position);
+          bossFound = true;
+          break;
       }
-      else
-      {
-        enemyMotion.velocity = vec2(0, 0);
+  }
+  if (!bossFound)
+      return; // No boss found; skip projectile tracking.
+  // tracking should only be done for boss projectile
+  // REMOVE THIS IF WE WANT TO HAVE TRACKING FOR NON-BOSS PROJECTILES
+
+
+  for (Entity proj : registry.projectiles.entities) {
+      Projectile &projData = registry.projectiles.get(proj);
+      if (!projData.has_tracking)
+          continue;
+      Motion &projMotion = registry.motions.get(proj);
+      ivec2 startCell = gridCoordFromPosition(projMotion.position);
+
+      // Copy base grid and mark start and goal as walkable.
+      vector<vector<bool>> projWalkable = baseWalkable;
+      projWalkable[startCell.y][startCell.x] = true;
+      projWalkable[goalCell.y][goalCell.x] = true;
+
+      vector<ivec2> path;
+      // For projectile, heuristic is the sum of distance to player and to boss.
+      auto projHeuristic = [goalCell, bossCell](const ivec2 &pos) -> uint {
+          return manhattanDistance(pos, goalCell) + manhattanDistance(pos, bossCell);
+      };
+
+      bool foundPath = aStarSearch(projWalkable, startCell, goalCell, cols, rows, path, projHeuristic);
+
+      if (foundPath && path.size() > 1) {
+          ivec2 nextCell = path[1];
+          vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
+          vec2 direction = targetPos - projMotion.position;
+          float dist = glm::length(direction);
+          if (dist > 0.1f) {
+              projMotion.velocity = glm::normalize(direction) * 150.0f; // projectile speed
+          } else {
+              projMotion.velocity = vec2(0, 0);
+          }
+      } else {
+          projMotion.velocity = vec2(0, 0);
       }
-    }
-    else
-    {
-      // If no path was found (or already at the goal cell), stop the enemy.
-      enemyMotion.velocity = vec2(0, 0);
-    }
   }
 }
