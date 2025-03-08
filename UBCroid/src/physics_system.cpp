@@ -84,23 +84,36 @@ void PhysicsSystem::step()
     }
     else if (registry.enemies.has(currentEntity))
     {
-      Enemy &enemy = registry.enemies.get(currentEntity);
-      if (enemy.has_tracking)
-      {
-        continue;
-      }
-      if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
-        motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
-        motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
-      
+        Enemy &enemy = registry.enemies.get(currentEntity);
+        // For normal enemies that have tracking (and are not bosses), skip gravity.
+        if (enemy.has_tracking && !enemy.is_boss)
+        {
+            continue;
+        }
+
+        // add gravity to boss enemies
+        // TODO: fix but where tracking overrides this gravity
+        motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+        
+        // Existing movement bounds handling:
+        if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
+            motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+            motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+        }
+        if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
+            motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+            motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+        }
+
+        // Make boss face correct direction
+        if (enemy.is_boss) {
+            if (motion.velocity.x > 0)
+                motion.scale.x = -fabs(motion.scale.x);
+            else if (motion.velocity.x < 0)
+                motion.scale.x = fabs(motion.scale.x);
+        }
     }
-    
-    if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
-      motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
-      motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
-    
-    }
-  }
+
   }
 
   // Collision detection (using AABB)
