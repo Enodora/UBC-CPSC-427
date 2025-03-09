@@ -68,13 +68,13 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   return entity;
 }
 
-Entity createPlayer(RenderSystem *renderer, vec2 position)
+Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health)
 {
   auto entity = Entity();
 
   // new player
   Player &player = registry.players.emplace(entity);
-  player.health = 100;
+  player.health = player_health;
   player.on_ground = false;
   player.jump_timer = 0.f;
 
@@ -334,7 +334,7 @@ Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_trac
   motion.velocity = {40.f, 0.f};
   motion.init_position = position;
 
-  motion.scale = vec2{INVADER_BB_WIDTH * 3, INVADER_BB_HEIGHT * 3};
+  motion.scale = vec2{INVADER_BB_WIDTH * 6, INVADER_BB_HEIGHT * 6};
   motion.angle = 0.f;
   
   // Attach the shared sprite mesh.

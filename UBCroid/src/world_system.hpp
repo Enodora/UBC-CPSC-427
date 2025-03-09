@@ -63,6 +63,7 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
+	void LoadLevel2(int player_health);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -74,6 +75,7 @@ private:
 
 	// Number of invaders stopped by the enemies, displayed in the window title
 	unsigned int points;
+	unsigned int levelIndex;
 	bool isGameOver = false;
 	// Game state
 	RenderSystem *renderer;
