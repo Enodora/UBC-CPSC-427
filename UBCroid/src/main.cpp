@@ -74,7 +74,7 @@ int main()
     world_system.handle_collisions();
     enemy_pathing_system.step();
     animation_system.step(elapsed_ms);
-    
+
     renderer_system.draw();
   }
 

@@ -251,13 +251,13 @@ bool WorldSystem::step()
 	// }
 
 	float fps = 1000.0f / elapsed_ms;
-    int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
-    int minutes = total_seconds / 60;
-    int seconds = total_seconds % 60;
+	int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
+	int minutes = total_seconds / 60;
+	int seconds = total_seconds % 60;
 
 	// Updating window title with points
 	std::stringstream title_ss;
-    title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s" << " - FPS: " << static_cast<int>(fps);
+	title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s" << " - FPS: " << static_cast<int>(fps);
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step

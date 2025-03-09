@@ -56,6 +56,21 @@ bool RenderSystem::init(GLFWwindow *window_arg)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 
+	std::string font_filename = "path/to/your/font.ttf"; // Replace with the path to your font file
+	unsigned int font_default_size = 48;
+	if (!initFreeType(font_filename, font_default_size))
+	{
+		return false;
+	}
+
+	// Load font shader
+	std::string vertex_shader_name = "shaders/font.vs.glsl";
+	std::string fragment_shader_name = "shaders/font.fs.glsl";
+	if (!loadFontShader(vertex_shader_name, fragment_shader_name))
+	{
+		return false;
+	}
+
 	return true;
 }
 
