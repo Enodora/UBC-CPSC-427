@@ -222,6 +222,28 @@ void RenderSystem::initializeGlGeometryBuffers()
 
 	// Counterclockwise as it's the default opengl front winding direction.
 	const std::vector<uint16_t> screen_indices = {0, 1, 2};
+
+
+	{
+
+		vec3 centroid = { 0.f, 0.16667f, 0.f };
+        std::vector<TexturedVertex> triangle_vertices(3);
+        triangle_vertices[0].position = { -0.5f,  0.5f, 0.f };
+		triangle_vertices[0].texcoord = { 0.f, 1.f };
+		triangle_vertices[1].position = {  0.5f,  0.5f, 0.f };
+		triangle_vertices[1].texcoord = { 1.f, 1.f };
+		triangle_vertices[2].position = {  0.f, -0.5f, 0.f };
+		triangle_vertices[2].texcoord = { 0.5f, 0.f };
+
+        const std::vector<uint16_t> triangle_indices = { 0, 1, 2 };
+
+        bindVBOandIBO(
+            GEOMETRY_BUFFER_ID::TRIANGLE,
+            triangle_vertices,
+            triangle_indices
+        );
+    }
+
 	bindVBOandIBO(GEOMETRY_BUFFER_ID::SCREEN_TRIANGLE, screen_vertices, screen_indices);
 }
 
