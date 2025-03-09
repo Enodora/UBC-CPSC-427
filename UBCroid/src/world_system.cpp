@@ -13,7 +13,8 @@
 WorldSystem::WorldSystem() : points(0),
 							 max_towers(MAX_TOWERS_START),
 							 next_invader_spawn(0),
-							 invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+							 invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS),
+							 levelIndex(1)
 							//  CODE for moving camera
 							// Uncomment when healthbar is fixed
 							//  cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
@@ -528,15 +529,41 @@ void WorldSystem::handle_collisions()
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b))
 		{
-			std::cout << "stage clear!!!" << std::endl;
-			isGameOver = true;
-			registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+			std::cout << "stage clear " << levelIndex << std::endl;
+			// TODO: Keep player health when moving to next level
+			while (!registry.motions.entities.empty())
+			{
+				registry.remove_all_components_of(registry.motions.entities.back());
+			}
+			levelIndex++;
+			switch (levelIndex)
+			{
+				case 2:
+					LoadLevel2();
+					break;
+				default:
+					LoadLevel1();
+					break;
+			}
 		}
 		else if (registry.goalDoors.has(a) && registry.players.has(b))
 		{
-			std::cout << "stage clear!!!" << std::endl;
-			isGameOver = true;
-			registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+			std::cout << "stage clear " << levelIndex << std::endl;
+			// TODO: Keep player health when moving to next level
+			while (!registry.motions.entities.empty())
+			{
+				registry.remove_all_components_of(registry.motions.entities.back());
+			}
+			levelIndex++;
+			switch (levelIndex)
+			{
+				case 2:
+					LoadLevel2();
+					break;
+				default:
+					LoadLevel1();
+					break;
+			}
 		}
 
 		// projectile vs projectile
@@ -781,12 +808,51 @@ void WorldSystem::LoadLevel1()
 	}
 
 	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
-	createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
+	// createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
 	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
+	// Spawn Player
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
+	// Player &player = registry.players.get(player_entity);
+	Entity healthBar = createHealthBar(100.0f);
+}
+
+void WorldSystem::LoadLevel2()
+{
+	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
+	createBackground(renderer);
+	// ceiling
+	for (int x = 0; x < columns; x++)
+	{
+		createEnvironmentCell(vec2(x, 0));
+	}
+
+	// ground
+	for (int x = 0; x < columns; x++)
+	{
+		createEnvironmentCell(vec2(x, rows - 1));
+	}
+
+	// wall
+	for (int y = 0; y < rows; y++)
+	{
+		createEnvironmentCell(vec2(0, y));			 // left
+		createEnvironmentCell(vec2(columns - 1, y)); // right
+	}
+
+
+
+	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true);
+	createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
+
+	// createEnvironmentCell(vec2{2, 6.5});
+
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
 	// Player &player = registry.players.get(player_entity);

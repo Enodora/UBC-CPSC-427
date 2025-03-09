@@ -15,7 +15,7 @@ void AnimationSystem::step(float elapsed_ms) {
     if (registry.animations.has(playerEntity)) {
       Animation &anim = registry.animations.get(playerEntity);
       Motion &motion = registry.motions.get(playerEntity);
-      std::cout << motion.velocity[0] << " "<< motion.velocity[1]<< std::endl;
+      // std::cout << motion.velocity[0] << " "<< motion.velocity[1]<< std::endl;
 
       anim.acc += elapsed_ms;
       // if time to change frame
@@ -119,11 +119,11 @@ void AnimationSystem::step(float elapsed_ms) {
                 // Still facing player then shoot
                 if (facingPlayer) {
                     float margin = 80.0f;
-                    vec2 offset = (motion.scale.x > 0) ? vec2(margin, 0) : vec2(-margin, 0);
+                    vec2 offset = (motion.scale.x > 0) ? vec2(margin, -10) : vec2(-margin, -10);
                     vec2 projectilePos = motion.position + offset;
-                    vec2 projectileVelocity = (motion.scale.x > 0) ? vec2(100, 0) : vec2(-100, 0);
-                    std::cout << motion.scale.x << "shoot it" << std::endl;
-                    createProjectile(projectilePos, vec2(50, 50), projectileVelocity, 2, true);
+                    vec2 projectileVelocity = (motion.scale.x > 0) ? vec2(200, 0) : vec2(-200, 0);
+                    // std::cout << motion.scale.x << "shoot it" << std::endl;
+                    createProjectile(projectilePos, vec2(100, 100), projectileVelocity, 2, true);
                 }
 
                 // Go back to walking animation
