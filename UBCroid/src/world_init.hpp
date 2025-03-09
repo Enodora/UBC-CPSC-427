@@ -14,7 +14,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health);
 void removeTower(vec2 position);
 
 // projectile
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_tracking);
+Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shoyBy, bool is_tracking);
 
 Entity createItem(vec2 pos);
 

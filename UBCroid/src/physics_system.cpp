@@ -228,49 +228,52 @@ void PhysicsSystem::step()
         }
     }
 
+        // add gravity to boss enemies
+        // TODO: fix but where tracking overrides this gravity
+        motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+        
+        // Existing movement bounds handling:
+        if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
+            motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+            motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+        }
+        if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
+            motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+            motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+        }
+
+        // Make boss face correct direction
+        if (enemy.is_boss) {
+            if (motion.velocity.x > 0)
+                motion.scale.x = -fabs(motion.scale.x);
+            else if (motion.velocity.x < 0)
+                motion.scale.x = fabs(motion.scale.x);
+        }
+    }
+
   }
     
   // Collision detection (using AABB)
   ComponentContainer<Motion> &motion_container = registry.motions;
-  for (uint i = 0; i < motion_container.components.size(); i++)
-  {
-    Motion &motion_i = motion_container.components[i];
-    Entity entity_i = motion_container.entities[i];
-    for (uint j = i + 1; j < motion_container.components.size(); j++)
-    {
-      Motion &motion_j = motion_container.components[j];
-      Entity entity_j = motion_container.entities[j];
-      vec2 overlap = aabbCollides(motion_i, motion_j);
-      if (overlap.x > 0 && overlap.y > 0)
+      for (uint i = 0; i < motion_container.components.size(); i++)
       {
-        Entity entity_j = motion_container.entities[j];
+        Motion &motion_i = motion_container.components[i];
+        Entity entity_i = motion_container.entities[i];
+        for (uint j = i + 1; j < motion_container.components.size(); j++)
+        {
+          Motion &motion_j = motion_container.components[j];
+          Entity entity_j = motion_container.entities[j];
+          vec2 overlap = aabbCollides(motion_i, motion_j);
+          if (overlap.x > 0 && overlap.y > 0)
+          {
+            Entity entity_j = motion_container.entities[j];
 
-        // Add collision event
-        registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+            // Add collision event
+            registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+          }
+        }
       }
-      // }if (collides(motion_i, motion_j) && ((registry.enemies.has(entity_i)
-      // && (registry.players.has(entity_j))) || (registry.enemies.has(entity_j)
-      // && (registry.players.has(entity_i))))) {   std::cout << "Collided" <<
-      // std::endl; 	Entity entity_j = motion_container.entities[j];
-      // 	// Create a collisions event
-      // 	// We are abusing the ECS system a bit in that we potentially
-      // insert muliple collisions for the same entity
-      // 	// CK: why the duplication, except to allow searching by
-      // entity_id 	registry.collisions.emplace_with_duplicates(entity_i,
-      // entity_j);
-      //     registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-      //     ComponentContainer<Collision> &collision_container =
-      //     registry.collisions; std::cout << "Collisions count: " <<
-      //     collision_container.components.size() << std::endl;
-      //     std::cout << "Collision Event Added: " << entity_i << " <-> " <<
-      //     entity_j << std::endl;
 
-      // 	// registry.collisions.emplace_with_duplicates(entity_j,
-      // entity_i);
-      // }
-    }
-  }
-}
 // for static collision(ground or wall)
 void PhysicsSystem::handleStaticCollisions()
 {
