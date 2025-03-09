@@ -23,6 +23,7 @@ struct Enemy
 	int timer_ms; // when to shoot - this could also be a separate timer
 				  // component...
 	float health;
+	float shoot_timer = 0.0f;
 	bool has_tracking;
 };
 

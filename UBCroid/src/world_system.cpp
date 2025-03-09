@@ -154,6 +154,14 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	restart_game();
 }
 
+
+float distanceBetween(const vec2& point1, const vec2& point2)
+{
+    float dx = point1.x - point2.x;
+    float dy = point1.y - point2.y;
+    return sqrt(dx * dx + dy * dy);
+}
+
 // Update our game world
 bool WorldSystem::step()
 {
@@ -227,6 +235,36 @@ bool WorldSystem::step()
 
 		item_motion.position.y = lerp(y_top, y_bottom, t);
 	}
+	const float SHOOTING_COOLDOWN = 1.0f; 
+    const float ENEMY_SHOOT_RANGE = 300.0f; 
+	const float ENEMY_BULLET_SPEED = 400.0f; 
+
+    for (Entity enemyEntity : registry.enemies.entities)
+    {
+        Enemy &enemy = registry.enemies.get(enemyEntity);
+        Motion &enemy_motion = registry.motions.get(enemyEntity);
+
+        float dx = enemy_motion.position.x - player_motion.position.x;
+		float dy = enemy_motion.position.y - player_motion.position.y;
+		float distToPlayer = sqrt(dx * dx + dy * dy);
+
+        if (enemy.shoot_timer <= 0.f && distToPlayer <= ENEMY_SHOOT_RANGE)
+        {
+            vec2 enemy_position = enemy_motion.position;
+            vec2 directionToPlayer = normalize(player_motion.position - enemy_position);
+            vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED; // Bullet speed constant
+            createProjectile(enemy_position, vec2(10.f, 10.f), bullet_velocity, 1);
+            enemy.shoot_timer = SHOOTING_COOLDOWN;
+        }
+        else
+        {
+            enemy.shoot_timer -= elapsed_ms / 1000.f;
+            if (enemy.shoot_timer < 0.f)
+            {
+                enemy.shoot_timer = 0.f;
+            }
+        }
+    }
 	// Check for game over condition
 	// for (Entity invader : registry.invaders.entities) {
 	// 	Motion& invader_motion = registry.motions.get(invader);
@@ -331,6 +369,7 @@ void WorldSystem::handle_collisions()
 		{
 
 			Projectile &proj = registry.projectiles.get(a);
+			if(proj.shotBy == 0){
 			Enemy &enemy = registry.enemies.get(b);
 			enemy.health -= proj.damage;
 			registry.remove_all_components_of(a);
@@ -341,10 +380,12 @@ void WorldSystem::handle_collisions()
 				points++;
 			}
 		}
+	}
 		else if (registry.projectiles.has(b) && registry.enemies.has(a))
 		{
 
 			Projectile &proj = registry.projectiles.get(b);
+			if(proj.shotBy == 0){
 			Enemy &enemy = registry.enemies.get(a);
 			enemy.health -= proj.damage;
 			registry.remove_all_components_of(b);
@@ -354,6 +395,7 @@ void WorldSystem::handle_collisions()
 				registry.remove_all_components_of(a);
 				points++;
 			}
+		}
 		}
 
 		// projectile vs environment
@@ -365,6 +407,21 @@ void WorldSystem::handle_collisions()
 		{
 			registry.remove_all_components_of(b);
 		}
+
+		//enemy vs environment
+		if (registry.enemies.has(a) && registry.environments.has(b))
+		{
+			//registry.remove_all_components_of(a);
+			Motion &motion = registry.motions.get(a);
+		}
+		else if (registry.environments.has(a) && registry.enemies.has(b))
+		{
+			//registry.remove_all_components_of(b);
+			Motion &motion = registry.motions.get(b);
+			motion.velocity.x = -motion.velocity.x;
+			motion.velocity.y = -motion.velocity.y;
+		}
+
 
 		// Player vs Item
 		if (registry.players.has(a) && registry.items.has(b))

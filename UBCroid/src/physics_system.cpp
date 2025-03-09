@@ -51,6 +51,7 @@ vec2 get_bounding_box(const Motion &motion)
 // }
 
 
+
 float getRandomMultiplier() {
   return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
@@ -84,7 +85,49 @@ void PhysicsSystem::step()
     }
     else if (registry.enemies.has(currentEntity))
     {
+      
+			// Entity player = registry.players.entities[0];
+			// Motion &player_motion = registry.motions.get(player);
+// 
+			// float bullet_speed = 300.0f;
+			// vec2 bullet_velocity;
+			// vec2 offset = vec2(0.0f);
+			// float offsetAmount = 5.0f;
+
+			// if (player_motion.scale.x < 0)
+			// {
+			// 	bullet_velocity = vec2(-bullet_speed, 0.0f);
+			// 	offset = vec2(-offsetAmount, 0.0f);
+			// }
+			// else
+			// {
+			// 	bullet_velocity = vec2(bullet_speed, 0.0f);
+			// 	offset = vec2(offsetAmount, 0.0f);
+			// }
+
+			// vec2 bullet_size = vec2(10.f, 10.f);
+			// createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0);
+
       Enemy &enemy = registry.enemies.get(currentEntity);
+      // Motion &enemy_motion = registry.motions.get(currentEntity);
+      // float dist = distFromPlayer(player_motion.position, enemy_motion.position);
+      // // Define bullet properties
+      // float bullet_speed = 300.0f;
+      // vec2 bullet_size = vec2(10.f, 10.f);
+      // float offsetAmount = 5.0f; 
+
+      // Get the direction to the player
+      // vec2 bullet_direction = velocityToPlayer(player_motion.position, enemy_motion.position);
+
+      // // Scale it by bullet speed to get velocity
+      // vec2 bullet_velocity = bullet_direction * bullet_speed;
+
+      // // Offset bullet slightly in front of the enemy in the shooting direction
+      // vec2 offset = bullet_direction * offsetAmount;
+
+      // // Spawn the projectile
+      // createProjectile(enemy_motion.position + offset, bullet_size, bullet_velocity, 1);
+
       if (enemy.has_tracking)
       {
         continue;
