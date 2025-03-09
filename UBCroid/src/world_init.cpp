@@ -357,4 +357,35 @@ Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_trac
   return entity;
 }
 
+Entity createEnvironmentTriangle(RenderSystem* renderer, vec2 pos, vec2 size)
+{
+    auto entity = Entity();
 
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = pos;
+    motion.scale    = size;
+    motion.velocity = vec2(0.f, 0.f);
+    motion.angle    = 0.f;
+
+    registry.environments.emplace(entity, Environment{});
+
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::TRIANGLE,
+            EFFECT_ASSET_ID::TEXTURED,
+            GEOMETRY_BUFFER_ID::TRIANGLE
+        }
+    );
+
+    Mesh &triangleMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TRIANGLE);
+    registry.meshPtrs.emplace(entity, &triangleMesh);
+
+    return entity;
+}
+
+Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 size)
+{
+    vec2 centerPos = gridCellCenter(gridPos);
+    return createEnvironmentTriangle(renderer, centerPos, size);
+}
