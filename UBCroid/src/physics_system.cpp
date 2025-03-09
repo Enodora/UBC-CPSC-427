@@ -51,9 +51,8 @@ vec2 get_bounding_box(const Motion &motion)
 // 	return false;
 // }
 
-
-
-float getRandomMultiplier() {
+float getRandomMultiplier()
+{
   return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
 void PhysicsSystem::step()
@@ -66,28 +65,36 @@ void PhysicsSystem::step()
 
     // Update position based on velocity for all entities (including the player)
     Entity currentEntity = motion_registry.entities[i];
-    if(registry.enemies.has(currentEntity)){
-      if(!WorldSystem::tutorial){
+    if (registry.enemies.has(currentEntity))
+    {
+      if (!WorldSystem::tutorial)
+      {
         motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
         motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-    }}
-    else if(registry.players.has(currentEntity)){
-      if(WorldSystem::tutorial){
+      }
+    }
+    else if (registry.players.has(currentEntity))
+    {
+      if (WorldSystem::tutorial)
+      {
         motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
         motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-        if (motion.position.x > 300) {
-            motion.position.x = 300;
+        if (motion.position.x > 300)
+        {
+          motion.position.x = 300;
         }
-    }else{
-      motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+      }
+      else
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
         motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+      }
     }
-    }
-    else{
+    else
+    {
       motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
       motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
     }
-
 
     // For players, apply gravity if the jump timer has expired
     if (registry.players.has(currentEntity))
@@ -103,71 +110,71 @@ void PhysicsSystem::step()
         player.jump_timer -= elapsed_ms / 1000.f;
       }
     }
-    if(!WorldSystem::tutorial){
-    if (registry.enemies.has(currentEntity))
+    if (!WorldSystem::tutorial)
     {
-      
-			// Entity player = registry.players.entities[0];
-			// Motion &player_motion = registry.motions.get(player);
-// 
-			// float bullet_speed = 300.0f;
-			// vec2 bullet_velocity;
-			// vec2 offset = vec2(0.0f);
-			// float offsetAmount = 5.0f;
-
-			// if (player_motion.scale.x < 0)
-			// {
-			// 	bullet_velocity = vec2(-bullet_speed, 0.0f);
-			// 	offset = vec2(-offsetAmount, 0.0f);
-			// }
-			// else
-			// {
-			// 	bullet_velocity = vec2(bullet_speed, 0.0f);
-			// 	offset = vec2(offsetAmount, 0.0f);
-			// }
-
-			// vec2 bullet_size = vec2(10.f, 10.f);
-			// createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0);
-
-      Enemy &enemy = registry.enemies.get(currentEntity);
-      // Motion &enemy_motion = registry.motions.get(currentEntity);
-      // float dist = distFromPlayer(player_motion.position, enemy_motion.position);
-      // // Define bullet properties
-      // float bullet_speed = 300.0f;
-      // vec2 bullet_size = vec2(10.f, 10.f);
-      // float offsetAmount = 5.0f; 
-
-      // Get the direction to the player
-      // vec2 bullet_direction = velocityToPlayer(player_motion.position, enemy_motion.position);
-
-      // // Scale it by bullet speed to get velocity
-      // vec2 bullet_velocity = bullet_direction * bullet_speed;
-
-      // // Offset bullet slightly in front of the enemy in the shooting direction
-      // vec2 offset = bullet_direction * offsetAmount;
-
-      // // Spawn the projectile
-      // createProjectile(enemy_motion.position + offset, bullet_size, bullet_velocity, 1);
-
-      if (enemy.has_tracking)
+      if (registry.enemies.has(currentEntity))
       {
-        continue;
+
+        // Entity player = registry.players.entities[0];
+        // Motion &player_motion = registry.motions.get(player);
+        //
+        // float bullet_speed = 300.0f;
+        // vec2 bullet_velocity;
+        // vec2 offset = vec2(0.0f);
+        // float offsetAmount = 5.0f;
+
+        // if (player_motion.scale.x < 0)
+        // {
+        // 	bullet_velocity = vec2(-bullet_speed, 0.0f);
+        // 	offset = vec2(-offsetAmount, 0.0f);
+        // }
+        // else
+        // {
+        // 	bullet_velocity = vec2(bullet_speed, 0.0f);
+        // 	offset = vec2(offsetAmount, 0.0f);
+        // }
+
+        // vec2 bullet_size = vec2(10.f, 10.f);
+        // createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0);
+
+        Enemy &enemy = registry.enemies.get(currentEntity);
+        // Motion &enemy_motion = registry.motions.get(currentEntity);
+        // float dist = distFromPlayer(player_motion.position, enemy_motion.position);
+        // // Define bullet properties
+        // float bullet_speed = 300.0f;
+        // vec2 bullet_size = vec2(10.f, 10.f);
+        // float offsetAmount = 5.0f;
+
+        // Get the direction to the player
+        // vec2 bullet_direction = velocityToPlayer(player_motion.position, enemy_motion.position);
+
+        // // Scale it by bullet speed to get velocity
+        // vec2 bullet_velocity = bullet_direction * bullet_speed;
+
+        // // Offset bullet slightly in front of the enemy in the shooting direction
+        // vec2 offset = bullet_direction * offsetAmount;
+
+        // // Spawn the projectile
+        // createProjectile(enemy_motion.position + offset, bullet_size, bullet_velocity, 1);
+
+        if (enemy.has_tracking)
+        {
+          continue;
+        }
+        if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x)
+        {
+          motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+          motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+        }
+
+        if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y)
+        {
+          motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+          motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+        }
       }
-      if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
-        motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
-        motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
-      
-    }
-    
-    if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
-      motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
-      motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
-    
     }
   }
-}
-  }
-  
 
   // Collision detection (using AABB)
   ComponentContainer<Motion> &motion_container = registry.motions;
@@ -209,7 +216,6 @@ void PhysicsSystem::step()
       // }
     }
   }
-
 }
 
 // for static collision(ground or wall)

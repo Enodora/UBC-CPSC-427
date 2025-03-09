@@ -16,6 +16,18 @@ struct Player
 	bool visible;
 };
 
+enum class ENEMY_TYPE
+{
+	Ranged = 0,
+	Melee = 1
+};
+enum class EnemyState
+{
+	Idle,
+	Chasing,
+	Attacking,
+	Retreating
+};
 // Tower
 struct Enemy
 {
@@ -25,6 +37,9 @@ struct Enemy
 	float health;
 	float shoot_timer = 0.0f;
 	bool has_tracking;
+
+	ENEMY_TYPE type;
+	EnemyState state;
 };
 
 // Had to be defined above Item Struct
@@ -73,7 +88,7 @@ struct Motion
 	vec2 velocity = {0, 0};
 	vec2 travel_dist = {0, 0};
 	vec2 scale = {10, 10};
-	vec2 grid_pos = {0,0};
+	vec2 grid_pos = {0, 0};
 };
 
 // Stucture to store collision information
@@ -176,13 +191,14 @@ enum class TEXTURE_ASSET_ID
 	PLAYER_RUN_5 = PLAYER_RUN_4 + 1,
 	PLAYER_RUN_6 = PLAYER_RUN_5 + 1,
 	PLAYER_RUN_7 = PLAYER_RUN_6 + 1,
-	Enemy = PLAYER_RUN_7 + 1,
-	TOWER = Enemy + 1,
+	Enemy = PLAYER_RUN_7 + 1, // Im using normal texture as ranged enemy
+	Enemy2 = Enemy + 1,		  // Im using ice texture as melee enemy
+	TOWER = Enemy2 + 1,
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
 	Wall = GROUND + 1,
 	CYBERPUNK_DOOR = Wall + 1,
-	PLAYER_SHOOT = CYBERPUNK_DOOR + 1, 
+	PLAYER_SHOOT = CYBERPUNK_DOOR + 1,
 	PLAYER_IDLE_1 = PLAYER_SHOOT + 1,
 	PLAYER_IDLE_2 = PLAYER_IDLE_1 + 1,
 	PLAYER_IDLE_3 = PLAYER_IDLE_2 + 1,
@@ -229,12 +245,14 @@ struct RenderRequest
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
 
-struct Animation {
+struct Animation
+{
 	float acc = 0.0f; // time acc in ms
 	int frame = 0;
 	TEXTURE_ASSET_ID type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
-  };
+};
 
-  struct TextBox {
-	vec2 pos = {0,0};
-  };
+struct TextBox
+{
+	vec2 pos = {0, 0};
+};

@@ -38,11 +38,12 @@ class RenderSystem
 		textures_path("player/women/run-6.png"),
 		textures_path("player/women/run-7.png"),
 		textures_path("drone/cyberpunk/drone-1.png"),
+		textures_path("drone/icy/drone-1.png"),
 		textures_path("towers/tower01.png"),
 		textures_path("projectiles/gold_bubble.png"),
 		textures_path("environment/black_box_60x60.png"),
 		textures_path("environment/black_box_60x60.png"),
-		textures_path("door/cyberpunk-door.png"),   // here we should add door image
+		textures_path("door/cyberpunk-door.png"), // here we should add door image
 		textures_path("player/women/shoot.png"),
 		textures_path("player/women/idle-1.png"),
 		textures_path("player/women/idle-2.png"),
