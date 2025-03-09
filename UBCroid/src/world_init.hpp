@@ -39,3 +39,5 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size);
 
 Entity createBackground(RenderSystem *renderer);
 
+Entity createText(RenderSystem *renderer, float x, float y);
+
