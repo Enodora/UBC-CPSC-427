@@ -522,16 +522,16 @@ void WorldSystem::handle_collisions()
 		if (registry.players.has(a) && registry.goalDoors.has(b))
 		{
 			std::cout << "stage clear " << levelIndex << std::endl;
-			// TODO: Keep player health when moving to next level
+			Entity playerEntity = registry.players.entities[0];
+			int player_health = registry.players.get(playerEntity).health;
+
 			while (!registry.motions.entities.empty())
-			{
-				registry.remove_all_components_of(registry.motions.entities.back());
-			}
+    			registry.remove_all_components_of(registry.motions.entities.back());
 			levelIndex++;
 			switch (levelIndex)
 			{
 				case 2:
-					LoadLevel2();
+					LoadLevel2(player_health);
 					break;
 				default:
 					LoadLevel1();
@@ -542,15 +542,16 @@ void WorldSystem::handle_collisions()
 		{
 			std::cout << "stage clear " << levelIndex << std::endl;
 			// TODO: Keep player health when moving to next level
+			Entity playerEntity = registry.players.entities[0];
+			int player_health = registry.players.get(playerEntity).health;
+
 			while (!registry.motions.entities.empty())
-			{
-				registry.remove_all_components_of(registry.motions.entities.back());
-			}
+    			registry.remove_all_components_of(registry.motions.entities.back());
 			levelIndex++;
 			switch (levelIndex)
 			{
 				case 2:
-					LoadLevel2();
+					LoadLevel2(player_health);
 					break;
 				default:
 					LoadLevel1();
@@ -807,12 +808,13 @@ void WorldSystem::LoadLevel1()
 	createItem(vec2{270, 180});
 	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
 	// Spawn Player
-	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
 	// Player &player = registry.players.get(player_entity);
 	Entity healthBar = createHealthBar(100.0f);
 }
 
-void WorldSystem::LoadLevel2()
+// TODO: Think of a better way of keeping player health onto the next level
+void WorldSystem::LoadLevel2(int player_health)
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
 	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
@@ -845,8 +847,8 @@ void WorldSystem::LoadLevel2()
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
-	// Spawn Player
-	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 	// Player &player = registry.players.get(player_entity);
-	Entity healthBar = createHealthBar(100.0f);
+	Entity healthBar = createHealthBar(player_health);
+
 }

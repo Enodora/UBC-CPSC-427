@@ -68,13 +68,13 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   return entity;
 }
 
-Entity createPlayer(RenderSystem *renderer, vec2 position)
+Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health)
 {
   auto entity = Entity();
 
   // new player
   Player &player = registry.players.emplace(entity);
-  player.health = 100;
+  player.health = player_health;
   player.on_ground = false;
   player.jump_timer = 0.f;
 

@@ -63,7 +63,7 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
-	void LoadLevel2();
+	void LoadLevel2(int player_health);
 
 	// OpenGL window handle
 	GLFWwindow *window;

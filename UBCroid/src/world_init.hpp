@@ -9,7 +9,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
                    vec2 travel_dist, bool has_tracking);
 
 // enemies
-Entity createPlayer(RenderSystem *renderer, vec2 position);
+Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health);
 
 void removeTower(vec2 position);
 
