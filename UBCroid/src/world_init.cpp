@@ -334,7 +334,7 @@ Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_trac
   motion.velocity = {40.f, 0.f};
   motion.init_position = position;
 
-  motion.scale = vec2{INVADER_BB_WIDTH * 3, INVADER_BB_HEIGHT * 3};
+  motion.scale = vec2{INVADER_BB_WIDTH * 6, INVADER_BB_HEIGHT * 6};
   motion.angle = 0.f;
   
   // Attach the shared sprite mesh.
