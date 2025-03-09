@@ -199,7 +199,7 @@ void EnemyPathFindingSystem::step()
     // std::cout << "Start cell: " << startCell[0] << startCell[1] << std::endl;
     // std::cout <<"Prev next path: " << prev_next_path[0] << prev_next_path[1] << std::endl;
 
-    std::cout << "Found Path: " << foundPath << std::endl;
+    // std::cout << "Found Path: " << foundPath << std::endl;
 
     // If path found and there is a path
     if (foundPath && path.size() > 1)

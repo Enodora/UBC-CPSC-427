@@ -2,6 +2,7 @@
 #include "physics_system.hpp"
 #include "world_init.hpp"
 #include <cmath>
+#include "world_system.hpp"
 #include <iostream>
 
 // aabb collision
@@ -64,10 +65,29 @@ void PhysicsSystem::step()
     Motion &motion = motion_registry.components[i];
 
     // Update position based on velocity for all entities (including the player)
-    motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-    motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-
     Entity currentEntity = motion_registry.entities[i];
+    if(registry.enemies.has(currentEntity)){
+      if(!WorldSystem::tutorial){
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+    }}
+    else if(registry.players.has(currentEntity)){
+      if(WorldSystem::tutorial){
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+        if (motion.position.x > 300) {
+            motion.position.x = 300;
+        }
+    }else{
+      motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+    }
+    }
+    else{
+      motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+      motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+    }
+
 
     // For players, apply gravity if the jump timer has expired
     if (registry.players.has(currentEntity))
@@ -83,7 +103,8 @@ void PhysicsSystem::step()
         player.jump_timer -= elapsed_ms / 1000.f;
       }
     }
-    else if (registry.enemies.has(currentEntity))
+    if(!WorldSystem::tutorial){
+    if (registry.enemies.has(currentEntity))
     {
       
 			// Entity player = registry.players.entities[0];
@@ -144,7 +165,9 @@ void PhysicsSystem::step()
     
     }
   }
+}
   }
+  
 
   // Collision detection (using AABB)
   ComponentContainer<Motion> &motion_container = registry.motions;
@@ -186,6 +209,7 @@ void PhysicsSystem::step()
       // }
     }
   }
+
 }
 
 // for static collision(ground or wall)

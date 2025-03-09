@@ -10,6 +10,7 @@
 #include "physics_system.hpp"
 
 // create the world
+bool WorldSystem::tutorial = true; 
 WorldSystem::WorldSystem() : points(0),
 							 max_towers(MAX_TOWERS_START),
 							 next_invader_spawn(0),
@@ -165,6 +166,13 @@ float distanceBetween(const vec2& point1, const vec2& point2)
 // Update our game world
 bool WorldSystem::step()
 {
+	if(tutorial){
+		if(registry.textBox.size() == 0 && part == 1){
+			std::cout << "created textBox" << std::endl;
+		createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX1, {300, 100});
+		}
+		return true;
+	}
 	if (isGameOver)
 	{
 		if (!registry.screenStates.components.empty())
@@ -603,18 +611,33 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		return;
 	}
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
-	{
+	{	
+		if (tutorial && part == 3){
+			std::cout << "left" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 4;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX4, {300, 100});
+		}
 		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		motion.velocity.x = -PLAYER_VELOCITY;
 	}
 	else if (action == GLFW_RELEASE && key == GLFW_KEY_A)
 	{
+		
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
 			motion.velocity.x = 0;
 	}
 
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
 	{
+		if (tutorial && part == 2){
+			std::cout << "right" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 3;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX3, {300, 100});
+		}
 		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		motion.velocity.x = PLAYER_VELOCITY;
 	}
@@ -626,6 +649,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground)
 	{
+		if (tutorial && part == 1){
+			std::cout << "jumped" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 2;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX2, {300, 100});
+		}
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 
@@ -650,6 +680,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
 	{
 		std::cout << "[DEBUG] Space key pressed" << std::endl;
+		if (tutorial && part == 4){
+			std::cout << "left" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 5;
+			createText(renderer, {900, 100}, TEXTURE_ASSET_ID::TEXTBOX5, {800, 100});
+		}
 		if (!registry.players.entities.empty())
 		{
 			Entity player = registry.players.entities[0];
@@ -691,6 +728,23 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	{
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
+		std::cout<<"clicked"<< std::endl;
+		if (tutorial && part == 5){
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 6;
+			createText(renderer, {900, 100}, TEXTURE_ASSET_ID::TEXTBOX6, {400, 100});
+		}
+		else if (tutorial && part == 6){
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 0;
+			tutorial = false;
+			restart_game();
+		}
+
 	}
 }
 constexpr vec2 LEVEL_MAP[][2] = {

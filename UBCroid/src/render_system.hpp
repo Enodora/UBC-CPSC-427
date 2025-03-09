@@ -51,6 +51,12 @@ class RenderSystem
 		textures_path("player/women/jump-2.png"),
 		textures_path("player/women/jump-3.png"),
 		textures_path("environment/background_skyline.png"),
+		textures_path("text/Text1.png"),
+		textures_path("text/Text2.png"),
+		textures_path("text/Text3.png"),
+		textures_path("text/Text4.png"),
+		textures_path("text/Text5.png"),
+		textures_path("text/Text6.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

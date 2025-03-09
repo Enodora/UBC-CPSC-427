@@ -190,6 +190,12 @@ enum class TEXTURE_ASSET_ID
 	PLAYER_JUMP_2 = PLAYER_JUMP_1 + 1,
 	PLAYER_JUMP_3 = PLAYER_JUMP_2 + 1,
 	BACKGROUND = PLAYER_JUMP_3 + 1,
+	TEXTBOX1 = BACKGROUND + 1,
+	TEXTBOX2 = TEXTBOX1 + 1,
+	TEXTBOX3 = TEXTBOX2 + 1,
+	TEXTBOX4 = TEXTBOX3 + 1,
+	TEXTBOX5 = TEXTBOX4 + 1,
+	TEXTBOX6 = TEXTBOX5 + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -227,4 +233,8 @@ struct Animation {
 	float acc = 0.0f; // time acc in ms
 	int frame = 0;
 	TEXTURE_ASSET_ID type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+  };
+
+  struct TextBox {
+	vec2 pos = {0,0};
   };

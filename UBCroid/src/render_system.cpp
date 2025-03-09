@@ -271,32 +271,7 @@ void RenderSystem::drawToScreen()
 		nullptr); // one triangle = 3 vertices; nullptr indicates that there is
 				  // no offset from the bound index buffer
 	gl_has_errors();
-	glUseProgram(effects[(GLuint)EFFECT_ASSET_ID::TEXT]);
-gl_has_errors();
 
-GLuint text_program = effects[(GLuint)EFFECT_ASSET_ID::TEXT];
-GLuint textColorLoc = glGetUniformLocation(text_program, "textColor");
-glUniform3f(textColorLoc, 1.0, 1.0, 1.0); // White text
-gl_has_errors();
-
-// Enable blending for text rendering
-glEnable(GL_BLEND);
-glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-glBindBuffer(GL_ARRAY_BUFFER, vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::TEXT_QUAD]);
-glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffers[(GLuint)GEOMETRY_BUFFER_ID::TEXT_QUAD]);
-gl_has_errors();
-
-// Bind the text texture
-glActiveTexture(GL_TEXTURE0);
-glBindTexture(GL_TEXTURE_2D, text_texture);
-gl_has_errors();
-
-// Draw text quad
-glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, nullptr);
-gl_has_errors();
-
-glDisable(GL_BLEND);
 
 	// game clear message drawing process
 	// if (screen.showGameClear) {

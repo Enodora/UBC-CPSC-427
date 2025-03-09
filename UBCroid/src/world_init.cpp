@@ -214,6 +214,26 @@ Entity createEnvironment(vec2 pos, vec2 size)
   return entity;
 }
 
+
+Entity createText(RenderSystem *renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size)
+{
+  auto entity = Entity();
+  Motion &motion = registry.motions.emplace(entity);
+  registry.textBox.emplace(entity);
+  motion.position = pos;
+  motion.scale = size;
+  motion.velocity = vec2(0, 0);
+  motion.angle = 0.f;
+  
+  registry.renderRequests.insert(entity, {textureID,
+                                          EFFECT_ASSET_ID::TEXTURED,
+                                          GEOMETRY_BUFFER_ID::SPRITE});
+
+
+
+  return entity;
+}
+
 // for calculation of grid cell centers for environmental blocks
 vec2 gridCellCenter(vec2 gridPos)
 {
