@@ -4,22 +4,23 @@
 
 // stlib
 #include <cassert>
-#include <sstream>
 #include <iostream>
+#include <sstream>
 
 #include "physics_system.hpp"
 
 // create the world
 bool WorldSystem::tutorial = true;
-WorldSystem::WorldSystem() : points(0),
-							 max_towers(MAX_TOWERS_START),
-							 next_invader_spawn(0),
-							 invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS),
-							 levelIndex(1)
-							//  CODE for moving camera
-							// Uncomment when healthbar is fixed
-							//  cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
-							//  zoom(1.5f) 
+WorldSystem::WorldSystem()
+	: points(0)
+	, max_towers(MAX_TOWERS_START)
+	, next_invader_spawn(0)
+	, invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+	, levelIndex(1)
+//  CODE for moving camera
+// Uncomment when healthbar is fixed
+//  cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
+//  zoom(1.5f)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -44,30 +45,22 @@ WorldSystem::~WorldSystem()
 }
 
 // Debugging
-namespace
-{
-	void glfw_err_cb(int error, const char *desc)
-	{
-		std::cerr << error << ": " << desc << std::endl;
-	}
+namespace {
+void glfw_err_cb(int error, const char* desc) { std::cerr << error << ": " << desc << std::endl; }
 }
 
 // call to close the window, wrapper around GLFW commands
-void WorldSystem::close_window()
-{
-	glfwSetWindowShouldClose(window, GLFW_TRUE);
-}
+void WorldSystem::close_window() { glfwSetWindowShouldClose(window, GLFW_TRUE); }
 
 // World initialization
 // Note, this has a lot of OpenGL specific things, could be moved to the renderer
-GLFWwindow *WorldSystem::create_window()
+GLFWwindow* WorldSystem::create_window()
 {
 
 	///////////////////////////////////////
 	// Initialize GLFW
 	glfwSetErrorCallback(glfw_err_cb);
-	if (!glfwInit())
-	{
+	if (!glfwInit()) {
 		std::cerr << "ERROR: Failed to initialize GLFW in world_system.cpp" << std::endl;
 		return nullptr;
 	}
@@ -84,14 +77,14 @@ GLFWwindow *WorldSystem::create_window()
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 	glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
-	// CK: setting GLFW_SCALE_TO_MONITOR to true will rescale window but then you must handle different scalings
-	// glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_TRUE);		// GLFW 3.3+
+	// CK: setting GLFW_SCALE_TO_MONITOR to true will rescale window but then you must handle
+	// different scalings glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_TRUE);		// GLFW 3.3+
 	glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE); // GLFW 3.3+
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Towers vs Invaders Assignment", nullptr, nullptr);
-	if (window == nullptr)
-	{
+	window = glfwCreateWindow(
+		WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Towers vs Invaders Assignment", nullptr, nullptr);
+	if (window == nullptr) {
 		std::cerr << "ERROR: Failed to glfwCreateWindow in world_system.cpp" << std::endl;
 		return nullptr;
 	}
@@ -100,12 +93,16 @@ GLFWwindow *WorldSystem::create_window()
 	// Input is handled using GLFW, for more info see
 	// http://www.glfw.org/docs/latest/input_guide.html
 	glfwSetWindowUserPointer(window, this);
-	auto key_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2, int _3)
-	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
-	auto cursor_pos_redirect = [](GLFWwindow *wnd, double _0, double _1)
-	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_move({_0, _1}); };
-	auto mouse_button_pressed_redirect = [](GLFWwindow *wnd, int _button, int _action, int _mods)
-	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_button_pressed(_button, _action, _mods); };
+	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) {
+		((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3);
+	};
+	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) {
+		((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 });
+	};
+	auto mouse_button_pressed_redirect = [](GLFWwindow* wnd, int _button, int _action, int _mods) {
+		((WorldSystem*)glfwGetWindowUserPointer(wnd))
+			->on_mouse_button_pressed(_button, _action, _mods);
+	};
 
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
@@ -119,14 +116,12 @@ bool WorldSystem::start_and_load_sounds()
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
-	if (SDL_Init(SDL_INIT_AUDIO) < 0)
-	{
+	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
 		fprintf(stderr, "Failed to initialize SDL Audio");
 		return false;
 	}
 
-	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1)
-	{
+	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
 		fprintf(stderr, "Failed to open audio device");
 		return false;
 	}
@@ -135,19 +130,19 @@ bool WorldSystem::start_and_load_sounds()
 	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
 	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
 
-	if (background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr)
-	{
-		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
-				audio_path("music.wav").c_str(),
-				audio_path("chicken_dead.wav").c_str(),
-				audio_path("chicken_eat.wav").c_str());
+	if (background_music == nullptr || chicken_dead_sound == nullptr
+		|| chicken_eat_sound == nullptr) {
+		fprintf(stderr,
+			"Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
+			audio_path("music.wav").c_str(), audio_path("chicken_dead.wav").c_str(),
+			audio_path("chicken_eat.wav").c_str());
 		return false;
 	}
 
 	return true;
 }
 
-void WorldSystem::init(RenderSystem *renderer_arg)
+void WorldSystem::init(RenderSystem* renderer_arg)
 {
 
 	this->renderer = renderer_arg;
@@ -160,20 +155,18 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	restart_game();
 }
 
-float distanceBetween(const vec2 &point1, const vec2 &point2)
+float distanceBetween(const vec2& point1, const vec2& point2)
 {
 	float dx = point1.x - point2.x;
 	float dy = point1.y - point2.y;
 	return sqrt(dx * dx + dy * dy);
 }
 
-struct EnemyAI
-{
-	static EnemyState getNextState(Enemy &enemy, float distToPlayer)
+struct EnemyAI {
+	static EnemyState getNextState(Enemy& enemy, float distToPlayer)
 	{
 		float detectionRange = 300;
-		if (enemy.type == ENEMY_TYPE::Ranged)
-		{
+		if (enemy.type == ENEMY_TYPE::Ranged) {
 			if (distToPlayer < 150.f)
 				return EnemyState::Retreating;
 			if (distToPlayer < 300.f)
@@ -181,8 +174,7 @@ struct EnemyAI
 			// return EnemyState::Chasing;
 		}
 
-		if (enemy.type == ENEMY_TYPE::Melee)
-		{
+		if (enemy.type == ENEMY_TYPE::Melee) {
 			if (distToPlayer < 300.f)
 				return EnemyState::Chasing;
 			// return EnemyState::Chasing;
@@ -208,9 +200,11 @@ struct EnemyAI
 
 // 		for (Entity entity : registry.environments.entities)
 // 		{
-// 			// std::cout << "Entity Pos: " << registry.motions.get(entity).position.x << ", " << registry.motions.get(entity).position.y << std::endl;
-// 			// std::cout << "Whats actually there Pos: " << tile_x * GRID_CELL_WIDTH_PX << ", " << tile_y * GRID_CELL_HEIGHT_PX << std::endl;
-// 			if (registry.motions.get(entity).position.x == tile_x * GRID_CELL_WIDTH_PX && registry.motions.get(entity).position.y == tile_y * GRID_CELL_HEIGHT_PX)
+// 			// std::cout << "Entity Pos: " << registry.motions.get(entity).position.x << ", " <<
+// registry.motions.get(entity).position.y << std::endl;
+// 			// std::cout << "Whats actually there Pos: " << tile_x * GRID_CELL_WIDTH_PX << ", " <<
+// tile_y * GRID_CELL_HEIGHT_PX << std::endl; 			if (registry.motions.get(entity).position.x == tile_x
+// * GRID_CELL_WIDTH_PX && registry.motions.get(entity).position.y == tile_y * GRID_CELL_HEIGHT_PX)
 // 			{
 // 				return false;
 // 			}
@@ -223,22 +217,17 @@ struct EnemyAI
 // Update our game world
 bool WorldSystem::step()
 {
-	if (tutorial)
-	{
-		if (registry.textBox.size() == 0 && part == 1)
-		{
+	if (tutorial) {
+		if (registry.textBox.size() == 0 && part == 1) {
 			std::cout << "created textBox" << std::endl;
-			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX1, {300, 100});
+			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
 		return true;
 	}
-	if (isGameOver)
-	{
-		if (!registry.screenStates.components.empty())
-		{ // Ensure there's a screen state
-			ScreenState &screen = registry.screenStates.components[0];
-			if (screen.darken_screen_factor < 0.7f)
-			{
+	if (isGameOver) {
+		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
+			ScreenState& screen = registry.screenStates.components[0];
+			if (screen.darken_screen_factor < 0.7f) {
 				screen.darken_screen_factor += 0.003f;
 			}
 		}
@@ -246,54 +235,46 @@ bool WorldSystem::step()
 	}
 
 	// invincibility
-	for (Entity playerEntity : registry.players.entities)
-	{
-		Player &player = registry.players.get(playerEntity);
-		if (player.invincibility_timer > 0.f)
-		{
+	for (Entity playerEntity : registry.players.entities) {
+		Player& player = registry.players.get(playerEntity);
+		if (player.invincibility_timer > 0.f) {
 			player.invincibility_timer -= elapsed_ms / 1000.f;
-			if (player.invincibility_timer < 0.f)
-			{
+			if (player.invincibility_timer < 0.f) {
 				player.invincibility_timer = 0.f;
 			}
 			// std::cout << " invincibility_timer: " << player.invincibility_timer << std::endl;
 		}
 	}
 
-	Entity &playerEntity = registry.players.entities[0];
-	Player &player = registry.players.get(playerEntity);
-	Motion &player_motion = registry.motions.get(playerEntity);
+	Entity& playerEntity = registry.players.entities[0];
+	Player& player = registry.players.get(playerEntity);
+	Motion& player_motion = registry.motions.get(playerEntity);
 
 	// out of bounds
-	if (player_motion.position.y > WINDOW_HEIGHT_PX)
-	{
+	if (player_motion.position.y > WINDOW_HEIGHT_PX) {
 		player.health = 0;
 		std::cout << "out of bounds!!" << std::endl;
 	}
 
-	if (player.health <= 0)
-	{
+	if (player.health <= 0) {
 		isGameOver = true;
 
-		for (Entity i : registry.enemies.entities)
-		{
-			registry.motions.get(i).velocity = {0.f, 0.f};
+		for (Entity i : registry.enemies.entities) {
+			registry.motions.get(i).velocity = { 0.f, 0.f };
 		}
-		for (Entity p : registry.projectiles.entities)
-		{
-			registry.motions.get(p).velocity = {0.f, 0.f};
+		for (Entity p : registry.projectiles.entities) {
+			registry.motions.get(p).velocity = { 0.f, 0.f };
 		}
 
 		return true;
 	}
 
 	// Move item up & down using linear interpolation
-	auto &item_registry = registry.items;
-	for (uint i = 0; i < registry.items.size(); i++)
-	{
-		Entity &item_entity = registry.items.entities[i];
-		Motion &item_motion = registry.motions.get(item_entity);
-		Item &item = registry.items.get(item_entity);
+	auto& item_registry = registry.items;
+	for (uint i = 0; i < registry.items.size(); i++) {
+		Entity& item_entity = registry.items.entities[i];
+		Motion& item_motion = registry.motions.get(item_entity);
+		Item& item = registry.items.get(item_entity);
 
 		float t = 0.5f * (1 + sin(2 * M_PI * accumulated_ms / 1000.0f / item.loop_duration_sec));
 
@@ -308,10 +289,9 @@ bool WorldSystem::step()
 	const float ENEMY_SHOOT_RANGE = 300.0f;
 	const float ENEMY_BULLET_SPEED = 400.0f;
 
-	for (Entity enemyEntity : registry.enemies.entities)
-	{
-		Enemy &enemy = registry.enemies.get(enemyEntity);
-		Motion &enemy_motion = registry.motions.get(enemyEntity);
+	for (Entity enemyEntity : registry.enemies.entities) {
+		Enemy& enemy = registry.enemies.get(enemyEntity);
+		Motion& enemy_motion = registry.motions.get(enemyEntity);
 
 		float dx = enemy_motion.position.x - player_motion.position.x;
 		float dy = enemy_motion.position.y - player_motion.position.y;
@@ -322,28 +302,29 @@ bool WorldSystem::step()
 		// Get the next state from the decision tree
 		enemy.state = EnemyAI::getNextState(enemy, distToPlayer);
 
-		switch (enemy.state)
-		{
+		switch (enemy.state) {
 		case EnemyState::Idle:
 			// enemy_motion.velocity = vec2(0.f, 0.f);
 			break;
 
 		case EnemyState::Chasing:
-			enemy_motion.velocity = normalize(player_motion.position - enemy_motion.position) * 150.f;
+			enemy_motion.velocity
+				= normalize(player_motion.position - enemy_motion.position) * 150.f;
 			break;
 
 		case EnemyState::Attacking:
-			if (enemy.shoot_timer <= 0.f)
-			{
+			if (enemy.shoot_timer <= 0.f) {
 				vec2 directionToPlayer = normalize(player_motion.position - enemy_motion.position);
 				vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
-				createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false);
+				createProjectile(
+					enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false);
 				enemy.shoot_timer = SHOOTING_COOLDOWN;
 			}
 			break;
 
 		case EnemyState::Retreating:
-			enemy_motion.velocity = normalize(enemy_motion.position - player_motion.position) * 150.f;
+			enemy_motion.velocity
+				= normalize(enemy_motion.position - player_motion.position) * 150.f;
 			break;
 		}
 
@@ -380,7 +361,8 @@ bool WorldSystem::step()
 
 	// Updating window title with points
 	std::stringstream title_ss;
-	title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s" << " - FPS: " << static_cast<int>(fps);
+	title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s"
+			 << " - FPS: " << static_cast<int>(fps);
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -388,46 +370,44 @@ bool WorldSystem::step()
 		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
 	// Removing out of screen entities
-	auto &motions_registry = registry.motions;
+	auto& motions_registry = registry.motions;
 
 	// Remove entities that leave the screen on the left side
 	// Iterate backwards to be able to remove without unterfering with the next object to visit
 	// (the containers exchange the last element with the current)
-	for (int i = (int)motions_registry.components.size() - 1; i >= 0; --i)
-	{
-		Motion &motion = motions_registry.components[i];
-		if (motion.position.x + abs(motion.scale.x) < 0.f)
-		{
+	for (int i = (int)motions_registry.components.size() - 1; i >= 0; --i) {
+		Motion& motion = motions_registry.components[i];
+		if (motion.position.x + abs(motion.scale.x) < 0.f) {
 			if (!registry.players.has(motions_registry.entities[i])) // don't remove the player
 				registry.remove_all_components_of(motions_registry.entities[i]);
 		}
 	}
-	ScreenState &screen = registry.screenStates.components[0];
+	ScreenState& screen = registry.screenStates.components[0];
 	screen.darken_screen_factor = -1;
 
 	// Code for moving camera to follow player
 	// if (!registry.players.entities.empty()) {
-    //     Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
-    //     vec2 playerPos = playerMotion.position;
-        
-    //     float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
-    //     float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
-        
-    //     // Make sure camera is within boundary
-    //     float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
-    //     float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX - halfViewHeight);
-    //     cameraPos = vec2(camX, camY);
-    // }
+	//     Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
+	//     vec2 playerPos = playerMotion.position;
+
+	//     float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
+	//     float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
+
+	//     // Make sure camera is within boundary
+	//     float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
+	//     float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX -
+	//     halfViewHeight); cameraPos = vec2(camX, camY);
+	// }
 
 	// renderer->setCamera(cameraPos, zoom);
-	
 
 	return true;
 }
 
 /*
-We decided to implement our linear interpolation for the item movement. Items will be moving up and down on the map before the player gets the item.
-The up and down motion is what we used linear interpolation on. It takes in starting position and target position. By multiplying by time, it will
+We decided to implement our linear interpolation for the item movement. Items will be moving up and
+down on the map before the player gets the item. The up and down motion is what we used linear
+interpolation on. It takes in starting position and target position. By multiplying by time, it will
 achive linear movement.
 */
 float WorldSystem::lerp(float startPos, float endPos, float t)
@@ -448,7 +428,8 @@ void WorldSystem::restart_game()
 	accumulated_ms = 0.f;
 
 	// Remove all entities that we created
-	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be
+	// more cumbersome
 	while (registry.motions.entities.size() > 0)
 		registry.remove_all_components_of(registry.motions.entities.back());
 
@@ -461,61 +442,51 @@ void WorldSystem::restart_game()
 // Compute collisions between entities
 void WorldSystem::handle_collisions()
 {
-	ComponentContainer<Collision> &collision_container = registry.collisions;
+	ComponentContainer<Collision>& collision_container = registry.collisions;
 
-	for (uint i = 0; i < collision_container.components.size(); i++)
-	{
+	for (uint i = 0; i < collision_container.components.size(); i++) {
 		Entity a = collision_container.entities[i];
 		Entity b = collision_container.components[i].other;
 		// projectile vs enemy - Friendly fire is on
 		// boss bullets can not hit other enemies
-		if (registry.projectiles.has(a) && registry.enemies.has(b))
-		{
-			Projectile &proj = registry.projectiles.get(a);
+		if (registry.projectiles.has(a) && registry.enemies.has(b)) {
+			Projectile& proj = registry.projectiles.get(a);
 
 			// If shot by boss, then no friendly fire
-			if (proj.shotBy == 2 || proj.shotBy == 1)
-			{
+			if (proj.shotBy == 2 || proj.shotBy == 1) {
 				continue;
 			}
-			Enemy &enemy = registry.enemies.get(b);
+			Enemy& enemy = registry.enemies.get(b);
 			enemy.health -= proj.damage;
 			registry.remove_all_components_of(a);
 
-			if (enemy.health <= 0)
-			{
-				Enemy &enemy = registry.enemies.get(b);
+			if (enemy.health <= 0) {
+				Enemy& enemy = registry.enemies.get(b);
 				enemy.health -= proj.damage;
 				registry.remove_all_components_of(a);
 
-				if (enemy.health <= 0)
-				{
+				if (enemy.health <= 0) {
 					registry.remove_all_components_of(b);
 					points++;
 				}
 			}
-		}
-		else if (registry.projectiles.has(b) && registry.enemies.has(a))
-		{
+		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
 
-			Projectile &proj = registry.projectiles.get(b);
+			Projectile& proj = registry.projectiles.get(b);
 			// If shot by boss, then no friendly fire
-			if (proj.shotBy == 2 || proj.shotBy == 1)
-			{
+			if (proj.shotBy == 2 || proj.shotBy == 1) {
 				continue;
 			}
-			Enemy &enemy = registry.enemies.get(a);
+			Enemy& enemy = registry.enemies.get(a);
 			enemy.health -= proj.damage;
 			registry.remove_all_components_of(b);
 
-			if (enemy.health <= 0)
-			{
-				Enemy &enemy = registry.enemies.get(a);
+			if (enemy.health <= 0) {
+				Enemy& enemy = registry.enemies.get(a);
 				enemy.health -= proj.damage;
 				registry.remove_all_components_of(b);
 
-				if (enemy.health <= 0)
-				{
+				if (enemy.health <= 0) {
 					registry.remove_all_components_of(a);
 					points++;
 				}
@@ -523,37 +494,29 @@ void WorldSystem::handle_collisions()
 		}
 
 		// projectile vs environment
-		if (registry.projectiles.has(a) && registry.environments.has(b))
-		{
+		if (registry.projectiles.has(a) && registry.environments.has(b)) {
 			registry.remove_all_components_of(a);
-		}
-		else if (registry.projectiles.has(b) && registry.environments.has(a))
-		{
+		} else if (registry.projectiles.has(b) && registry.environments.has(a)) {
 			registry.remove_all_components_of(b);
 		}
 
 		// enemy vs environment
-		if (registry.enemies.has(a) && registry.environments.has(b))
-		{
+		if (registry.enemies.has(a) && registry.environments.has(b)) {
 			// registry.remove_all_components_of(a);
-			Motion &motion = registry.motions.get(a);
-		}
-		else if (registry.environments.has(a) && registry.enemies.has(b))
-		{
+			Motion& motion = registry.motions.get(a);
+		} else if (registry.environments.has(a) && registry.enemies.has(b)) {
 			// registry.remove_all_components_of(b);
-			Motion &motion = registry.motions.get(b);
+			Motion& motion = registry.motions.get(b);
 			motion.velocity.x = -motion.velocity.x;
 			motion.velocity.y = -motion.velocity.y;
 		}
 
 		// Player vs Item
-		if (registry.players.has(a) && registry.items.has(b))
-		{
-			Player &player = registry.players.get(a);
+		if (registry.players.has(a) && registry.items.has(b)) {
+			Player& player = registry.players.get(a);
 			// Motion &motion = registry.motions.get(a);
-			Item &item = registry.items.get(b);
-			switch (item.effect)
-			{
+			Item& item = registry.items.get(b);
+			switch (item.effect) {
 			case ITEM_EFFECT::STRENGTH:
 				// Add strength effect to the player
 				std::cout << "Acquired: Strength" << std::endl;
@@ -572,14 +535,11 @@ void WorldSystem::handle_collisions()
 
 			registry.remove_all_components_of(b);
 			std::cout << "Health Bar ID after: " << registry.healthBar.entities[0] << std::endl;
-		}
-		else if (registry.players.has(b) && registry.items.has(a))
-		{
-			Player &player = registry.players.get(b);
-			Motion &motion = registry.motions.get(b);
-			Item &item = registry.items.get(a);
-			switch (item.effect)
-			{
+		} else if (registry.players.has(b) && registry.items.has(a)) {
+			Player& player = registry.players.get(b);
+			Motion& motion = registry.motions.get(b);
+			Item& item = registry.items.get(a);
+			switch (item.effect) {
 			case ITEM_EFFECT::STRENGTH:
 				// Add strength effect to the player
 				std::cout << "Acquired: Strength" << std::endl;
@@ -600,25 +560,22 @@ void WorldSystem::handle_collisions()
 		}
 
 		// projectile vs player
-		if (registry.projectiles.has(a) && registry.players.has(b))
-		{
-			Projectile &proj = registry.projectiles.get(a);
-			if (proj.shotBy == 0)
-			{
+		if (registry.projectiles.has(a) && registry.players.has(b)) {
+			Projectile& proj = registry.projectiles.get(a);
+			if (proj.shotBy == 0) {
 				continue;
 			}
 
-			Player &player = registry.players.get(a);
+			Player& player = registry.players.get(a);
 
 			// if the player is not invincible,
-			if (player.invincibility_timer <= 0.f)
-			{
+			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
 
 			Entity healthBar = registry.healthBar.entities[0];
-			Motion &healthBar_motion = registry.motions.get(healthBar);
+			Motion& healthBar_motion = registry.motions.get(healthBar);
 
 			// Get new health percentage
 			float barWidth = WINDOW_WIDTH_PX;
@@ -630,29 +587,24 @@ void WorldSystem::handle_collisions()
 
 			registry.remove_all_components_of(a);
 
-			if (player.health <= 0)
-			{
+			if (player.health <= 0) {
 				registry.remove_all_components_of(a);
 			}
-		}
-		else if (registry.projectiles.has(b) && registry.players.has(a))
-		{
-			Projectile &proj = registry.projectiles.get(b);
-			if (proj.shotBy == 0)
-			{
+		} else if (registry.projectiles.has(b) && registry.players.has(a)) {
+			Projectile& proj = registry.projectiles.get(b);
+			if (proj.shotBy == 0) {
 				continue;
 			}
-			Player &player = registry.players.get(a);
+			Player& player = registry.players.get(a);
 
 			// if the player is not invincible,
-			if (player.invincibility_timer <= 0.f)
-			{
+			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
 
 			Entity healthBar = registry.healthBar.entities[0];
-			Motion &healthBar_motion = registry.motions.get(healthBar);
+			Motion& healthBar_motion = registry.motions.get(healthBar);
 
 			// Get new health percentage
 			float barWidth = WINDOW_WIDTH_PX;
@@ -664,20 +616,17 @@ void WorldSystem::handle_collisions()
 
 			registry.remove_all_components_of(b);
 
-			if (player.health <= 0)
-			{
+			if (player.health <= 0) {
 				registry.remove_all_components_of(b);
 			}
 		}
 
 		// player vs enemy
-		if (registry.players.has(a) && registry.enemies.has(b))
-		{
-			Player &player = registry.players.get(a);
+		if (registry.players.has(a) && registry.enemies.has(b)) {
+			Player& player = registry.players.get(a);
 
 			// if the player is not invincible,
-			if (player.invincibility_timer <= 0.f)
-			{
+			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
@@ -685,17 +634,15 @@ void WorldSystem::handle_collisions()
 			std::cout << "Player Health: " << player.health << std::endl;
 		}
 
-		else if (registry.players.has(b) && registry.enemies.has(a))
-		{
-			Player &player = registry.players.get(b);
-			if (player.invincibility_timer <= 0.f)
-			{
+		else if (registry.players.has(b) && registry.enemies.has(a)) {
+			Player& player = registry.players.get(b);
+			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
 
 			Entity healthBar = registry.healthBar.entities[0];
-			Motion &healthBar_motion = registry.motions.get(healthBar);
+			Motion& healthBar_motion = registry.motions.get(healthBar);
 
 			// Get new health percentage
 			float barWidth = WINDOW_WIDTH_PX;
@@ -709,67 +656,57 @@ void WorldSystem::handle_collisions()
 		}
 
 		// player hits door
-		if (registry.players.has(a) && registry.goalDoors.has(b))
-		{
+		if (registry.players.has(a) && registry.goalDoors.has(b)) {
 			std::cout << "stage clear " << levelIndex << std::endl;
 			Entity playerEntity = registry.players.entities[0];
 			int player_health = registry.players.get(playerEntity).health;
 
 			while (!registry.motions.entities.empty())
-    			registry.remove_all_components_of(registry.motions.entities.back());
+				registry.remove_all_components_of(registry.motions.entities.back());
 			levelIndex++;
-			switch (levelIndex)
-			{
-				case 2:
-					LoadLevel2(player_health);
-					break;
-				default:
-					LoadLevel1();
-					break;
+			switch (levelIndex) {
+			case 2:
+				LoadLevel2(player_health);
+				break;
+			default:
+				LoadLevel1();
+				break;
 			}
-		}
-		else if (registry.goalDoors.has(a) && registry.players.has(b))
-		{
+		} else if (registry.goalDoors.has(a) && registry.players.has(b)) {
 			std::cout << "stage clear " << levelIndex << std::endl;
 			// TODO: Keep player health when moving to next level
 			Entity playerEntity = registry.players.entities[0];
 			int player_health = registry.players.get(playerEntity).health;
 
 			while (!registry.motions.entities.empty())
-    			registry.remove_all_components_of(registry.motions.entities.back());
+				registry.remove_all_components_of(registry.motions.entities.back());
 			levelIndex++;
-			switch (levelIndex)
-			{
-				case 2:
-					LoadLevel2(player_health);
-					break;
-				default:
-					LoadLevel1();
-					break;
+			switch (levelIndex) {
+			case 2:
+				LoadLevel2(player_health);
+				break;
+			default:
+				LoadLevel1();
+				break;
 			}
 		}
 
 		// projectile vs projectile
 		// projectiles can break each other
-		if (registry.projectiles.has(a) && registry.projectiles.has(b))
-		{
+		if (registry.projectiles.has(a) && registry.projectiles.has(b)) {
 			registry.remove_all_components_of(a);
 			registry.remove_all_components_of(b);
-		}
-		else if (registry.projectiles.has(b) && registry.projectiles.has(a))
-		{
+		} else if (registry.projectiles.has(b) && registry.projectiles.has(a)) {
 			registry.remove_all_components_of(b);
 			registry.remove_all_components_of(a);
 		}
-
 
 		// calc healthbar if player is hit
-		if (registry.players.has(a))
-		{
-			Player &player = registry.players.get(a);
+		if (registry.players.has(a)) {
+			Player& player = registry.players.get(a);
 			// determine healthbar
 			Entity healthBar = registry.healthBar.entities[0];
-			Motion &healthBar_motion = registry.motions.get(healthBar);
+			Motion& healthBar_motion = registry.motions.get(healthBar);
 
 			// Get new health percentage
 			float barWidth = WINDOW_WIDTH_PX;
@@ -778,13 +715,11 @@ void WorldSystem::handle_collisions()
 			// 🚀 **Ensure the Left Edge Stays Fixed**
 			healthBar_motion.scale.x = newWidth;
 			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
-		}
-		else if (registry.players.has(b))
-		{
-			Player &player = registry.players.get(b);
+		} else if (registry.players.has(b)) {
+			Player& player = registry.players.get(b);
 			// determine healthbar
 			Entity healthBar = registry.healthBar.entities[0];
-			Motion &healthBar_motion = registry.motions.get(healthBar);
+			Motion& healthBar_motion = registry.motions.get(healthBar);
 
 			// Get new health percentage
 			float barWidth = WINDOW_WIDTH_PX;
@@ -801,137 +736,113 @@ void WorldSystem::handle_collisions()
 }
 
 // Should the game be over ?
-bool WorldSystem::is_over() const
-{
-	return bool(glfwWindowShouldClose(window));
-}
+bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); }
 
 // on key callback
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
-	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE)
-	{
+	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		close_window();
 	}
 
-	if (action == GLFW_RELEASE && key == GLFW_KEY_R)
-	{
+	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
 		restart_game();
 	}
 
-	Entity &playerEntity = registry.players.entities[0];
-	Player &player = registry.players.get(playerEntity);
-	Motion &motion = registry.motions.get(playerEntity);
-	if (isGameOver)
-	{
+	Entity& playerEntity = registry.players.entities[0];
+	Player& player = registry.players.get(playerEntity);
+	Motion& motion = registry.motions.get(playerEntity);
+	if (isGameOver) {
 		return;
 	}
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
-	{
-		if (tutorial && part == 3)
-		{
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A) {
+		if (tutorial && part == 3) {
 			std::cout << "left" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 4;
-			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX4, {300, 100});
+			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
 		}
-		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = -PLAYER_VELOCITY;
-	}
-	else if (action == GLFW_RELEASE && key == GLFW_KEY_A)
-	{
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
 
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
 			motion.velocity.x = 0;
 	}
 
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
-	{
-		if (tutorial && part == 2)
-		{
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D) {
+		if (tutorial && part == 2) {
 			std::cout << "right" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 3;
-			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX3, {300, 100});
+			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
 		}
-		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = PLAYER_VELOCITY;
-	}
-	else if (action == GLFW_RELEASE && key == GLFW_KEY_D)
-	{
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
 		if (glfwGetKey(window, GLFW_KEY_A) != GLFW_PRESS)
 			motion.velocity.x = 0;
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground)
-	{
-		if (tutorial && part == 1)
-		{
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
+		if (tutorial && part == 1) {
 			std::cout << "jumped" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 2;
-			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX2, {300, 100});
+			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 
 		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
 
-		if (isRightPressed)
-		{
+		if (isRightPressed) {
 			motion.velocity.x = PLAYER_VELOCITY;
 			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
-			motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
-		}
-		else if (isLeftPressed)
-		{
+			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+		} else if (isLeftPressed) {
 			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
-			motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
+			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		}
 
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
-	{
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		std::cout << "[DEBUG] Space key pressed" << std::endl;
-		if (tutorial && part == 4)
-		{
+		if (tutorial && part == 4) {
 			std::cout << "left" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 5;
-			createText(renderer, {900, 100}, TEXTURE_ASSET_ID::TEXTBOX5, {800, 100});
+			createText(renderer, { 900, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 800, 100 });
 		}
-		if (!registry.players.entities.empty())
-		{
+		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
-			Motion &player_motion = registry.motions.get(player);
+			Motion& player_motion = registry.motions.get(player);
 
 			float bullet_speed = 300.0f;
 			vec2 bullet_velocity;
 			vec2 offset = vec2(0.0f);
 			float offsetAmount = 5.0f;
 
-			if (player_motion.scale.x < 0)
-			{
+			if (player_motion.scale.x < 0) {
 				bullet_velocity = vec2(-bullet_speed, 0.0f);
 				offset = vec2(-offsetAmount, 0.0f);
-			}
-			else
-			{
+			} else {
 				bullet_velocity = vec2(bullet_speed, 0.0f);
 				offset = vec2(offsetAmount, 0.0f);
 			}
 
 			vec2 bullet_size = vec2(10.f, 10.f);
-			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
+			createProjectile(
+				player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
 		}
 	}
 }
@@ -946,21 +857,17 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 {
 	// on button press
-	if (action == GLFW_PRESS)
-	{
+	if (action == GLFW_PRESS) {
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
 		std::cout << "clicked" << std::endl;
-		if (tutorial && part == 5)
-		{
+		if (tutorial && part == 5) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, {900, 100}, TEXTURE_ASSET_ID::TEXTBOX6, {400, 100});
-		}
-		else if (tutorial && part == 6)
-		{
+			createText(renderer, { 900, 100 }, TEXTURE_ASSET_ID::TEXTBOX6, { 400, 100 });
+		} else if (tutorial && part == 6) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
@@ -971,68 +878,63 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	}
 }
 constexpr vec2 LEVEL_MAP[][2] = {
-	{vec2{2, 10.5}, vec2{2100, 10}},
-	{vec2{23, 11.7}, vec2{60, 20}},
-	{vec2{19.5, 8.25}, vec2{10, 280}},
-	{vec2{21, 10}, vec2{20, 20}},
-	{vec2{21, 6}, vec2{20, 20}},
-	{vec2{23, 8}, vec2{20, 20}},
-	{vec2{17.5, 6.1}, vec2{10, 200}},
-	{vec2{10.5, 7.8}, vec2{850, 10}},
-	{vec2{0.5, 8.8}, vec2{20, 20}},
-	{vec2{3.5, 4.2}, vec2{10, 300}},
-	{vec2{2, 7.8}, vec2{10, 5}},
-	{vec2{0.5, 6}, vec2{20, 20}},
-	{vec2{2, 4.5}, vec2{10, 5}},
-	{vec2{3, 3}, vec2{10, 5}},
-	{vec2{4.5, 2.5}, vec2{10, 250}},
-	{vec2{20, 4.5}, vec2{410, 10}},
-	{vec2{7, 4.5}, vec2{300, 10}},
-	{vec2{7.5, 6.5}, vec2{300, 10}},
-	{vec2{14.5, 5.5}, vec2{300, 10}},
-	{vec2{15, 3.5}, vec2{300, 10}},
-	{vec2{22.5, 3.3}, vec2{710, 150}},
+	{ vec2 { 2, 10.5 }, vec2 { 2100, 10 } },
+	{ vec2 { 23, 11.7 }, vec2 { 60, 20 } },
+	{ vec2 { 19.5, 8.25 }, vec2 { 10, 280 } },
+	{ vec2 { 21, 10 }, vec2 { 20, 20 } },
+	{ vec2 { 21, 6 }, vec2 { 20, 20 } },
+	{ vec2 { 23, 8 }, vec2 { 20, 20 } },
+	{ vec2 { 17.5, 6.1 }, vec2 { 10, 200 } },
+	{ vec2 { 10.5, 7.8 }, vec2 { 850, 10 } },
+	{ vec2 { 0.5, 8.8 }, vec2 { 20, 20 } },
+	{ vec2 { 3.5, 4.2 }, vec2 { 10, 300 } },
+	{ vec2 { 2, 7.8 }, vec2 { 10, 5 } },
+	{ vec2 { 0.5, 6 }, vec2 { 20, 20 } },
+	{ vec2 { 2, 4.5 }, vec2 { 10, 5 } },
+	{ vec2 { 3, 3 }, vec2 { 10, 5 } },
+	{ vec2 { 4.5, 2.5 }, vec2 { 10, 250 } },
+	{ vec2 { 20, 4.5 }, vec2 { 410, 10 } },
+	{ vec2 { 7, 4.5 }, vec2 { 300, 10 } },
+	{ vec2 { 7.5, 6.5 }, vec2 { 300, 10 } },
+	{ vec2 { 14.5, 5.5 }, vec2 { 300, 10 } },
+	{ vec2 { 15, 3.5 }, vec2 { 300, 10 } },
+	{ vec2 { 22.5, 3.3 }, vec2 { 710, 150 } },
 
 };
 
-constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = {
-	{vec2{480, 170}, vec2{30, 40}, vec2{120, 70}},
-	{vec2{480, 780}, vec2{30, 0}, vec2{120, 0}},
-	{vec2{700, 800}, vec2{30, 0}, vec2{120, 0}},
-	{vec2{550, 590}, vec2{-30, -20}, vec2{400, 30}},
-	{vec2{550, 590}, vec2{30, 75}, vec2{400, 30}},
-	{vec2{480, 400}, vec2{25, 0}, vec2{130, 0}},
-	{vec2{500, 200}, vec2{25, 0}, vec2{130, 0}},
-	{vec2{125, 180}, vec2{0, 20}, vec2{0, 70}},
-	{vec2{900, 350}, vec2{25, 0}, vec2{130, 0}}};
+constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = { { vec2 { 480, 170 }, vec2 { 30, 40 }, vec2 { 120, 70 } },
+	{ vec2 { 480, 780 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
+	{ vec2 { 700, 800 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
+	{ vec2 { 550, 590 }, vec2 { -30, -20 }, vec2 { 400, 30 } },
+	{ vec2 { 550, 590 }, vec2 { 30, 75 }, vec2 { 400, 30 } },
+	{ vec2 { 480, 400 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
+	{ vec2 { 500, 200 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
+	{ vec2 { 125, 180 }, vec2 { 0, 20 }, vec2 { 0, 70 } },
+	{ vec2 { 900, 350 }, vec2 { 25, 0 }, vec2 { 130, 0 } } };
 
 void WorldSystem::LoadLevel1()
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
-	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
 	createBackground(renderer);
 	// ceiling
-	for (int x = 0; x < columns; x++)
-	{
+	for (int x = 0; x < columns; x++) {
 		createEnvironmentCell(vec2(x, 0));
 	}
 
 	// ground
-	for (int x = 0; x < columns; x++)
-	{
+	for (int x = 0; x < columns; x++) {
 		createEnvironmentCell(vec2(x, rows - 1));
 	}
 
 	// wall
-	for (int y = 0; y < rows; y++)
-	{
-		createEnvironmentCell(vec2(0, y));			 // left
+	for (int y = 0; y < rows; y++) {
+		createEnvironmentCell(vec2(0, y)); // left
 		createEnvironmentCell(vec2(columns - 1, y)); // right
 	}
 
 	// create enemy
-	for (const auto &data : LEVEL_1_ENEMY_DATA)
-	{
+	for (const auto& data : LEVEL_1_ENEMY_DATA) {
 		// Randomness for item effect
 		std::random_device rd;
 		std::mt19937 gen(rd());
@@ -1040,22 +942,21 @@ void WorldSystem::LoadLevel1()
 		int randomNum = distr(gen);
 		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum);
 	}
-	for (const auto &data : LEVEL_MAP)
-	{
+	for (const auto& data : LEVEL_MAP) {
 		std::cout << "MADEEEEE" << std::endl;
 		createEnvironmentCell(data[0], data[1]);
 	}
 
-
-	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
-
+	createEnemy(
+		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
-	createItem(vec2{270, 180});
-	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
-	// createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
-	
+	createItem(vec2 { 270, 180 });
+	createGoalDoor(renderer, vec2 { 1400, 100 }, vec2 { 100, 180 });
+	// createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_HEIGHT_PX));
+
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
 	// Player &player = registry.players.get(player_entity);
@@ -1066,38 +967,35 @@ void WorldSystem::LoadLevel1()
 void WorldSystem::LoadLevel2(int player_health)
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
-	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
 	createBackground(renderer);
 	// ceiling
-	for (int x = 0; x < columns; x++)
-	{
+	for (int x = 0; x < columns; x++) {
 		createEnvironmentCell(vec2(x, 0));
 	}
 
 	// ground
-	for (int x = 0; x < columns; x++)
-	{
+	for (int x = 0; x < columns; x++) {
 		createEnvironmentCell(vec2(x, rows - 1));
 	}
 
 	// wall
-	for (int y = 0; y < rows; y++)
-	{
-		createEnvironmentCell(vec2(0, y));			 // left
+	for (int y = 0; y < rows; y++) {
+		createEnvironmentCell(vec2(0, y)); // left
 		createEnvironmentCell(vec2(columns - 1, y)); // right
 	}
 
-
-
-	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged );
-	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
-	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
-	createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
+	createEnemy(
+		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+	createEnemy(
+		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+	createEnemy(
+		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+	createBoss(renderer, vec2 { 1000, 800 }, vec2 { 30, 40 }, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 	// Player &player = registry.players.get(player_entity);
 	Entity healthBar = createHealthBar(player_health);
-
 }

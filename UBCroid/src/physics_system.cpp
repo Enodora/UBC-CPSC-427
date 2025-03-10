@@ -1,43 +1,41 @@
 // internal
 #include "physics_system.hpp"
 #include "world_init.hpp"
-#include <cmath>
 #include "world_system.hpp"
-#include <cstdlib>
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <iostream>
 
 // aabb collision
-vec2 aabbCollides(const Motion &m1, const Motion &m2)
+vec2 aabbCollides(const Motion& m1, const Motion& m2)
 {
-  float playerHalfW = fabs(m1.scale.x) / 2.0f;
-  float playerHalfH = fabs(m1.scale.y) / 2.0f;
-  float envHalfW = fabs(m2.scale.x) / 2.0f;
-  float envHalfH = fabs(m2.scale.y) / 2.0f;
+	float playerHalfW = fabs(m1.scale.x) / 2.0f;
+	float playerHalfH = fabs(m1.scale.y) / 2.0f;
+	float envHalfW = fabs(m2.scale.x) / 2.0f;
+	float envHalfH = fabs(m2.scale.y) / 2.0f;
 
-  float playerLeft = m1.position.x - playerHalfW;
-  float playerRight = m1.position.x + playerHalfW;
-  float playerTop = m1.position.y - playerHalfH;
-  float playerBottom = m1.position.y + playerHalfH;
+	float playerLeft = m1.position.x - playerHalfW;
+	float playerRight = m1.position.x + playerHalfW;
+	float playerTop = m1.position.y - playerHalfH;
+	float playerBottom = m1.position.y + playerHalfH;
 
-  float envLeft = m2.position.x - envHalfW;
-  float envRight = m2.position.x + envHalfW;
-  float envTop = m2.position.y - envHalfH;
-  float envBottom = m2.position.y + envHalfH;
+	float envLeft = m2.position.x - envHalfW;
+	float envRight = m2.position.x + envHalfW;
+	float envTop = m2.position.y - envHalfH;
+	float envBottom = m2.position.y + envHalfH;
 
-  float overlapX =
-      std::min(playerRight, envRight) - std::max(playerLeft, envLeft);
-  float overlapY =
-      std::min(playerBottom, envBottom) - std::max(playerTop, envTop);
+	float overlapX = std::min(playerRight, envRight) - std::max(playerLeft, envLeft);
+	float overlapY = std::min(playerBottom, envBottom) - std::max(playerTop, envTop);
 
-  return vec2{overlapX, overlapY};
+	return vec2 { overlapX, overlapY };
 }
 // Returns the local bounding coordinates scaled by the current size of the
 // entity
-vec2 get_bounding_box(const Motion &motion)
+vec2 get_bounding_box(const Motion& motion)
 {
-  // abs is to avoid negative scale due to the facing direction.
-  return {abs(motion.scale.x), abs(motion.scale.y)};
+	// abs is to avoid negative scale due to the facing direction.
+	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 // bool collides(const Motion& motion1, const Motion& motion2)
 // {
@@ -53,334 +51,269 @@ vec2 get_bounding_box(const Motion &motion)
 // 	return false;
 // }
 
-static std::vector<vec2> transformTexturedMeshToWorld(const std::vector<TexturedVertex>& vertices, const Motion& motion) {
-    std::vector<vec2> worldVertices;
-    worldVertices.reserve(vertices.size());
-    float radians = motion.angle * (M_PI / 180.0f);
-    mat3 scaleMatrix = {
-        { motion.scale.x, 0.f, 0.f },
-        { 0.f, motion.scale.y, 0.f },
-        { 0.f, 0.f, 1.f }
-    };
-    mat3 rotationMatrix = {
-        { cosf(radians), sinf(radians), 0.f },
-        { -sinf(radians), cosf(radians), 0.f },
-        { 0.f, 0.f, 1.f }
-    };
-    mat3 translationMatrix = {
-        { 1.f, 0.f, 0.f },
-        { 0.f, 1.f, 0.f },
-        { motion.position.x, motion.position.y, 1.f }
-    };
-    mat3 transformationMatrix = translationMatrix * rotationMatrix * scaleMatrix;
-    for (const auto& vertex : vertices)
-    {
-         vec3 localPos = { vertex.position.x, vertex.position.y, 1.f };
-         vec3 transformedPos = transformationMatrix * localPos;
-         worldVertices.emplace_back(transformedPos.x, transformedPos.y);
-    }
-    return worldVertices;
-}
-
-static std::vector<vec2> transformMeshToWorld(const Mesh &mesh, const Motion &motion) {
-    std::vector<vec2> worldVertices;
-    worldVertices.reserve(mesh.vertices.size());
-    float radians = motion.angle * (M_PI / 180.0f);
-    mat3 scaleMatrix = {
-        { motion.scale.x, 0.f, 0.f },
-        { 0.f, motion.scale.y, 0.f },
-        { 0.f, 0.f, 1.f }
-    };
-    mat3 rotationMatrix = {
-        { cosf(radians), sinf(radians), 0.f },
-        { -sinf(radians), cosf(radians), 0.f },
-        { 0.f, 0.f, 1.f }
-    };
-    mat3 translationMatrix = {
-        { 1.f, 0.f, 0.f },
-        { 0.f, 1.f, 0.f },
-        { motion.position.x, motion.position.y, 1.f }
-    };
-    mat3 transformationMatrix = translationMatrix * rotationMatrix * scaleMatrix;
-    for (const auto &vertex : mesh.vertices) {
-         vec3 localPos = { vertex.position.x, vertex.position.y, 1.f };
-         vec3 transformedPos = transformationMatrix * localPos;
-         worldVertices.emplace_back(transformedPos.x, transformedPos.y);
-    }
-    return worldVertices;
-
-}
-
-static bool polygonCollidesSAT(const std::vector<vec2>& polyA, const std::vector<vec2>& polyB, vec2& outMTV)
+static std::vector<vec2> transformTexturedMeshToWorld(
+	const std::vector<TexturedVertex>& vertices, const Motion& motion)
 {
-    float minOverlap = std::numeric_limits<float>::infinity();
-    vec2 bestAxis(0.f);
-
-    auto computeEdgeNormal = [](const vec2& p1, const vec2& p2) {
-        vec2 edge = p2 - p1;
-        vec2 normal = { -edge.y, edge.x };
-        float len = length(normal);
-        if (len > 0.0001f)
-            normal /= len;
-        return normal;
-    };
+	std::vector<vec2> worldVertices;
+	worldVertices.reserve(vertices.size());
+	float radians = motion.angle * (M_PI / 180.0f);
+	mat3 scaleMatrix
+		= { { motion.scale.x, 0.f, 0.f }, { 0.f, motion.scale.y, 0.f }, { 0.f, 0.f, 1.f } };
+	mat3 rotationMatrix = { { cosf(radians), sinf(radians), 0.f },
+		{ -sinf(radians), cosf(radians), 0.f }, { 0.f, 0.f, 1.f } };
+	mat3 translationMatrix
+		= { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { motion.position.x, motion.position.y, 1.f } };
+	mat3 transformationMatrix = translationMatrix * rotationMatrix * scaleMatrix;
+	for (const auto& vertex : vertices) {
+		vec3 localPos = { vertex.position.x, vertex.position.y, 1.f };
+		vec3 transformedPos = transformationMatrix * localPos;
+		worldVertices.emplace_back(transformedPos.x, transformedPos.y);
+	}
+	return worldVertices;
 }
 
+static std::vector<vec2> transformMeshToWorld(const Mesh& mesh, const Motion& motion)
+{
+	std::vector<vec2> worldVertices;
+	worldVertices.reserve(mesh.vertices.size());
+	float radians = motion.angle * (M_PI / 180.0f);
+	mat3 scaleMatrix
+		= { { motion.scale.x, 0.f, 0.f }, { 0.f, motion.scale.y, 0.f }, { 0.f, 0.f, 1.f } };
+	mat3 rotationMatrix = { { cosf(radians), sinf(radians), 0.f },
+		{ -sinf(radians), cosf(radians), 0.f }, { 0.f, 0.f, 1.f } };
+	mat3 translationMatrix
+		= { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { motion.position.x, motion.position.y, 1.f } };
+	mat3 transformationMatrix = translationMatrix * rotationMatrix * scaleMatrix;
+	for (const auto& vertex : mesh.vertices) {
+		vec3 localPos = { vertex.position.x, vertex.position.y, 1.f };
+		vec3 transformedPos = transformationMatrix * localPos;
+		worldVertices.emplace_back(transformedPos.x, transformedPos.y);
+	}
+	return worldVertices;
+}
 
-float getRandomMultiplier() {
-  return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
+static bool polygonCollidesSAT(
+	const std::vector<vec2>& polyA, const std::vector<vec2>& polyB, vec2& outMTV)
+{
+	float minOverlap = std::numeric_limits<float>::infinity();
+	vec2 bestAxis(0.f);
+
+	auto computeEdgeNormal = [](const vec2& p1, const vec2& p2) {
+		vec2 edge = p2 - p1;
+		vec2 normal = { -edge.y, edge.x };
+		float len = length(normal);
+		if (len > 0.0001f)
+			normal /= len;
+		return normal;
+	};
+}
+
+float getRandomMultiplier()
+{
+	return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
 
 void PhysicsSystem::step()
 {
-    auto &motion_registry = registry.motions;
-    const float MAX_VELOCITY = 75.0f;
-    for (uint i = 0; i < motion_registry.size(); i++)
-    {  
-        Motion &motion = motion_registry.components[i];
+	auto& motion_registry = registry.motions;
+	const float MAX_VELOCITY = 75.0f;
+	for (uint i = 0; i < motion_registry.size(); i++) {
+		Motion& motion = motion_registry.components[i];
 
-        // Update position based on velocity for all entities (including the player)
-        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		// Update position based on velocity for all entities (including the player)
+		motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 
+		Entity currentEntity = motion_registry.entities[i];
+		if (registry.enemies.has(currentEntity)) {
+			if (!WorldSystem::tutorial) {
+				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+			}
+		} else if (registry.players.has(currentEntity)) {
+			if (WorldSystem::tutorial) {
+				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+				if (motion.position.x > 300) {
+					motion.position.x = 300;
+				}
+			} else {
+				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+			}
+		} else {
+			motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+			motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		}
 
-        Entity currentEntity = motion_registry.entities[i];
-        if (registry.enemies.has(currentEntity))
-        {
-        if (!WorldSystem::tutorial)
-        {
-            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-            motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-        }
-        }
-        else if (registry.players.has(currentEntity))
-        {
-        if (WorldSystem::tutorial)
-        {
-            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-            motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-            if (motion.position.x > 300)
-            {
-            motion.position.x = 300;
-            }
-        }
-        else
-        {
-            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-            motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-        }
-        }
-        else
-        {
-        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-        }
+		// For players, apply gravity if the jump timer has expired
+		if (registry.players.has(currentEntity)) {
+			Player& player = registry.players.get(currentEntity);
+			if (player.jump_timer <= 0) {
+				motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+			} else {
+				motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
+				player.jump_timer -= elapsed_ms / 1000.f;
+			}
+		}
 
-        // For players, apply gravity if the jump timer has expired
-        if (registry.players.has(currentEntity))
-        {
-        Player &player = registry.players.get(currentEntity);
-        if (player.jump_timer <= 0)
-        {
-            motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
-        }
-        else
-        {
-            motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
-            player.jump_timer -= elapsed_ms / 1000.f;
-        }
-        }
+		if (!WorldSystem::tutorial) {
+			if (registry.enemies.has(currentEntity)) {
+				Enemy& enemy = registry.enemies.get(currentEntity);
+				// For normal enemies that have tracking (and are not bosses), skip gravity.
+				if (enemy.has_tracking && !enemy.is_boss) {
+					continue;
+				}
 
-        if (!WorldSystem::tutorial)
-        {
-            if (registry.enemies.has(currentEntity)) 
-            {
-                Enemy &enemy = registry.enemies.get(currentEntity);
-                // For normal enemies that have tracking (and are not bosses), skip gravity.
-                if (enemy.has_tracking && !enemy.is_boss)
-                {
-                    continue;
-                }
+				// add gravity to boss enemies
+				// TODO: fix but where tracking overrides this gravity
+				motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
 
-                // add gravity to boss enemies
-                // TODO: fix but where tracking overrides this gravity
-                motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
-                
-                // Existing movement bounds handling:
-                if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
-                    motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
-                    motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
-                }
-                if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
-                    motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
-                    motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
-                }
+				// Existing movement bounds handling:
+				if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
+					motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+					motion.velocity.x = std::copysign(
+						std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+				}
+				if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
+					motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+					motion.velocity.y = std::copysign(
+						std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+				}
 
-                // Make boss face correct direction
-                if (enemy.is_boss) {
-                    if (motion.velocity.x > 0)
-                        motion.scale.x = -fabs(motion.scale.x);
-                    else if (motion.velocity.x < 0)
-                        motion.scale.x = fabs(motion.scale.x);
-                }
-            }
-        }
-    }
+				// Make boss face correct direction
+				if (enemy.is_boss) {
+					if (motion.velocity.x > 0)
+						motion.scale.x = -fabs(motion.scale.x);
+					else if (motion.velocity.x < 0)
+						motion.scale.x = fabs(motion.scale.x);
+				}
+			}
+		}
+	}
 
-  // Collision detection (using AABB)
-  ComponentContainer<Motion> &motion_container = registry.motions;
-  for (uint i = 0; i < motion_container.components.size(); i++)
-  {
-    Motion &motion_i = motion_container.components[i];
-    Entity entity_i = motion_container.entities[i];
-    for (uint j = i + 1; j < motion_container.components.size(); j++)
-    {
-      Motion &motion_j = motion_container.components[j];
-      Entity entity_j = motion_container.entities[j];
-      vec2 overlap = aabbCollides(motion_i, motion_j);
-      if (overlap.x > 0 && overlap.y > 0)
-      {
-        Entity entity_j = motion_container.entities[j];
+	// Collision detection (using AABB)
+	ComponentContainer<Motion>& motion_container = registry.motions;
+	for (uint i = 0; i < motion_container.components.size(); i++) {
+		Motion& motion_i = motion_container.components[i];
+		Entity entity_i = motion_container.entities[i];
+		for (uint j = i + 1; j < motion_container.components.size(); j++) {
+			Motion& motion_j = motion_container.components[j];
+			Entity entity_j = motion_container.entities[j];
+			vec2 overlap = aabbCollides(motion_i, motion_j);
+			if (overlap.x > 0 && overlap.y > 0) {
+				Entity entity_j = motion_container.entities[j];
 
-        // Add collision event
-        registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-      }
-      // }if (collides(motion_i, motion_j) && ((registry.enemies.has(entity_i)
-      // && (registry.players.has(entity_j))) || (registry.enemies.has(entity_j)
-      // && (registry.players.has(entity_i))))) {   std::cout << "Collided" <<
-      // std::endl; 	Entity entity_j = motion_container.entities[j];
-      // 	// Create a collisions event
-      // 	// We are abusing the ECS system a bit in that we potentially
-      // insert muliple collisions for the same entity
-      // 	// CK: why the duplication, except to allow searching by
-      // entity_id 	registry.collisions.emplace_with_duplicates(entity_i,
-      // entity_j);
-      //     registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-      //     ComponentContainer<Collision> &collision_container =
-      //     registry.collisions; std::cout << "Collisions count: " <<
-      //     collision_container.components.size() << std::endl;
-      //     std::cout << "Collision Event Added: " << entity_i << " <-> " <<
-      //     entity_j << std::endl;
+				// Add collision event
+				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+			}
+			// }if (collides(motion_i, motion_j) && ((registry.enemies.has(entity_i)
+			// && (registry.players.has(entity_j))) || (registry.enemies.has(entity_j)
+			// && (registry.players.has(entity_i))))) {   std::cout << "Collided" <<
+			// std::endl; 	Entity entity_j = motion_container.entities[j];
+			// 	// Create a collisions event
+			// 	// We are abusing the ECS system a bit in that we potentially
+			// insert muliple collisions for the same entity
+			// 	// CK: why the duplication, except to allow searching by
+			// entity_id 	registry.collisions.emplace_with_duplicates(entity_i,
+			// entity_j);
+			//     registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+			//     ComponentContainer<Collision> &collision_container =
+			//     registry.collisions; std::cout << "Collisions count: " <<
+			//     collision_container.components.size() << std::endl;
+			//     std::cout << "Collision Event Added: " << entity_i << " <-> " <<
+			//     entity_j << std::endl;
 
-      // 	// registry.collisions.emplace_with_duplicates(entity_j,
-      // entity_i);
-      // }
-    }
-  }
+			// 	// registry.collisions.emplace_with_duplicates(entity_j,
+			// entity_i);
+			// }
+		}
+	}
 }
 
 // for static collision(ground or wall)
 void PhysicsSystem::handleStaticCollisions()
 {
-  ComponentContainer<Collision> &collision_container = registry.collisions;
+	ComponentContainer<Collision>& collision_container = registry.collisions;
 
-  for (uint i = 0; i < collision_container.components.size(); i++)
-  {
-    Entity entityA = collision_container.entities[i];
-    Entity entityB = collision_container.components[i].other;
+	for (uint i = 0; i < collision_container.components.size(); i++) {
+		Entity entityA = collision_container.entities[i];
+		Entity entityB = collision_container.components[i].other;
 
-    bool A_isPlayer = registry.players.has(entityA);
-    bool A_isEnv = registry.environments.has(entityA);
-    bool B_isPlayer = registry.players.has(entityB);
-    bool B_isEnv = registry.environments.has(entityB);
-    bool A_isEnemy = registry.enemies.has(entityA);
-    bool B_isEnemy = registry.enemies.has(entityB);
+		bool A_isPlayer = registry.players.has(entityA);
+		bool A_isEnv = registry.environments.has(entityA);
+		bool B_isPlayer = registry.players.has(entityB);
+		bool B_isEnv = registry.environments.has(entityB);
+		bool A_isEnemy = registry.enemies.has(entityA);
+		bool B_isEnemy = registry.enemies.has(entityB);
 
-    if ((A_isPlayer && B_isEnv) || (B_isPlayer && A_isEnv))
-    {
-      Entity playerEntity, envEntity;
-      if (A_isPlayer)
-      {
-        playerEntity = entityA;
-        envEntity = entityB;
-      }
-      else
-      {
-        playerEntity = entityB;
-        envEntity = entityA;
-      }
+		if ((A_isPlayer && B_isEnv) || (B_isPlayer && A_isEnv)) {
+			Entity playerEntity, envEntity;
+			if (A_isPlayer) {
+				playerEntity = entityA;
+				envEntity = entityB;
+			} else {
+				playerEntity = entityB;
+				envEntity = entityA;
+			}
 
-      Motion &playerMotion = registry.motions.get(playerEntity);
-      Motion &envMotion = registry.motions.get(envEntity);
+			Motion& playerMotion = registry.motions.get(playerEntity);
+			Motion& envMotion = registry.motions.get(envEntity);
 
-      vec2 overlap = aabbCollides(playerMotion, envMotion);
-      if (overlap.x > 0 && overlap.y > 0)
-      {
-        if (overlap.x < overlap.y)
-        {
-          if (playerMotion.position.x < envMotion.position.x)
-          {
-            playerMotion.position.x -= overlap.x;
-          }
-          else
-          {
-            playerMotion.position.x += overlap.x;
-          }
-          playerMotion.velocity.x = 0;
-        }
-        else
-        {
-          if (playerMotion.position.y < envMotion.position.y)
-          {
-            playerMotion.position.y -= overlap.y;
-            playerMotion.velocity.y = 0;
+			vec2 overlap = aabbCollides(playerMotion, envMotion);
+			if (overlap.x > 0 && overlap.y > 0) {
+				if (overlap.x < overlap.y) {
+					if (playerMotion.position.x < envMotion.position.x) {
+						playerMotion.position.x -= overlap.x;
+					} else {
+						playerMotion.position.x += overlap.x;
+					}
+					playerMotion.velocity.x = 0;
+				} else {
+					if (playerMotion.position.y < envMotion.position.y) {
+						playerMotion.position.y -= overlap.y;
+						playerMotion.velocity.y = 0;
 
-            registry.players.get(playerEntity).on_ground = true;
-            registry.players.get(playerEntity).jump_timer = 0.f;
-          }
-          else
-          {
-            playerMotion.position.y += overlap.y;
-            playerMotion.velocity.y = 0;
-          }
-        }
-      }
-    }
+						registry.players.get(playerEntity).on_ground = true;
+						registry.players.get(playerEntity).jump_timer = 0.f;
+					} else {
+						playerMotion.position.y += overlap.y;
+						playerMotion.velocity.y = 0;
+					}
+				}
+			}
+		}
 
-    if ((A_isEnemy && B_isEnv) || (B_isEnemy && A_isEnv))
-    {
-      Entity enemyEntity, envEntity;
-      if (A_isEnemy)
-      {
-        enemyEntity = entityA;
-        envEntity = entityB;
-      }
-      else
-      {
-        enemyEntity = entityB;
-        envEntity = entityA;
-      }
-      Motion &enemyMotion = registry.motions.get(enemyEntity);
-      Motion &envMotion = registry.motions.get(envEntity);
+		if ((A_isEnemy && B_isEnv) || (B_isEnemy && A_isEnv)) {
+			Entity enemyEntity, envEntity;
+			if (A_isEnemy) {
+				enemyEntity = entityA;
+				envEntity = entityB;
+			} else {
+				enemyEntity = entityB;
+				envEntity = entityA;
+			}
+			Motion& enemyMotion = registry.motions.get(enemyEntity);
+			Motion& envMotion = registry.motions.get(envEntity);
 
-      vec2 overlap = aabbCollides(enemyMotion, envMotion);
-      if (overlap.x > 0 && overlap.y > 0)
-      {
-        if (overlap.x < overlap.y)
-        {
-          if (enemyMotion.position.x < envMotion.position.x)
-          {
-            enemyMotion.position.x -= overlap.x;
-          }
-          else
-          {
-            enemyMotion.position.x += overlap.x;
-          }
-          enemyMotion.velocity.x = 0;
-        }
-        else
-        {
-          if (enemyMotion.position.y < envMotion.position.y)
-          {
-            enemyMotion.position.y -= overlap.y;
-          }
-          else
-          {
-            enemyMotion.position.y += overlap.y;
-          }
-          enemyMotion.velocity.y = 0;
-        }
-      }
-    }
-  }
+			vec2 overlap = aabbCollides(enemyMotion, envMotion);
+			if (overlap.x > 0 && overlap.y > 0) {
+				if (overlap.x < overlap.y) {
+					if (enemyMotion.position.x < envMotion.position.x) {
+						enemyMotion.position.x -= overlap.x;
+					} else {
+						enemyMotion.position.x += overlap.x;
+					}
+					enemyMotion.velocity.x = 0;
+				} else {
+					if (enemyMotion.position.y < envMotion.position.y) {
+						enemyMotion.position.y -= overlap.y;
+					} else {
+						enemyMotion.position.y += overlap.y;
+					}
+					enemyMotion.velocity.y = 0;
+				}
+			}
+		}
+	}
 }
