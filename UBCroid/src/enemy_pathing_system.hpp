@@ -6,5 +6,5 @@
 
 class EnemyPathFindingSystem {
 public:
-  void step();
+	void step();
 };

@@ -4,8 +4,7 @@
 #include "render_system.hpp"
 #include "tinyECS/registry.hpp"
 
-class AISystem
-{
+class AISystem {
 public:
 	void step();
 };

@@ -6,5 +6,5 @@
 
 class AnimationSystem {
 public:
-  void step(float elapsed_ms);
+	void step(float elapsed_ms);
 };

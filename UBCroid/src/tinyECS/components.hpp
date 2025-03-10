@@ -5,8 +5,7 @@
 #include <vector>
 
 // Player component(blue invader)
-struct Player
-{
+struct Player {
 	float health;
 	int gender; // 0: Male 1:Female
 	int weapon; // 0: Melees 1: Range
@@ -16,22 +15,11 @@ struct Player
 	bool visible;
 };
 
-enum class ENEMY_TYPE
-{
-	Ranged = 0,
-	Melee = 1
-};
-enum class EnemyState
-{
-	Idle,
-	Chasing,
-	Attacking,
-	Retreating
-};
+enum class ENEMY_TYPE { Ranged = 0, Melee = 1 };
+enum class EnemyState { Idle, Chasing, Attacking, Retreating };
 // Tower
-struct Enemy
-{
-	float range;  // for vision / detection
+struct Enemy {
+	float range; // for vision / detection
 	int timer_ms; // when to shoot - this could also be a separate timer
 				  // component...
 	float health;
@@ -45,23 +33,16 @@ struct Enemy
 };
 
 // Had to be defined above Item Struct
-enum class ITEM_EFFECT
-{
-	STRENGTH = 0,
-	AGILITY = 1,
-	INVISIBILITY = 2
-};
+enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2 };
 // Item
-struct Item
-{
+struct Item {
 	float y_pos;
 	float loop_duration_sec;
 	ITEM_EFFECT effect;
 };
 
 // Projectile
-struct Projectile
-{
+struct Projectile {
 	int damage;
 	int shotBy; // 0: Player 1: Enemy 2: Dog Boss
 
@@ -70,96 +51,77 @@ struct Projectile
 
 // used for Entities that cause damage
 struct Deadly // Enemy, Projectile
-{
-};
+{ };
 
 // used for edible entities
 struct Eatable // Item
-{
-};
+{ };
 
 // used for edible entities
 struct Playable // Player
-{
-};
+{ };
 
 // All data relevant to the shape and motion of entities
-struct Motion
-{
-	vec2 position = {0, 0};
-	vec2 init_position = {0, 0};
+struct Motion {
+	vec2 position = { 0, 0 };
+	vec2 init_position = { 0, 0 };
 	float angle = 0;
-	vec2 velocity = {0, 0};
-	vec2 travel_dist = {0, 0};
-	vec2 scale = {10, 10};
-	vec2 grid_pos = {0, 0};
+	vec2 velocity = { 0, 0 };
+	vec2 travel_dist = { 0, 0 };
+	vec2 scale = { 10, 10 };
+	vec2 grid_pos = { 0, 0 };
 };
 
 // Stucture to store collision information
-struct Collision
-{
+struct Collision {
 	// Note, the first object is stored in the ECS container.entities
 	Entity other; // the second object involved in the collision
-	Collision(Entity &other) { this->other = other; };
+	Collision(Entity& other) { this->other = other; };
 };
 
 // Data structure for toggling debug mode
-struct Debug
-{
+struct Debug {
 	bool in_debug_mode = 0;
 	bool in_freeze_mode = 0;
 };
 extern Debug debugging;
 
 // Sets the brightness of the screen
-struct ScreenState
-{
+struct ScreenState {
 	float darken_screen_factor = -1;
 	bool showGameClear = false;
 };
 
 // A struct to refer to debugging graphics in the ECS
-struct DebugComponent
-{
+struct DebugComponent {
 	// Note, an empty struct has size 1
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl &
 // chicken.vs.glsl)
-struct ColoredVertex
-{
+struct ColoredVertex {
 	vec3 position;
 	vec3 color;
 };
-struct healthBar
-{
-};
+struct healthBar { };
 // Single Vertex Buffer element for textured sprites (textured.vs.glsl)
-struct TexturedVertex
-{
+struct TexturedVertex {
 	vec3 position;
 	vec2 texcoord;
 };
 
 // Mesh datastructure for storing vertex and index buffers
-struct Mesh
-{
-	static bool loadFromOBJFile(std::string obj_path,
-								std::vector<ColoredVertex> &out_vertices,
-								std::vector<uint16_t> &out_vertex_indices,
-								vec2 &out_size);
-	vec2 original_size = {1, 1};
+struct Mesh {
+	static bool loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out_vertices,
+		std::vector<uint16_t>& out_vertex_indices, vec2& out_size);
+	vec2 original_size = { 1, 1 };
 	std::vector<ColoredVertex> vertices;
 	std::vector<uint16_t> vertex_indices;
 };
 
-struct Environment
-{
-};
+struct Environment { };
 
-struct GoalDoor
-{
-};
+struct GoalDoor { };
 
 /**
  * The following enumerators represent global identifiers refering to graphic
@@ -186,8 +148,7 @@ struct GoalDoor
  * enums there are, and as a default value to represent uninitialized fields.
  */
 
-enum class TEXTURE_ASSET_ID
-{
+enum class TEXTURE_ASSET_ID {
 	PLAYER_RUN_1 = 0,
 	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
 	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
@@ -196,7 +157,7 @@ enum class TEXTURE_ASSET_ID
 	PLAYER_RUN_6 = PLAYER_RUN_5 + 1,
 	PLAYER_RUN_7 = PLAYER_RUN_6 + 1,
 	Enemy = PLAYER_RUN_7 + 1, // Im using normal texture as ranged enemy
-	Enemy2 = Enemy + 1,		  // Im using ice texture as melee enemy
+	Enemy2 = Enemy + 1, // Im using ice texture as melee enemy
 	TOWER = Enemy2 + 1,
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
@@ -244,8 +205,7 @@ enum class TEXTURE_ASSET_ID
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
-enum class EFFECT_ASSET_ID
-{
+enum class EFFECT_ASSET_ID {
 	COLOURED = 0,
 	EGG = COLOURED + 1,
 	CHICKEN = EGG + 1,
@@ -255,8 +215,7 @@ enum class EFFECT_ASSET_ID
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
-enum class GEOMETRY_BUFFER_ID
-{
+enum class GEOMETRY_BUFFER_ID {
 	CHICKEN = 0,
 	SPRITE = CHICKEN + 1,
 	TRIANGLE = SPRITE + 1,
@@ -267,42 +226,49 @@ enum class GEOMETRY_BUFFER_ID
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
-struct RenderRequest
-{
+struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
 
-struct Animation
-{
+struct Animation {
 	float acc = 0.0f; // time acc in ms
 	int frame = 0;
 	TEXTURE_ASSET_ID type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
 };
 
-
-struct TextBox
-{
-	vec2 pos = {0, 0};
+struct TextBox {
+	vec2 pos = { 0, 0 };
 };
 
 // A2: simple A-star node
 struct Node {
-    uint G, H, F;
-    ivec2 position;
-    ivec2 parent;
+	uint G, H, F;
+	ivec2 position;
+	ivec2 parent;
 
-    // Default constructor
-    Node() : G(0), H(0), F(0), position(ivec2(-1, -1)), parent(ivec2(-1, -1)) {}
+	// Default constructor
+	Node()
+		: G(0)
+		, H(0)
+		, F(0)
+		, position(ivec2(-1, -1))
+		, parent(ivec2(-1, -1))
+	{
+	}
 
-    Node(ivec2 position_, ivec2 parent_, uint g_, uint h_)
-      : G(g_), H(h_), position(position_), parent(parent_)  {
-        F = G + H;
-    }
+	Node(ivec2 position_, ivec2 parent_, uint g_, uint h_)
+		: G(g_)
+		, H(h_)
+		, position(position_)
+		, parent(parent_)
+	{
+		F = G + H;
+	}
 
-    uint get_score() const { return G + H; }
-    
-    bool operator==(const Node& rhs) const { return this->position == rhs.position; }
-    bool operator==(const ivec2& pos) const { return this->position == pos; }
+	uint get_score() const { return G + H; }
+
+	bool operator==(const Node& rhs) const { return this->position == rhs.position; }
+	bool operator==(const ivec2& pos) const { return this->position == pos; }
 };

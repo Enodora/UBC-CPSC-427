@@ -8,14 +8,14 @@
 
 // glfw (OpenGL)
 #define NOMINMAX
-#include <gl3w.h>
 #include <GLFW/glfw3.h>
+#include <gl3w.h>
 
 // The glm library provides vector and matrix operations as in GLSL
-#include <glm/vec2.hpp>			   // vec2
 #include <glm/ext/vector_int2.hpp> // ivec2
-#include <glm/vec3.hpp>			   // vec3
-#include <glm/mat3x3.hpp>		   // mat3
+#include <glm/mat3x3.hpp> // mat3
+#include <glm/vec2.hpp> // vec2
+#include <glm/vec3.hpp> // vec3
 using namespace glm;
 
 #include "tinyECS/tiny_ecs.hpp"
@@ -25,10 +25,22 @@ using namespace glm;
 // Get defintion of PROJECT_SOURCE_DIR from:
 #include "../ext/project_path.hpp"
 inline std::string data_path() { return std::string(PROJECT_SOURCE_DIR) + "data"; };
-inline std::string shader_path(const std::string &name) { return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name; };
-inline std::string textures_path(const std::string &name) { return data_path() + "/textures/" + std::string(name); };
-inline std::string audio_path(const std::string &name) { return data_path() + "/audio/" + std::string(name); };
-inline std::string mesh_path(const std::string &name) { return data_path() + "/meshes/" + std::string(name); };
+inline std::string shader_path(const std::string& name)
+{
+	return std::string(PROJECT_SOURCE_DIR) + "/shaders/" + name;
+};
+inline std::string textures_path(const std::string& name)
+{
+	return data_path() + "/textures/" + std::string(name);
+};
+inline std::string audio_path(const std::string& name)
+{
+	return data_path() + "/audio/" + std::string(name);
+};
+inline std::string mesh_path(const std::string& name)
+{
+	return data_path() + "/meshes/" + std::string(name);
+};
 
 //
 // game constants
@@ -41,7 +53,7 @@ const int GRID_CELL_HEIGHT_PX = 45;
 const int GRID_LINE_WIDTH_PX = 2;
 
 // if u want to change env block size, change here
-const int ENV_BLOCK_WIDTH_PX = 60;	// GRID_CELL_WIDTH_PX*0.8,
+const int ENV_BLOCK_WIDTH_PX = 60; // GRID_CELL_WIDTH_PX*0.8,
 const int ENV_BLOCK_HEIGHT_PX = 60; // GRID_CELL_HEIGHT_PX*0.5
 
 const int TOWER_TIMER_MS = 1000; // number of milliseconds between tower shots
@@ -60,7 +72,7 @@ const float JUMP_ACCELERATION = GRAVITY_ACCELERATION * 2.f;
 
 const int PLAYER_VELOCITY = 250;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
-const vec2 PLAYER_STARTING_POS = vec2{100, 700};
+const vec2 PLAYER_STARTING_POS = vec2 { 100, 700 };
 const float PLAYER_JUMP_VELOCITY = 100.0f;
 
 const float ITEM_MOVEMENT_RANGE = 10.f;
@@ -78,7 +90,6 @@ const float TOWER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 const float ITEM_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
 const float ITEM_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
-
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f
 #endif
@@ -86,9 +97,9 @@ const float ITEM_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 // The 'Transform' component handles transformations passed to the Vertex shader
 // (similar to the gl Immediate mode equivalent, e.g., glTranslate()...)
 // We recommend making all components non-copyable by derving from ComponentNonCopyable
-struct Transform
-{
-	mat3 mat = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}}; // start with the identity
+struct Transform {
+	mat3 mat
+		= { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f } }; // start with the identity
 	void scale(vec2 scale);
 	void rotate(float radians);
 	void translate(vec2 offset);

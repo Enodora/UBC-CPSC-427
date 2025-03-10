@@ -4,8 +4,8 @@
 #include "common.hpp"
 
 // stlib
-#include <vector>
 #include <random>
+#include <vector>
 
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
@@ -15,13 +15,12 @@
 
 // Container for all our entities and game logic.
 // Individual rendering / updates are deferred to the update() methods.
-class WorldSystem
-{
+class WorldSystem {
 public:
 	WorldSystem();
 
 	// creates main window
-	GLFWwindow *create_window();
+	GLFWwindow* create_window();
 
 	// starts and loads music and sound effects
 	bool start_and_load_sounds();
@@ -30,7 +29,7 @@ public:
 	void close_window();
 
 	// starts the game
-	void init(RenderSystem *renderer);
+	void init(RenderSystem* renderer);
 
 	// releases all associated resources
 	~WorldSystem();
@@ -45,11 +44,11 @@ public:
 	bool is_over() const;
 	static bool tutorial; // Declare as static
 
-
 	/*
-	We decided to implement our linear interpolation for the item movement. Items will be moving up and down on the map before the player gets the item.
-	The up and down motion is what we used linear interpolation on. It takes in starting position and target position. By multiplying by time, it will
-	achive linear movement.
+	We decided to implement our linear interpolation for the item movement. Items will be moving up
+	and down on the map before the player gets the item. The up and down motion is what we used
+	linear interpolation on. It takes in starting position and target position. By multiplying by
+	time, it will achive linear movement.
 	*/
 	float lerp(float startPos, float endPos, float t);
 
@@ -68,7 +67,7 @@ private:
 	void LoadLevel2(int player_health);
 
 	// OpenGL window handle
-	GLFWwindow *window;
+	GLFWwindow* window;
 
 	int next_invader_spawn;
 	int invader_spawn_rate_ms; // see default value in common.hpp
@@ -81,16 +80,16 @@ private:
 	bool isGameOver = false;
 	int part = 1;
 	// Game state
-	RenderSystem *renderer;
+	RenderSystem* renderer;
 	float current_speed;
 
 	// grid
 	std::vector<Entity> grid_lines;
 
 	// music references
-	Mix_Music *background_music;
-	Mix_Chunk *chicken_dead_sound;
-	Mix_Chunk *chicken_eat_sound;
+	Mix_Music* background_music;
+	Mix_Chunk* chicken_dead_sound;
+	Mix_Chunk* chicken_eat_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;
@@ -99,5 +98,5 @@ private:
 	// CODE for moving camera
 	// Uncomment when healthbar is fixed
 	// vec2 cameraPos;
-    // float zoom;
+	// float zoom;
 };
