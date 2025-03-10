@@ -2,8 +2,12 @@
 #include "physics_system.hpp"
 #include "world_init.hpp"
 #include <cmath>
+
+#include "world_system.hpp"
+
 #include <cstdlib>
 #include <algorithm>
+
 #include <iostream>
 #include <limits>
 #include <vector>
@@ -40,6 +44,7 @@ vec2 get_bounding_box(const Motion &motion)
 {
   return { fabs(motion.scale.x), fabs(motion.scale.y) };
 }
+
 
 static std::vector<vec2> transformTexturedMeshToWorld(const std::vector<TexturedVertex>& vertices, const Motion& motion) {
     std::vector<vec2> worldVertices;
@@ -96,6 +101,7 @@ static std::vector<vec2> transformMeshToWorld(const Mesh &mesh, const Motion &mo
          worldVertices.emplace_back(transformedPos.x, transformedPos.y);
     }
     return worldVertices;
+
 }
 
 static bool polygonCollidesSAT(const std::vector<vec2>& polyA, const std::vector<vec2>& polyB, vec2& outMTV)
@@ -175,9 +181,37 @@ void PhysicsSystem::step()
   for (uint i = 0; i < motion_registry.size(); i++) {
     Motion &motion = motion_registry.components[i];
     // Update position based on velocity for all entities (including the player)
-    motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-    motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
     Entity currentEntity = motion_registry.entities[i];
+    if (registry.enemies.has(currentEntity))
+    {
+      if (!WorldSystem::tutorial)
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+      }
+    }
+    else if (registry.players.has(currentEntity))
+    {
+      if (WorldSystem::tutorial)
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+        if (motion.position.x > 300)
+        {
+          motion.position.x = 300;
+        }
+      }
+      else
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+      }
+    }
+    else
+    {
+      motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+      motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+    }
 
     // For players, apply gravity if the jump timer has expired
     if (registry.players.has(currentEntity))
@@ -191,9 +225,11 @@ void PhysicsSystem::step()
         {
         motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
         player.jump_timer -= elapsed_ms / 1000.f;
-        }
+      }
     }
-      else if (registry.enemies.has(currentEntity)) 
+    if (!WorldSystem::tutorial)
+    {
+      if (registry.enemies.has(currentEntity)) 
       {
         Enemy &enemy = registry.enemies.get(currentEntity);
         // For normal enemies that have tracking (and are not bosses), skip gravity.
@@ -262,6 +298,7 @@ void PhysicsSystem::step()
             }
         }
     }
+}
 }
 
 

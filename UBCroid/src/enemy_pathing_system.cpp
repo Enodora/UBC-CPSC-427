@@ -118,8 +118,12 @@ void EnemyPathFindingSystem::step()
   if (registry.players.entities.empty())
       return;
 
+
+    // std::cout << "Found Path: " << foundPath << std::endl;
+
   Entity playerEntity = registry.players.entities[0];
   Motion &playerMotion = registry.motions.get(playerEntity);
+
 
   ivec2 goalCell = gridCoordFromPosition(playerMotion.position);
 

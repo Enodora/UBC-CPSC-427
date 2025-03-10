@@ -6,7 +6,7 @@
 
 // invaders
 Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
-                   vec2 travel_dist, bool has_tracking);
+                   vec2 travel_dist, bool has_tracking, ENEMY_TYPE type);
 
 // enemies
 Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health);
@@ -28,7 +28,7 @@ Entity createLine(vec2 position, vec2 size);
 // the player
 Entity createChicken(RenderSystem *renderer, vec2 position);
 
-Entity createEnvironmentCell(vec2 gridPos, vec2 size=vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
+Entity createEnvironmentCell(vec2 gridPos, vec2 size = vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
 
 vec2 gridCellCenter(vec2 gridPos);
 ivec2 gridCoordFromPosition(const vec2 &pos);
@@ -38,6 +38,9 @@ Entity createHealthBar(float healthPercentage);
 Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size);
 
 Entity createBackground(RenderSystem *renderer);
+
+
+Entity createText(RenderSystem *renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
 
 Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_tracking);
 

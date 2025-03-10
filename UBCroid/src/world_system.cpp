@@ -10,6 +10,7 @@
 #include "physics_system.hpp"
 
 // create the world
+bool WorldSystem::tutorial = true;
 WorldSystem::WorldSystem() : points(0),
 							 max_towers(MAX_TOWERS_START),
 							 next_invader_spawn(0),
@@ -159,9 +160,78 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	restart_game();
 }
 
+float distanceBetween(const vec2 &point1, const vec2 &point2)
+{
+	float dx = point1.x - point2.x;
+	float dy = point1.y - point2.y;
+	return sqrt(dx * dx + dy * dy);
+}
+
+struct EnemyAI
+{
+	static EnemyState getNextState(Enemy &enemy, float distToPlayer)
+	{
+		float detectionRange = 300;
+		if (enemy.type == ENEMY_TYPE::Ranged)
+		{
+			if (distToPlayer < 150.f)
+				return EnemyState::Retreating;
+			if (distToPlayer < 300.f)
+				return EnemyState::Attacking;
+			// return EnemyState::Chasing;
+		}
+
+		if (enemy.type == ENEMY_TYPE::Melee)
+		{
+			if (distToPlayer < 300.f)
+				return EnemyState::Chasing;
+			// return EnemyState::Chasing;
+		}
+
+		return EnemyState::Idle;
+	}
+};
+
+// bool isSightClear(vec2 start, vec2 end)
+// {
+// 	const int STEPS = 100; // Adjust for precision
+// 	vec2 direction = normalize(end - start);
+// 	float distance = length(end - start);
+
+// 	for (int i = 0; i <= STEPS; i++)
+// 	{
+// 		vec2 point = start + direction * (distance * (i / (float)STEPS));
+
+// 		// Convert point to grid coordinates if using a tilemap
+// 		int tile_x = (int)(point.x / 5.f);
+// 		int tile_y = (int)(point.y / 5.f);
+
+// 		for (Entity entity : registry.environments.entities)
+// 		{
+// 			// std::cout << "Entity Pos: " << registry.motions.get(entity).position.x << ", " << registry.motions.get(entity).position.y << std::endl;
+// 			// std::cout << "Whats actually there Pos: " << tile_x * GRID_CELL_WIDTH_PX << ", " << tile_y * GRID_CELL_HEIGHT_PX << std::endl;
+// 			if (registry.motions.get(entity).position.x == tile_x * GRID_CELL_WIDTH_PX && registry.motions.get(entity).position.y == tile_y * GRID_CELL_HEIGHT_PX)
+// 			{
+// 				return false;
+// 			}
+// 		}
+// 	}
+
+// 	return true; // No obstacles in the way
+// }
+
 // Update our game world
 bool WorldSystem::step()
 {
+	if (tutorial)
+	{
+		if (registry.textBox.size() == 0 && part == 1)
+		{
+			std::cout << "created textBox" << std::endl;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX1, {300, 100});
+		}
+		return true;
+	}
 	if (isGameOver)
 	{
 		if (!registry.screenStates.components.empty())
@@ -232,6 +302,54 @@ bool WorldSystem::step()
 
 		item_motion.position.y = lerp(y_top, y_bottom, t);
 	}
+
+	// decision tree
+	const float SHOOTING_COOLDOWN = 1.0f;
+	const float ENEMY_SHOOT_RANGE = 300.0f;
+	const float ENEMY_BULLET_SPEED = 400.0f;
+
+	for (Entity enemyEntity : registry.enemies.entities)
+	{
+		Enemy &enemy = registry.enemies.get(enemyEntity);
+		Motion &enemy_motion = registry.motions.get(enemyEntity);
+
+		float dx = enemy_motion.position.x - player_motion.position.x;
+		float dy = enemy_motion.position.y - player_motion.position.y;
+		float distToPlayer = sqrt(dx * dx + dy * dy);
+
+		// bool canSee = isSightClear(enemy_motion.position, player_motion.position);
+
+		// Get the next state from the decision tree
+		enemy.state = EnemyAI::getNextState(enemy, distToPlayer);
+
+		switch (enemy.state)
+		{
+		case EnemyState::Idle:
+			// enemy_motion.velocity = vec2(0.f, 0.f);
+			break;
+
+		case EnemyState::Chasing:
+			enemy_motion.velocity = normalize(player_motion.position - enemy_motion.position) * 150.f;
+			break;
+
+		case EnemyState::Attacking:
+			if (enemy.shoot_timer <= 0.f)
+			{
+				vec2 directionToPlayer = normalize(player_motion.position - enemy_motion.position);
+				vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
+				createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false);
+				enemy.shoot_timer = SHOOTING_COOLDOWN;
+			}
+			break;
+
+		case EnemyState::Retreating:
+			enemy_motion.velocity = normalize(enemy_motion.position - player_motion.position) * 150.f;
+			break;
+		}
+
+		// Reduce shoot timer
+		enemy.shoot_timer = std::max(0.f, enemy.shoot_timer - elapsed_ms / 1000.f);
+	}
 	// Check for game over condition
 	// for (Entity invader : registry.invaders.entities) {
 	// 	Motion& invader_motion = registry.motions.get(invader);
@@ -256,13 +374,13 @@ bool WorldSystem::step()
 	// }
 
 	float fps = 1000.0f / elapsed_ms;
-    int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
-    int minutes = total_seconds / 60;
-    int seconds = total_seconds % 60;
+	int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
+	int minutes = total_seconds / 60;
+	int seconds = total_seconds % 60;
 
 	// Updating window title with points
 	std::stringstream title_ss;
-    title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s" << " - FPS: " << static_cast<int>(fps);
+	title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s" << " - FPS: " << static_cast<int>(fps);
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -354,8 +472,9 @@ void WorldSystem::handle_collisions()
 		if (registry.projectiles.has(a) && registry.enemies.has(b))
 		{
 			Projectile &proj = registry.projectiles.get(a);
+
 			// If shot by boss, then no friendly fire
-			if (proj.shotBy == 2)
+			if (proj.shotBy == 2 || proj.shotBy == 1)
 			{
 				continue;
 			}
@@ -365,8 +484,15 @@ void WorldSystem::handle_collisions()
 
 			if (enemy.health <= 0)
 			{
-				registry.remove_all_components_of(b);
-				points++;
+				Enemy &enemy = registry.enemies.get(b);
+				enemy.health -= proj.damage;
+				registry.remove_all_components_of(a);
+
+				if (enemy.health <= 0)
+				{
+					registry.remove_all_components_of(b);
+					points++;
+				}
 			}
 		}
 		else if (registry.projectiles.has(b) && registry.enemies.has(a))
@@ -374,7 +500,7 @@ void WorldSystem::handle_collisions()
 
 			Projectile &proj = registry.projectiles.get(b);
 			// If shot by boss, then no friendly fire
-			if (proj.shotBy == 2)
+			if (proj.shotBy == 2 || proj.shotBy == 1)
 			{
 				continue;
 			}
@@ -384,8 +510,15 @@ void WorldSystem::handle_collisions()
 
 			if (enemy.health <= 0)
 			{
-				registry.remove_all_components_of(a);
-				points++;
+				Enemy &enemy = registry.enemies.get(a);
+				enemy.health -= proj.damage;
+				registry.remove_all_components_of(b);
+
+				if (enemy.health <= 0)
+				{
+					registry.remove_all_components_of(a);
+					points++;
+				}
 			}
 		}
 
@@ -397,6 +530,20 @@ void WorldSystem::handle_collisions()
 		else if (registry.projectiles.has(b) && registry.environments.has(a))
 		{
 			registry.remove_all_components_of(b);
+		}
+
+		// enemy vs environment
+		if (registry.enemies.has(a) && registry.environments.has(b))
+		{
+			// registry.remove_all_components_of(a);
+			Motion &motion = registry.motions.get(a);
+		}
+		else if (registry.environments.has(a) && registry.enemies.has(b))
+		{
+			// registry.remove_all_components_of(b);
+			Motion &motion = registry.motions.get(b);
+			motion.velocity.x = -motion.velocity.x;
+			motion.velocity.y = -motion.velocity.y;
 		}
 
 		// Player vs Item
@@ -460,8 +607,26 @@ void WorldSystem::handle_collisions()
 			{
 				continue;
 			}
-			Player &player = registry.players.get(b);
-			player.health -= proj.damage;
+
+			Player &player = registry.players.get(a);
+
+			// if the player is not invincible,
+			if (player.invincibility_timer <= 0.f)
+			{
+				player.health -= 10;
+				player.invincibility_timer = 1.0f;
+			}
+
+			Entity healthBar = registry.healthBar.entities[0];
+			Motion &healthBar_motion = registry.motions.get(healthBar);
+
+			// Get new health percentage
+			float barWidth = WINDOW_WIDTH_PX;
+			float newWidth = barWidth * (player.health / 100.0f);
+
+			// 🚀 **Ensure the Left Edge Stays Fixed**
+			healthBar_motion.scale.x = newWidth;
+			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 
 			registry.remove_all_components_of(a);
 
@@ -478,7 +643,24 @@ void WorldSystem::handle_collisions()
 				continue;
 			}
 			Player &player = registry.players.get(a);
-			player.health -= proj.damage;
+
+			// if the player is not invincible,
+			if (player.invincibility_timer <= 0.f)
+			{
+				player.health -= 10;
+				player.invincibility_timer = 1.0f;
+			}
+
+			Entity healthBar = registry.healthBar.entities[0];
+			Motion &healthBar_motion = registry.motions.get(healthBar);
+
+			// Get new health percentage
+			float barWidth = WINDOW_WIDTH_PX;
+			float newWidth = barWidth * (player.health / 100.0f);
+
+			// 🚀 **Ensure the Left Edge Stays Fixed**
+			healthBar_motion.scale.x = newWidth;
+			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 
 			registry.remove_all_components_of(b);
 
@@ -648,17 +830,34 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A)
 	{
+		if (tutorial && part == 3)
+		{
+			std::cout << "left" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 4;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX4, {300, 100});
+		}
 		motion.scale = vec2({-INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		motion.velocity.x = -PLAYER_VELOCITY;
 	}
 	else if (action == GLFW_RELEASE && key == GLFW_KEY_A)
 	{
+
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
 			motion.velocity.x = 0;
 	}
 
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D)
 	{
+		if (tutorial && part == 2)
+		{
+			std::cout << "right" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 3;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX3, {300, 100});
+		}
 		motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 		motion.velocity.x = PLAYER_VELOCITY;
 	}
@@ -670,6 +869,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground)
 	{
+		if (tutorial && part == 1)
+		{
+			std::cout << "jumped" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 2;
+			createText(renderer, {900, 750}, TEXTURE_ASSET_ID::TEXTBOX2, {300, 100});
+		}
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 
@@ -694,6 +901,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE)
 	{
 		std::cout << "[DEBUG] Space key pressed" << std::endl;
+		if (tutorial && part == 4)
+		{
+			std::cout << "left" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 5;
+			createText(renderer, {900, 100}, TEXTURE_ASSET_ID::TEXTBOX5, {800, 100});
+		}
 		if (!registry.players.entities.empty())
 		{
 			Entity player = registry.players.entities[0];
@@ -735,6 +950,24 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	{
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
+		std::cout << "clicked" << std::endl;
+		if (tutorial && part == 5)
+		{
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 6;
+			createText(renderer, {900, 100}, TEXTURE_ASSET_ID::TEXTBOX6, {400, 100});
+		}
+		else if (tutorial && part == 6)
+		{
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 0;
+			tutorial = false;
+			restart_game();
+		}
 	}
 }
 constexpr vec2 LEVEL_MAP[][2] = {
@@ -800,7 +1033,12 @@ void WorldSystem::LoadLevel1()
 	// create enemy
 	for (const auto &data : LEVEL_1_ENEMY_DATA)
 	{
-		createEnemy(renderer, data[0], data[1], data[2], false);
+		// Randomness for item effect
+		std::random_device rd;
+		std::mt19937 gen(rd());
+		std::uniform_int_distribution<> distr(0, 1);
+		int randomNum = distr(gen);
+		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum);
 	}
 	for (const auto &data : LEVEL_MAP)
 	{
@@ -808,14 +1046,15 @@ void WorldSystem::LoadLevel1()
 		createEnvironmentCell(data[0], data[1]);
 	}
 
-	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
-	// createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
+
+	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
+
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
 	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
-	createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
+	// createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
 	
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
@@ -850,9 +1089,9 @@ void WorldSystem::LoadLevel2(int player_health)
 
 
 
-	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
-	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true);
-	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged );
+	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
+	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
 	createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});

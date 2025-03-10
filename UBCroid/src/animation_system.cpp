@@ -15,6 +15,7 @@ void AnimationSystem::step(float elapsed_ms) {
     if (registry.animations.has(playerEntity)) {
       Animation &anim = registry.animations.get(playerEntity);
       Motion &motion = registry.motions.get(playerEntity);
+
       // std::cout << motion.velocity[0] << " "<< motion.velocity[1]<< std::endl;
 
       anim.acc += elapsed_ms;

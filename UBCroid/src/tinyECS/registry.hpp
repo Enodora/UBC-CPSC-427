@@ -31,6 +31,7 @@ public:
 	ComponentContainer<healthBar> healthBar;
 	ComponentContainer<GoalDoor> goalDoors;
 	ComponentContainer<Animation> animations;
+	ComponentContainer<TextBox> textBox;
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{
@@ -53,6 +54,7 @@ public:
 		registry_list.push_back(&healthBar);
 		registry_list.push_back(&goalDoors);
 		registry_list.push_back(&animations);
+		registry_list.push_back(&textBox);
 	}
 
 	void clear_all_components()
