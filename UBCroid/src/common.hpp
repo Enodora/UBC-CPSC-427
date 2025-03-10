@@ -8,8 +8,9 @@
 
 // glfw (OpenGL)
 #define NOMINMAX
-#include <GLFW/glfw3.h>
 #include <gl3w.h>
+//< clang-format off
+#include <GLFW/glfw3.h>
 
 // The glm library provides vector and matrix operations as in GLSL
 #include <glm/ext/vector_int2.hpp> // ivec2
