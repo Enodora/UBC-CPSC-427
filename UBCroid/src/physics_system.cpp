@@ -181,6 +181,17 @@ void PhysicsSystem::step()
 						std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
 				}
 
+				Entity p = registry.players.entities[0];
+				Motion& player_motion = registry.motions.get(p);
+
+				// Make boss face the player
+				if (enemy.is_boss) {
+					if (motion.position.x < player_motion.position.x)
+						motion.scale.x = fabs(motion.scale.x);
+					else if (motion.position.x > player_motion.position.x)
+						motion.scale.x = -fabs(motion.scale.x);
+				}
+
 				// Make boss face correct direction
 				if (enemy.is_boss) {
 					if (motion.velocity.x > 0)
