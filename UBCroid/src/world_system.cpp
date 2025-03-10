@@ -171,6 +171,7 @@ struct EnemyAI
 {
 	static EnemyState getNextState(Enemy &enemy, float distToPlayer)
 	{
+		if (enemy.is_boss) return EnemyState::Idle;
 		float detectionRange = 300;
 		if (enemy.type == ENEMY_TYPE::Ranged)
 		{
@@ -312,6 +313,8 @@ bool WorldSystem::step()
 	{
 		Enemy &enemy = registry.enemies.get(enemyEntity);
 		Motion &enemy_motion = registry.motions.get(enemyEntity);
+
+		if (enemy.is_boss) continue;
 
 		float dx = enemy_motion.position.x - player_motion.position.x;
 		float dy = enemy_motion.position.y - player_motion.position.y;
@@ -455,7 +458,7 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-	LoadLevel1();
+	LoadLevel2(100);
 }
 
 // Compute collisions between entities
