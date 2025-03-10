@@ -815,7 +815,7 @@ void WorldSystem::LoadLevel1()
 
 	createItem(vec2{270, 180});
 	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
-	createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
+	// createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
 	
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
