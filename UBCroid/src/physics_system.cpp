@@ -218,10 +218,12 @@ void PhysicsSystem::step()
 
         // Make boss face correct direction
         if (enemy.is_boss) {
-            if (motion.velocity.x > 0)
-                motion.scale.x = -fabs(motion.scale.x);
-            else if (motion.velocity.x < 0)
-                motion.scale.x = fabs(motion.scale.x);
+          if (motion.velocity.x > 0) {
+              motion.scale.x = -fabs(motion.scale.x);
+          }
+          else if (motion.velocity.x < 0) {
+              motion.scale.x = fabs(motion.scale.x);
+          }
         }
 
 
@@ -237,12 +239,6 @@ void PhysicsSystem::step()
           if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
               motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
               motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
-          }
-          if (enemy.is_boss) {
-              if (motion.velocity.x > 0)
-                  motion.scale.x = -fabs(motion.scale.x);
-              else if (motion.velocity.x < 0)
-                  motion.scale.x = fabs(motion.scale.x);
           }
       }
   }
