@@ -165,6 +165,7 @@ float distanceBetween(const vec2& point1, const vec2& point2)
 struct EnemyAI {
 	static EnemyState getNextState(Enemy& enemy, float distToPlayer)
 	{
+		if (enemy.is_boss) return EnemyState::Idle;
 		float detectionRange = 300;
 		if (enemy.type == ENEMY_TYPE::Ranged) {
 			if (distToPlayer < 150.f)
@@ -292,6 +293,8 @@ bool WorldSystem::step()
 	for (Entity enemyEntity : registry.enemies.entities) {
 		Enemy& enemy = registry.enemies.get(enemyEntity);
 		Motion& enemy_motion = registry.motions.get(enemyEntity);
+
+		if (enemy.is_boss) continue;
 
 		float dx = enemy_motion.position.x - player_motion.position.x;
 		float dy = enemy_motion.position.y - player_motion.position.y;
