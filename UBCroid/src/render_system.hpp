@@ -80,6 +80,7 @@ class RenderSystem
 		textures_path("dog-shoot/tile005.png"),
 		textures_path("dog-shoot/tile006.png"),
 		textures_path("dog-shoot/tile007.png"),
+		textures_path("dog-shoot/tile008.png"),
 
 	};
 

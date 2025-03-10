@@ -46,11 +46,6 @@ vec2 get_bounding_box(const Motion &motion)
 }
 
 
-float getRandomMultiplier()
-{
-  return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
-}
-
 static std::vector<vec2> transformTexturedMeshToWorld(const std::vector<TexturedVertex>& vertices, const Motion& motion) {
     std::vector<vec2> worldVertices;
     worldVertices.reserve(vertices.size());
@@ -231,7 +226,7 @@ void PhysicsSystem::step()
         motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
         player.jump_timer -= elapsed_ms / 1000.f;
       }
-    }<<
+    }
     if (!WorldSystem::tutorial)
     {
       if (registry.enemies.has(currentEntity)) 
@@ -303,6 +298,7 @@ void PhysicsSystem::step()
             }
         }
     }
+}
 }
 
 

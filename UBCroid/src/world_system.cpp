@@ -337,7 +337,7 @@ bool WorldSystem::step()
 			{
 				vec2 directionToPlayer = normalize(player_motion.position - enemy_motion.position);
 				vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
-				createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1);
+				createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false);
 				enemy.shoot_timer = SHOOTING_COOLDOWN;
 			}
 			break;
@@ -1054,7 +1054,7 @@ void WorldSystem::LoadLevel1()
 
 	createItem(vec2{270, 180});
 	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
-	createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
+	// createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
 	
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
@@ -1089,9 +1089,9 @@ void WorldSystem::LoadLevel2(int player_health)
 
 
 
-	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
-	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true);
-	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged );
+	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
+	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
 	createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});
