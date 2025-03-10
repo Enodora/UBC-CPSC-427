@@ -124,106 +124,108 @@ static bool polygonCollidesSAT(const std::vector<vec2>& polyA, const std::vector
             normal /= len;
         return normal;
     };
+}
 
 
 float getRandomMultiplier() {
   return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
+
 void PhysicsSystem::step()
 {
-  auto &motion_registry = registry.motions;
-  const float MAX_VELOCITY = 75.0f;
-  for (uint i = 0; i < motion_registry.size(); i++)
-  {
-    Motion &motion = motion_registry.components[i];
+    auto &motion_registry = registry.motions;
+    const float MAX_VELOCITY = 75.0f;
+    for (uint i = 0; i < motion_registry.size(); i++)
+    {  
+        Motion &motion = motion_registry.components[i];
 
-    // Update position based on velocity for all entities (including the player)
-    motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-    motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-
-
-    Entity currentEntity = motion_registry.entities[i];
-    if (registry.enemies.has(currentEntity))
-    {
-      if (!WorldSystem::tutorial)
-      {
+        // Update position based on velocity for all entities (including the player)
         motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
         motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-      }
-    }
-    else if (registry.players.has(currentEntity))
-    {
-      if (WorldSystem::tutorial)
-      {
-        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-        if (motion.position.x > 300)
+
+
+        Entity currentEntity = motion_registry.entities[i];
+        if (registry.enemies.has(currentEntity))
         {
-          motion.position.x = 300;
+        if (!WorldSystem::tutorial)
+        {
+            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+            motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
         }
-      }
-      else
-      {
+        }
+        else if (registry.players.has(currentEntity))
+        {
+        if (WorldSystem::tutorial)
+        {
+            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+            motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+            if (motion.position.x > 300)
+            {
+            motion.position.x = 300;
+            }
+        }
+        else
+        {
+            motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+            motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+        }
+        }
+        else
+        {
         motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
         motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-      }
-    }
-    else
-    {
-      motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-      motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-    }
+        }
 
-    // For players, apply gravity if the jump timer has expired
-    if (registry.players.has(currentEntity))
-    {
-      Player &player = registry.players.get(currentEntity);
-      if (player.jump_timer <= 0)
-      {
-        motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
-      }
-      else
-      {
-        motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
-        player.jump_timer -= elapsed_ms / 1000.f;
-      }
-    }
-
-    if (!WorldSystem::tutorial)
-    {
-      if (registry.enemies.has(currentEntity)) 
-      {
-        Enemy &enemy = registry.enemies.get(currentEntity);
-        // For normal enemies that have tracking (and are not bosses), skip gravity.
-        if (enemy.has_tracking && !enemy.is_boss)
+        // For players, apply gravity if the jump timer has expired
+        if (registry.players.has(currentEntity))
         {
-            continue;
+        Player &player = registry.players.get(currentEntity);
+        if (player.jump_timer <= 0)
+        {
+            motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+        }
+        else
+        {
+            motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
+            player.jump_timer -= elapsed_ms / 1000.f;
+        }
         }
 
-        // add gravity to boss enemies
-        // TODO: fix but where tracking overrides this gravity
-        motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
-        
-        // Existing movement bounds handling:
-        if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
-            motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
-            motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
-        }
-        if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
-            motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
-            motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
-        }
+        if (!WorldSystem::tutorial)
+        {
+            if (registry.enemies.has(currentEntity)) 
+            {
+                Enemy &enemy = registry.enemies.get(currentEntity);
+                // For normal enemies that have tracking (and are not bosses), skip gravity.
+                if (enemy.has_tracking && !enemy.is_boss)
+                {
+                    continue;
+                }
 
-        // Make boss face correct direction
-        if (enemy.is_boss) {
-            if (motion.velocity.x > 0)
-                motion.scale.x = -fabs(motion.scale.x);
-            else if (motion.velocity.x < 0)
-                motion.scale.x = fabs(motion.scale.x);
+                // add gravity to boss enemies
+                // TODO: fix but where tracking overrides this gravity
+                motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+                
+                // Existing movement bounds handling:
+                if (std::abs(motion.position.x - motion.init_position.x) > motion.travel_dist.x) {
+                    motion.velocity.x = -motion.velocity.x * getRandomMultiplier();
+                    motion.velocity.x = std::copysign(std::fmin(std::abs(motion.velocity.x), MAX_VELOCITY), motion.velocity.x);
+                }
+                if (std::abs(motion.position.y - motion.init_position.y) > motion.travel_dist.y) {
+                    motion.velocity.y = -motion.velocity.y * getRandomMultiplier();
+                    motion.velocity.y = std::copysign(std::fmin(std::abs(motion.velocity.y), MAX_VELOCITY), motion.velocity.y);
+                }
+
+                // Make boss face correct direction
+                if (enemy.is_boss) {
+                    if (motion.velocity.x > 0)
+                        motion.scale.x = -fabs(motion.scale.x);
+                    else if (motion.velocity.x < 0)
+                        motion.scale.x = fabs(motion.scale.x);
+                }
+            }
         }
     }
-
-  }
 
   // Collision detection (using AABB)
   ComponentContainer<Motion> &motion_container = registry.motions;
