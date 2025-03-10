@@ -125,26 +125,26 @@ void PhysicsSystem::step()
 		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 
 		Entity currentEntity = motion_registry.entities[i];
-		if (registry.enemies.has(currentEntity)) {
-			if (!WorldSystem::tutorial) {
-				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-			}
-		} else if (registry.players.has(currentEntity)) {
-			if (WorldSystem::tutorial) {
-				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-				if (motion.position.x > 300) {
-					motion.position.x = 300;
-				}
-			} else {
-				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-			}
-		} else {
-			motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-			motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-		}
+		// if (registry.enemies.has(currentEntity)) {
+		// 	if (!WorldSystem::tutorial) {
+		// 		motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+		// 		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		// 	}
+		// } else if (registry.players.has(currentEntity)) {
+		// 	if (WorldSystem::tutorial) {
+		// 		motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+		// 		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		// 		if (motion.position.x > 300) {
+		// 			motion.position.x = 300;
+		// 		}
+		// 	} else {
+		// 		motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+		// 		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		// 	}
+		// } else {
+		// 	motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+		// 	motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		// }
 
 		// For players, apply gravity if the jump timer has expired
 		if (registry.players.has(currentEntity)) {
