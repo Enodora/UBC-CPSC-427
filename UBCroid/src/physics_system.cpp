@@ -121,8 +121,8 @@ void PhysicsSystem::step()
 		Motion& motion = motion_registry.components[i];
 
 		// Update position based on velocity for all entities (including the player)
-		motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
-		motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+		// motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+		// motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 
 		Entity currentEntity = motion_registry.entities[i];
 		if (registry.enemies.has(currentEntity)) {
