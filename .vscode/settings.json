@@ -89,5 +89,12 @@
     "unordered_set": "cpp",
     "variant": "cpp"
   },
-  "cmake.sourceDirectory": "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid"
+  "cmake.sourceDirectory": "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid",
+  "[c]": {
+    "editor.defaultFormatter": "ms-vscode.cpptools",
+    "editor.formatOnSave": true,
+  },
+  "[cpp]": {
+    "editor.formatOnSave": true,
+  },
 }
