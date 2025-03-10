@@ -89,6 +89,8 @@ void AnimationSystem::step(float elapsed_ms)
 		Motion& motion = registry.motions.get(enemyEntity);
 		anim.acc += elapsed_ms;
 
+		bool have_tracking = enemy.has_tracking;
+
 		if (anim.acc >= ANIMATION_FRAME_TIME) {
 			anim.acc -= ANIMATION_FRAME_TIME;
 
@@ -133,7 +135,7 @@ void AnimationSystem::step(float elapsed_ms)
 					// Go back to walking animation
 					anim.type = TEXTURE_ASSET_ID::DOG_WALK_1;
 					anim.frame = 0;
-					enemy.has_tracking = true;
+					enemy.has_tracking = have_tracking;
 					registry.renderRequests.get(enemyEntity).used_texture
 						= TEXTURE_ASSET_ID::DOG_WALK_1;
 				}
@@ -147,7 +149,7 @@ void AnimationSystem::step(float elapsed_ms)
 				float distance = glm::distance(playerMotion.position, motion.position);
 
 				// Within 500 units then shoot
-				if (distance < 500.0f) {
+				if (distance < 1000.0f) {
 					bool facingPlayer = false;
 					if (motion.scale.x > 0 && playerMotion.position.x > motion.position.x)
 						facingPlayer = true;
