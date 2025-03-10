@@ -334,13 +334,13 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 	// create boss enemy
 	Enemy& enemy = registry.enemies.emplace(entity);
 	enemy.health = 500; // boss has 300 HP
-	enemy.has_tracking = has_tracking; // boss always tracks the player
+	enemy.has_tracking = true; // boss always tracks the player
 	enemy.is_boss = true; // mark this enemy as a boss
 
 	// Setup the motion component.
 	Motion& motion = registry.motions.emplace(entity);
 	motion.position = position;
-	motion.velocity = vel;
+	motion.velocity = { 40.f, 0.f };
 	motion.init_position = position;
 
 	motion.scale = vec2 { INVADER_BB_WIDTH * 6, INVADER_BB_HEIGHT * 6 };
