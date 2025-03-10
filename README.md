@@ -23,3 +23,4 @@ Prompts used:
 Game asset:
 https://ansimuz.itch.io/warped-city
 https://vivicat.itch.io/robot-dog-sprite-sheet
+https://foozlecc.itch.io/sci-fi-lab-droids
