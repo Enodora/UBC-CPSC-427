@@ -65,6 +65,7 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
+	void LoadLevel2(int player_health);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -76,6 +77,7 @@ private:
 
 	// Number of invaders stopped by the enemies, displayed in the window title
 	unsigned int points;
+	unsigned int levelIndex;
 	bool isGameOver = false;
 	int part = 1;
 	// Game state
@@ -93,4 +95,9 @@ private:
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
+
+	// CODE for moving camera
+	// Uncomment when healthbar is fixed
+	// vec2 cameraPos;
+    // float zoom;
 };

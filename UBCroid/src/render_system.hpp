@@ -42,6 +42,7 @@ class RenderSystem
 		textures_path("towers/tower01.png"),
 		textures_path("projectiles/gold_bubble.png"),
 		textures_path("environment/black_box_60x60.png"),
+		textures_path("environment/Triangle.png"),
 		textures_path("environment/black_box_60x60.png"),
 		textures_path("door/cyberpunk-door.png"), // here we should add door image
 		textures_path("player/women/shoot.png"),
@@ -58,7 +59,30 @@ class RenderSystem
 		textures_path("text/Text4.png"),
 		textures_path("text/Text5.png"),
 		textures_path("text/Text6.png"),
+		textures_path("dog-walk/tile052.png"),
+		textures_path("dog-walk/tile053.png"),
+		textures_path("dog-walk/tile054.png"),
+		textures_path("dog-walk/tile055.png"),
+		textures_path("dog-walk/tile056.png"),
+		textures_path("dog-walk/tile057.png"),
+		textures_path("dog-walk/tile058.png"),
+		textures_path("dog-walk/tile059.png"),
+		textures_path("dog-walk/tile060.png"),
+		textures_path("dog-walk/tile061.png"),
+		textures_path("dog-walk/tile062.png"),
+		textures_path("dog-walk/tile063.png"),
+		textures_path("dog-projectile/tile013.png"),
+		textures_path("dog-shoot/tile000.png"),
+		textures_path("dog-shoot/tile001.png"),
+		textures_path("dog-shoot/tile002.png"),
+		textures_path("dog-shoot/tile003.png"),
+		textures_path("dog-shoot/tile004.png"),
+		textures_path("dog-shoot/tile005.png"),
+		textures_path("dog-shoot/tile006.png"),
+		textures_path("dog-shoot/tile007.png"),
+
 	};
+
 
 	std::array<GLuint, effect_count> effects;
 	// Make sure these paths remain in sync with the associated enumerators.
@@ -100,6 +124,13 @@ public:
 	// Draw all entities
 	void draw();
 
+	// TODO: uncomment when healthbar is fixed
+			// This is for camera tracking
+	// void setCamera(const vec2 &camPos, float zoomLevel) {
+    //     cameraPos = camPos;
+    //     zoom = zoomLevel;
+    // }
+
 	mat3 createProjectionMatrix();
 
 	Entity get_screen_state_entity() { return screen_state_entity; }
@@ -119,6 +150,11 @@ private:
 	GLuint off_screen_render_buffer_depth;
 
 	Entity screen_state_entity;
+
+		// TODO: uncomment when healthbar is fixed
+		// This is for camera tracking
+	// vec2 cameraPos = vec2(0, 0);
+    // float zoom = 2.0f;
 };
 
 bool loadEffectFromFile(

@@ -9,12 +9,12 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
                    vec2 travel_dist, bool has_tracking, ENEMY_TYPE type);
 
 // enemies
-Entity createPlayer(RenderSystem *renderer, vec2 position);
+Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health);
 
 void removeTower(vec2 position);
 
 // projectile
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shoyBy);
+Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shoyBy, bool is_tracking);
 
 Entity createItem(vec2 pos);
 
@@ -39,4 +39,10 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size);
 
 Entity createBackground(RenderSystem *renderer);
 
+
 Entity createText(RenderSystem *renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
+
+Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_tracking);
+
+Entity createEnvironmentTriangle(RenderSystem* renderer, vec2 pos, vec2 size);
+Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 size);

@@ -80,13 +80,13 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   return entity;
 }
 
-Entity createPlayer(RenderSystem *renderer, vec2 position)
+Entity createPlayer(RenderSystem *renderer, vec2 position, int player_health)
 {
   auto entity = Entity();
 
   // new player
   Player &player = registry.players.emplace(entity);
-  player.health = 100;
+  player.health = player_health;
   player.on_ground = false;
   player.jump_timer = 0.f;
 
@@ -134,7 +134,7 @@ void removeTower(vec2 position)
   }
 }
 
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy)
+Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_tracking)
 {
   auto entity = Entity();
 
@@ -144,11 +144,20 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy)
   motion.velocity = velocity;
   motion.angle = 0.f;
 
-  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::PROJECTILE,
-                                          EFFECT_ASSET_ID::TEXTURED,
-                                          GEOMETRY_BUFFER_ID::SPRITE});
+  // New projectile texture for tracking projectile
+  if (is_tracking) {
+    registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::DOG_PROJECTILE,
+      EFFECT_ASSET_ID::TEXTURED,
+      GEOMETRY_BUFFER_ID::SPRITE});
+  } else {
+    registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::PROJECTILE,
+      EFFECT_ASSET_ID::TEXTURED,
+      GEOMETRY_BUFFER_ID::SPRITE});
+  }
 
-  registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE, shotBy});
+
+
+  registry.projectiles.emplace(entity, Projectile{PROJECTILE_DAMAGE, shotBy, is_tracking});
 
   return entity;
 }
@@ -333,4 +342,75 @@ Entity createBackground(RenderSystem *renderer)
                                   GEOMETRY_BUFFER_ID::SPRITE});
 
   return entity;
+}
+
+Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_tracking) {
+  Entity entity = Entity();
+  
+  // create boss enemy
+  Enemy &enemy = registry.enemies.emplace(entity);
+  enemy.health = 500;       // boss has 300 HP
+  enemy.has_tracking = true; // boss always tracks the player
+  enemy.is_boss = true;      // mark this enemy as a boss
+
+  // Setup the motion component.
+  Motion &motion = registry.motions.emplace(entity);
+  motion.position = position;
+  motion.velocity = {40.f, 0.f};
+  motion.init_position = position;
+
+  motion.scale = vec2{INVADER_BB_WIDTH * 6, INVADER_BB_HEIGHT * 6};
+  motion.angle = 0.f;
+  
+  // Attach the shared sprite mesh.
+  Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+  registry.meshPtrs.emplace(entity, &mesh);
+  
+  // Set the render request to use the boss texture
+  registry.renderRequests.insert(entity, {
+      TEXTURE_ASSET_ID::DOG_WALK_1,
+      EFFECT_ASSET_ID::TEXTURED,
+      GEOMETRY_BUFFER_ID::SPRITE
+  });
+  
+  // Add an animation component and start with the walking animation.
+  Animation &anim = registry.animations.emplace(entity);
+  anim.frame = 0;
+  anim.acc = 0.0f;
+  anim.type = TEXTURE_ASSET_ID::DOG_WALK_1;
+  
+  return entity;
+}
+
+Entity createEnvironmentTriangle(RenderSystem* renderer, vec2 pos, vec2 size)
+{
+    auto entity = Entity();
+
+    Motion &motion = registry.motions.emplace(entity);
+    motion.position = pos;
+    motion.scale    = size;
+    motion.velocity = vec2(0.f, 0.f);
+    motion.angle    = 0.f;
+
+    registry.environments.emplace(entity, Environment{});
+
+    registry.renderRequests.insert(
+        entity,
+        {
+            TEXTURE_ASSET_ID::TRIANGLE,
+            EFFECT_ASSET_ID::TEXTURED,
+            GEOMETRY_BUFFER_ID::TRIANGLE
+        }
+    );
+
+    Mesh &triangleMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TRIANGLE);
+    registry.meshPtrs.emplace(entity, &triangleMesh);
+
+    return entity;
+}
+
+Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 size)
+{
+    vec2 centerPos = gridCellCenter(gridPos);
+    return createEnvironmentTriangle(renderer, centerPos, size);
 }

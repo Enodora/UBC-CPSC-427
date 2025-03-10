@@ -14,7 +14,12 @@ bool WorldSystem::tutorial = true;
 WorldSystem::WorldSystem() : points(0),
 							 max_towers(MAX_TOWERS_START),
 							 next_invader_spawn(0),
-							 invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
+							 invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS),
+							 levelIndex(1)
+							//  CODE for moving camera
+							// Uncomment when healthbar is fixed
+							//  cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
+							//  zoom(1.5f) 
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -399,6 +404,24 @@ bool WorldSystem::step()
 	}
 	ScreenState &screen = registry.screenStates.components[0];
 	screen.darken_screen_factor = -1;
+
+	// Code for moving camera to follow player
+	// if (!registry.players.entities.empty()) {
+    //     Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
+    //     vec2 playerPos = playerMotion.position;
+        
+    //     float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
+    //     float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
+        
+    //     // Make sure camera is within boundary
+    //     float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
+    //     float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX - halfViewHeight);
+    //     cameraPos = vec2(camX, camY);
+    // }
+
+	// renderer->setCamera(cameraPos, zoom);
+	
+
 	return true;
 }
 
@@ -445,11 +468,21 @@ void WorldSystem::handle_collisions()
 		Entity a = collision_container.entities[i];
 		Entity b = collision_container.components[i].other;
 		// projectile vs enemy - Friendly fire is on
+		// boss bullets can not hit other enemies
 		if (registry.projectiles.has(a) && registry.enemies.has(b))
 		{
-
 			Projectile &proj = registry.projectiles.get(a);
-			if (proj.shotBy == 0)
+
+			// If shot by boss, then no friendly fire
+			if (proj.shotBy == 2 || proj.shotBy == 1)
+			{
+				continue;
+			}
+			Enemy &enemy = registry.enemies.get(b);
+			enemy.health -= proj.damage;
+			registry.remove_all_components_of(a);
+
+			if (enemy.health <= 0)
 			{
 				Enemy &enemy = registry.enemies.get(b);
 				enemy.health -= proj.damage;
@@ -466,7 +499,16 @@ void WorldSystem::handle_collisions()
 		{
 
 			Projectile &proj = registry.projectiles.get(b);
-			if (proj.shotBy == 0)
+			// If shot by boss, then no friendly fire
+			if (proj.shotBy == 2 || proj.shotBy == 1)
+			{
+				continue;
+			}
+			Enemy &enemy = registry.enemies.get(a);
+			enemy.health -= proj.damage;
+			registry.remove_all_components_of(b);
+
+			if (enemy.health <= 0)
 			{
 				Enemy &enemy = registry.enemies.get(a);
 				enemy.health -= proj.damage;
@@ -508,7 +550,7 @@ void WorldSystem::handle_collisions()
 		if (registry.players.has(a) && registry.items.has(b))
 		{
 			Player &player = registry.players.get(a);
-			Motion &motion = registry.motions.get(a);
+			// Motion &motion = registry.motions.get(a);
 			Item &item = registry.items.get(b);
 			switch (item.effect)
 			{
@@ -565,6 +607,7 @@ void WorldSystem::handle_collisions()
 			{
 				continue;
 			}
+
 			Player &player = registry.players.get(a);
 
 			// if the player is not invincible,
@@ -584,7 +627,13 @@ void WorldSystem::handle_collisions()
 			// 🚀 **Ensure the Left Edge Stays Fixed**
 			healthBar_motion.scale.x = newWidth;
 			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
+
 			registry.remove_all_components_of(a);
+
+			if (player.health <= 0)
+			{
+				registry.remove_all_components_of(a);
+			}
 		}
 		else if (registry.projectiles.has(b) && registry.players.has(a))
 		{
@@ -633,17 +682,6 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
-			Entity healthBar = registry.healthBar.entities[0];
-			Motion &healthBar_motion = registry.motions.get(healthBar);
-
-			// Get new health percentage
-			float barWidth = WINDOW_WIDTH_PX;
-			float newWidth = barWidth * (player.health / 100.0f);
-
-			// 🚀 **Ensure the Left Edge Stays Fixed**
-			healthBar_motion.scale.x = newWidth;
-			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
-
 			std::cout << "Player Health: " << player.health << std::endl;
 		}
 
@@ -673,15 +711,88 @@ void WorldSystem::handle_collisions()
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b))
 		{
-			std::cout << "stage clear!!!" << std::endl;
-			isGameOver = true;
-			registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+			std::cout << "stage clear " << levelIndex << std::endl;
+			Entity playerEntity = registry.players.entities[0];
+			int player_health = registry.players.get(playerEntity).health;
+
+			while (!registry.motions.entities.empty())
+    			registry.remove_all_components_of(registry.motions.entities.back());
+			levelIndex++;
+			switch (levelIndex)
+			{
+				case 2:
+					LoadLevel2(player_health);
+					break;
+				default:
+					LoadLevel1();
+					break;
+			}
 		}
 		else if (registry.goalDoors.has(a) && registry.players.has(b))
 		{
-			std::cout << "stage clear!!!" << std::endl;
-			isGameOver = true;
-			registry.screenStates.get(registry.screenStates.entities[0]).showGameClear = true;
+			std::cout << "stage clear " << levelIndex << std::endl;
+			// TODO: Keep player health when moving to next level
+			Entity playerEntity = registry.players.entities[0];
+			int player_health = registry.players.get(playerEntity).health;
+
+			while (!registry.motions.entities.empty())
+    			registry.remove_all_components_of(registry.motions.entities.back());
+			levelIndex++;
+			switch (levelIndex)
+			{
+				case 2:
+					LoadLevel2(player_health);
+					break;
+				default:
+					LoadLevel1();
+					break;
+			}
+		}
+
+		// projectile vs projectile
+		// projectiles can break each other
+		if (registry.projectiles.has(a) && registry.projectiles.has(b))
+		{
+			registry.remove_all_components_of(a);
+			registry.remove_all_components_of(b);
+		}
+		else if (registry.projectiles.has(b) && registry.projectiles.has(a))
+		{
+			registry.remove_all_components_of(b);
+			registry.remove_all_components_of(a);
+		}
+
+
+		// calc healthbar if player is hit
+		if (registry.players.has(a))
+		{
+			Player &player = registry.players.get(a);
+			// determine healthbar
+			Entity healthBar = registry.healthBar.entities[0];
+			Motion &healthBar_motion = registry.motions.get(healthBar);
+
+			// Get new health percentage
+			float barWidth = WINDOW_WIDTH_PX;
+			float newWidth = barWidth * (player.health / 100.0f);
+
+			// 🚀 **Ensure the Left Edge Stays Fixed**
+			healthBar_motion.scale.x = newWidth;
+			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
+		}
+		else if (registry.players.has(b))
+		{
+			Player &player = registry.players.get(b);
+			// determine healthbar
+			Entity healthBar = registry.healthBar.entities[0];
+			Motion &healthBar_motion = registry.motions.get(healthBar);
+
+			// Get new health percentage
+			float barWidth = WINDOW_WIDTH_PX;
+			float newWidth = barWidth * (player.health / 100.0f);
+
+			// 🚀 **Ensure the Left Edge Stays Fixed**
+			healthBar_motion.scale.x = newWidth;
+			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 		}
 	}
 
@@ -820,7 +931,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			}
 
 			vec2 bullet_size = vec2(10.f, 10.f);
-			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0);
+			createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
 		}
 	}
 }
@@ -935,14 +1046,58 @@ void WorldSystem::LoadLevel1()
 		createEnvironmentCell(data[0], data[1]);
 	}
 
+
 	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true, ENEMY_TYPE::Ranged);
+
 
 	// createEnvironmentCell(vec2{2, 6.5});
 
 	createItem(vec2{270, 180});
 	createGoalDoor(renderer, vec2{1400, 100}, vec2{100, 180});
+	createEnvironmentTriangleCell(renderer, vec2(5, rows - 2), vec2(ENV_BLOCK_WIDTH_PX, ENV_BLOCK_HEIGHT_PX));
+	
 	// Spawn Player
-	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS);
-	Player &player = registry.players.get(player_entity);
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
+	// Player &player = registry.players.get(player_entity);
 	Entity healthBar = createHealthBar(100.0f);
+}
+
+// TODO: Think of a better way of keeping player health onto the next level
+void WorldSystem::LoadLevel2(int player_health)
+{
+	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX;	// 720 / 60 = 12
+	createBackground(renderer);
+	// ceiling
+	for (int x = 0; x < columns; x++)
+	{
+		createEnvironmentCell(vec2(x, 0));
+	}
+
+	// ground
+	for (int x = 0; x < columns; x++)
+	{
+		createEnvironmentCell(vec2(x, rows - 1));
+	}
+
+	// wall
+	for (int y = 0; y < rows; y++)
+	{
+		createEnvironmentCell(vec2(0, y));			 // left
+		createEnvironmentCell(vec2(columns - 1, y)); // right
+	}
+
+
+
+	createEnemy(renderer, vec2{1200, 700}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{300, 400}, vec2{30, 40}, vec2{0, 0}, true);
+	createEnemy(renderer, vec2{800, 500}, vec2{30, 40}, vec2{0, 0}, true);
+	createBoss(renderer,  vec2{1000, 800},vec2{30, 40}, true);
+
+	// createEnvironmentCell(vec2{2, 6.5});
+
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
+	// Player &player = registry.players.get(player_entity);
+	Entity healthBar = createHealthBar(player_health);
+
 }

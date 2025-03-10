@@ -40,6 +40,8 @@ struct Enemy
 
 	ENEMY_TYPE type;
 	EnemyState state;
+
+	bool is_boss;
 };
 
 // Had to be defined above Item Struct
@@ -61,7 +63,9 @@ struct Item
 struct Projectile
 {
 	int damage;
-	int shotBy; // 0: Player 1: Enemy
+	int shotBy; // 0: Player 1: Enemy 2: Dog Boss
+
+	bool has_tracking;
 };
 
 // used for Entities that cause damage
@@ -196,7 +200,8 @@ enum class TEXTURE_ASSET_ID
 	TOWER = Enemy2 + 1,
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
-	Wall = GROUND + 1,
+	TRIANGLE = GROUND + 1,
+	Wall = TRIANGLE + 1,
 	CYBERPUNK_DOOR = Wall + 1,
 	PLAYER_SHOOT = CYBERPUNK_DOOR + 1,
 	PLAYER_IDLE_1 = PLAYER_SHOOT + 1,
@@ -212,6 +217,29 @@ enum class TEXTURE_ASSET_ID
 	TEXTBOX4 = TEXTBOX3 + 1,
 	TEXTBOX5 = TEXTBOX4 + 1,
 	TEXTBOX6 = TEXTBOX5 + 1,
+	DOG_WALK_1 = TEXTBOX6 + 1,
+	DOG_WALK_2 = DOG_WALK_1 + 1,
+	DOG_WALK_3 = DOG_WALK_2 + 1,
+	DOG_WALK_4 = DOG_WALK_3 + 1,
+	DOG_WALK_5 = DOG_WALK_4 + 1,
+	DOG_WALK_6 = DOG_WALK_5 + 1,
+	DOG_WALK_7 = DOG_WALK_6 + 1,
+	DOG_WALK_8 = DOG_WALK_7 + 1,
+	DOG_WALK_9 = DOG_WALK_8 + 1,
+	DOG_WALK_10 = DOG_WALK_9 + 1,
+	DOG_WALK_11 = DOG_WALK_10 + 1,
+	DOG_WALK_12 = DOG_WALK_11 + 1,
+	DOG_PROJECTILE = DOG_WALK_12 + 1,
+	DOG_SHOOT_1 = DOG_PROJECTILE + 1,
+	DOG_SHOOT_2 = DOG_SHOOT_1 + 1,
+	DOG_SHOOT_3 = DOG_SHOOT_2 + 1,
+	DOG_SHOOT_4 = DOG_SHOOT_3 + 1,
+	DOG_SHOOT_5 = DOG_SHOOT_4 + 1,
+	DOG_SHOOT_6 = DOG_SHOOT_5 + 1,
+	DOG_SHOOT_7 = DOG_SHOOT_6 + 1,
+	DOG_SHOOT_8 = DOG_SHOOT_7 + 1,
+	DOG_SHOOT_9 = DOG_SHOOT_8 + 1,
+
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -231,7 +259,8 @@ enum class GEOMETRY_BUFFER_ID
 {
 	CHICKEN = 0,
 	SPRITE = CHICKEN + 1,
-	EGG = SPRITE + 1,
+	TRIANGLE = SPRITE + 1,
+	EGG = TRIANGLE + 1,
 	DEBUG_LINE = EGG + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
 	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
@@ -252,7 +281,28 @@ struct Animation
 	TEXTURE_ASSET_ID type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
 };
 
+
 struct TextBox
 {
 	vec2 pos = {0, 0};
+};
+
+// A2: simple A-star node
+struct Node {
+    uint G, H, F;
+    ivec2 position;
+    ivec2 parent;
+
+    // Default constructor
+    Node() : G(0), H(0), F(0), position(ivec2(-1, -1)), parent(ivec2(-1, -1)) {}
+
+    Node(ivec2 position_, ivec2 parent_, uint g_, uint h_)
+      : G(g_), H(h_), position(position_), parent(parent_)  {
+        F = G + H;
+    }
+
+    uint get_score() const { return G + H; }
+    
+    bool operator==(const Node& rhs) const { return this->position == rhs.position; }
+    bool operator==(const ivec2& pos) const { return this->position == pos; }
 };
