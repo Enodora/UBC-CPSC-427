@@ -33,7 +33,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
-                   vec2 travel_dist, bool has_tracking)
+                   vec2 travel_dist, bool has_tracking, ENEMY_TYPE type)
 {
   // reserve an entity
   auto entity = Entity();
@@ -42,6 +42,7 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   Enemy &enemy = registry.enemies.emplace(entity);
   enemy.health = INVADER_HEALTH;
   enemy.has_tracking = has_tracking;
+  enemy.type = type;
 
   // store a reference to the potentially re-used mesh object
   Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -54,14 +55,25 @@ Entity createEnemy(RenderSystem *renderer, vec2 position, vec2 velocity,
   motion.position = position;
   motion.init_position = position;
   motion.travel_dist = travel_dist;
-  
+
   // resize, set scale to negative if you want to make it face the opposite way
   // motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_WIDTH });
   motion.scale = vec2({INVADER_BB_WIDTH, INVADER_BB_HEIGHT});
 
+  // Change appearance depending on ranged or melee type
+  TEXTURE_ASSET_ID sprite;
+  if (type == ENEMY_TYPE::Ranged)
+  {
+    sprite = TEXTURE_ASSET_ID::Enemy;
+  }
+  else
+  {
+    sprite = TEXTURE_ASSET_ID::Enemy2;
+  }
+
   // create an (empty) Bug component to be able to refer to all bug
   registry.deadlyComponents.emplace(entity);
-  registry.renderRequests.insert(entity, {TEXTURE_ASSET_ID::Enemy,
+  registry.renderRequests.insert(entity, {sprite,
                                           EFFECT_ASSET_ID::TEXTURED,
                                           GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -223,6 +235,23 @@ Entity createEnvironment(vec2 pos, vec2 size)
   return entity;
 }
 
+Entity createText(RenderSystem *renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size)
+{
+  auto entity = Entity();
+  Motion &motion = registry.motions.emplace(entity);
+  registry.textBox.emplace(entity);
+  motion.position = pos;
+  motion.scale = size;
+  motion.velocity = vec2(0, 0);
+  motion.angle = 0.f;
+
+  registry.renderRequests.insert(entity, {textureID,
+                                          EFFECT_ASSET_ID::TEXTURED,
+                                          GEOMETRY_BUFFER_ID::SPRITE});
+
+  return entity;
+}
+
 // for calculation of grid cell centers for environmental blocks
 vec2 gridCellCenter(vec2 gridPos)
 {
@@ -239,7 +268,6 @@ ivec2 gridCoordFromPosition(const vec2 &pos)
   return ivec2(cellX, cellY);
 }
 
-
 Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 {
   vec2 centerPos = gridCellCenter(gridPos);
@@ -252,8 +280,8 @@ Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 Entity createHealthBar(float healthPercentage)
 {
   vec2 barPos = vec2(0, 15);
-  float barWidth = WINDOW_WIDTH_PX; 
-  vec2 barSize = vec2(barWidth*2 , 30.0f);
+  float barWidth = WINDOW_WIDTH_PX;
+  vec2 barSize = vec2(barWidth * 2, 30.0f);
 
   auto entity = Entity();
   std::cout << "Created healtbar Entity ID: " << entity << std::endl;
@@ -270,7 +298,6 @@ Entity createHealthBar(float healthPercentage)
   registry.colors.emplace(entity, vec3(0.0f, 1.0f, 0.0f));
   std::cout << "Entity Back Motion: " << &motion_back << std::endl;
   std::cout << "Entity Motion: " << &motion << std::endl;
-
 
   // registry.renderRequests.insert(entity_back, {TEXTURE_ASSET_ID::TEXTURE_COUNT,
   //                                              EFFECT_ASSET_ID::EGG,
@@ -302,21 +329,19 @@ Entity createGoalDoor(RenderSystem *renderer, vec2 position, vec2 size)
 
 Entity createBackground(RenderSystem *renderer)
 {
-    Entity entity = Entity();
-    Motion &motion = registry.motions.emplace(entity);
-    motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
-    motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
-    motion.velocity = vec2(0, 0);
-    motion.angle = 0.f;
+  Entity entity = Entity();
+  Motion &motion = registry.motions.emplace(entity);
+  motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
+  motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
+  motion.velocity = vec2(0, 0);
+  motion.angle = 0.f;
 
-    registry.renderRequests.insert(entity, 
-    {
-        TEXTURE_ASSET_ID::BACKGROUND,  
-        EFFECT_ASSET_ID::TEXTURED,
-        GEOMETRY_BUFFER_ID::SPRITE
-    });
+  registry.renderRequests.insert(entity,
+                                 {TEXTURE_ASSET_ID::BACKGROUND,
+                                  EFFECT_ASSET_ID::TEXTURED,
+                                  GEOMETRY_BUFFER_ID::SPRITE});
 
-    return entity;
+  return entity;
 }
 
 Entity createBoss(RenderSystem *renderer, vec2 position, vec2 vel, bool has_tracking) {

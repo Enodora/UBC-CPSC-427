@@ -43,6 +43,8 @@ public:
 
 	// should the game be over ?
 	bool is_over() const;
+	static bool tutorial; // Declare as static
+
 
 	/*
 	We decided to implement our linear interpolation for the item movement. Items will be moving up and down on the map before the player gets the item.
@@ -77,6 +79,7 @@ private:
 	unsigned int points;
 	unsigned int levelIndex;
 	bool isGameOver = false;
+	int part = 1;
 	// Game state
 	RenderSystem *renderer;
 	float current_speed;

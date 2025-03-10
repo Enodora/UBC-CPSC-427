@@ -38,12 +38,13 @@ class RenderSystem
 		textures_path("player/women/run-6.png"),
 		textures_path("player/women/run-7.png"),
 		textures_path("drone/cyberpunk/drone-1.png"),
+		textures_path("drone/icy/drone-1.png"),
 		textures_path("towers/tower01.png"),
 		textures_path("projectiles/gold_bubble.png"),
 		textures_path("environment/black_box_60x60.png"),
 		textures_path("environment/Triangle.png"),
 		textures_path("environment/black_box_60x60.png"),
-		textures_path("door/cyberpunk-door.png"),   // here we should add door image
+		textures_path("door/cyberpunk-door.png"), // here we should add door image
 		textures_path("player/women/shoot.png"),
 		textures_path("player/women/idle-1.png"),
 		textures_path("player/women/idle-2.png"),
@@ -52,6 +53,12 @@ class RenderSystem
 		textures_path("player/women/jump-2.png"),
 		textures_path("player/women/jump-3.png"),
 		textures_path("environment/background_skyline.png"),
+		textures_path("text/Text1.png"),
+		textures_path("text/Text2.png"),
+		textures_path("text/Text3.png"),
+		textures_path("text/Text4.png"),
+		textures_path("text/Text5.png"),
+		textures_path("text/Text6.png"),
 		textures_path("dog-walk/tile052.png"),
 		textures_path("dog-walk/tile053.png"),
 		textures_path("dog-walk/tile054.png"),
@@ -74,6 +81,7 @@ class RenderSystem
 		textures_path("dog-shoot/tile006.png"),
 		textures_path("dog-shoot/tile007.png"),
 		textures_path("dog-shoot/tile008.png"),
+
 	};
 
 

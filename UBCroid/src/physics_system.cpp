@@ -2,6 +2,9 @@
 #include "physics_system.hpp"
 #include "world_init.hpp"
 #include <cmath>
+#include "world_system.hpp"
+#include <cstdlib>
+#include <algorithm>
 #include <iostream>
 
 // aabb collision
@@ -50,6 +53,78 @@ vec2 get_bounding_box(const Motion &motion)
 // 	return false;
 // }
 
+static std::vector<vec2> transformTexturedMeshToWorld(const std::vector<TexturedVertex>& vertices, const Motion& motion) {
+    std::vector<vec2> worldVertices;
+    worldVertices.reserve(vertices.size());
+    float radians = motion.angle * (M_PI / 180.0f);
+    mat3 scaleMatrix = {
+        { motion.scale.x, 0.f, 0.f },
+        { 0.f, motion.scale.y, 0.f },
+        { 0.f, 0.f, 1.f }
+    };
+    mat3 rotationMatrix = {
+        { cosf(radians), sinf(radians), 0.f },
+        { -sinf(radians), cosf(radians), 0.f },
+        { 0.f, 0.f, 1.f }
+    };
+    mat3 translationMatrix = {
+        { 1.f, 0.f, 0.f },
+        { 0.f, 1.f, 0.f },
+        { motion.position.x, motion.position.y, 1.f }
+    };
+    mat3 transformationMatrix = translationMatrix * rotationMatrix * scaleMatrix;
+    for (const auto& vertex : vertices)
+    {
+         vec3 localPos = { vertex.position.x, vertex.position.y, 1.f };
+         vec3 transformedPos = transformationMatrix * localPos;
+         worldVertices.emplace_back(transformedPos.x, transformedPos.y);
+    }
+    return worldVertices;
+}
+
+static std::vector<vec2> transformMeshToWorld(const Mesh &mesh, const Motion &motion) {
+    std::vector<vec2> worldVertices;
+    worldVertices.reserve(mesh.vertices.size());
+    float radians = motion.angle * (M_PI / 180.0f);
+    mat3 scaleMatrix = {
+        { motion.scale.x, 0.f, 0.f },
+        { 0.f, motion.scale.y, 0.f },
+        { 0.f, 0.f, 1.f }
+    };
+    mat3 rotationMatrix = {
+        { cosf(radians), sinf(radians), 0.f },
+        { -sinf(radians), cosf(radians), 0.f },
+        { 0.f, 0.f, 1.f }
+    };
+    mat3 translationMatrix = {
+        { 1.f, 0.f, 0.f },
+        { 0.f, 1.f, 0.f },
+        { motion.position.x, motion.position.y, 1.f }
+    };
+    mat3 transformationMatrix = translationMatrix * rotationMatrix * scaleMatrix;
+    for (const auto &vertex : mesh.vertices) {
+         vec3 localPos = { vertex.position.x, vertex.position.y, 1.f };
+         vec3 transformedPos = transformationMatrix * localPos;
+         worldVertices.emplace_back(transformedPos.x, transformedPos.y);
+    }
+    return worldVertices;
+
+}
+
+static bool polygonCollidesSAT(const std::vector<vec2>& polyA, const std::vector<vec2>& polyB, vec2& outMTV)
+{
+    float minOverlap = std::numeric_limits<float>::infinity();
+    vec2 bestAxis(0.f);
+
+    auto computeEdgeNormal = [](const vec2& p1, const vec2& p2) {
+        vec2 edge = p2 - p1;
+        vec2 normal = { -edge.y, edge.x };
+        float len = length(normal);
+        if (len > 0.0001f)
+            normal /= len;
+        return normal;
+    };
+
 
 float getRandomMultiplier() {
   return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
@@ -66,7 +141,38 @@ void PhysicsSystem::step()
     motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
     motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 
+
     Entity currentEntity = motion_registry.entities[i];
+    if (registry.enemies.has(currentEntity))
+    {
+      if (!WorldSystem::tutorial)
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+      }
+    }
+    else if (registry.players.has(currentEntity))
+    {
+      if (WorldSystem::tutorial)
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+        if (motion.position.x > 300)
+        {
+          motion.position.x = 300;
+        }
+      }
+      else
+      {
+        motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+        motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+      }
+    }
+    else
+    {
+      motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
+      motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+    }
 
     // For players, apply gravity if the jump timer has expired
     if (registry.players.has(currentEntity))
@@ -82,8 +188,11 @@ void PhysicsSystem::step()
         player.jump_timer -= elapsed_ms / 1000.f;
       }
     }
-    else if (registry.enemies.has(currentEntity))
+
+    if (!WorldSystem::tutorial)
     {
+      if (registry.enemies.has(currentEntity)) 
+      {
         Enemy &enemy = registry.enemies.get(currentEntity);
         // For normal enemies that have tracking (and are not bosses), skip gravity.
         if (enemy.has_tracking && !enemy.is_boss)

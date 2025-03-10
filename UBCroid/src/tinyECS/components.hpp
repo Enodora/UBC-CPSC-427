@@ -16,6 +16,18 @@ struct Player
 	bool visible;
 };
 
+enum class ENEMY_TYPE
+{
+	Ranged = 0,
+	Melee = 1
+};
+enum class EnemyState
+{
+	Idle,
+	Chasing,
+	Attacking,
+	Retreating
+};
 // Tower
 struct Enemy
 {
@@ -23,7 +35,11 @@ struct Enemy
 	int timer_ms; // when to shoot - this could also be a separate timer
 				  // component...
 	float health;
+	float shoot_timer = 0.0f;
 	bool has_tracking;
+
+	ENEMY_TYPE type;
+	EnemyState state;
 
 	bool is_boss;
 };
@@ -76,7 +92,7 @@ struct Motion
 	vec2 velocity = {0, 0};
 	vec2 travel_dist = {0, 0};
 	vec2 scale = {10, 10};
-	vec2 grid_pos = {0,0};
+	vec2 grid_pos = {0, 0};
 };
 
 // Stucture to store collision information
@@ -179,14 +195,15 @@ enum class TEXTURE_ASSET_ID
 	PLAYER_RUN_5 = PLAYER_RUN_4 + 1,
 	PLAYER_RUN_6 = PLAYER_RUN_5 + 1,
 	PLAYER_RUN_7 = PLAYER_RUN_6 + 1,
-	Enemy = PLAYER_RUN_7 + 1,
-	TOWER = Enemy + 1,
+	Enemy = PLAYER_RUN_7 + 1, // Im using normal texture as ranged enemy
+	Enemy2 = Enemy + 1,		  // Im using ice texture as melee enemy
+	TOWER = Enemy2 + 1,
 	PROJECTILE = TOWER + 1,
 	GROUND = PROJECTILE + 1,
 	TRIANGLE = GROUND + 1,
 	Wall = TRIANGLE + 1,
 	CYBERPUNK_DOOR = Wall + 1,
-	PLAYER_SHOOT = CYBERPUNK_DOOR + 1, 
+	PLAYER_SHOOT = CYBERPUNK_DOOR + 1,
 	PLAYER_IDLE_1 = PLAYER_SHOOT + 1,
 	PLAYER_IDLE_2 = PLAYER_IDLE_1 + 1,
 	PLAYER_IDLE_3 = PLAYER_IDLE_2 + 1,
@@ -194,7 +211,13 @@ enum class TEXTURE_ASSET_ID
 	PLAYER_JUMP_2 = PLAYER_JUMP_1 + 1,
 	PLAYER_JUMP_3 = PLAYER_JUMP_2 + 1,
 	BACKGROUND = PLAYER_JUMP_3 + 1,
-	DOG_WALK_1 = BACKGROUND + 1,
+	TEXTBOX1 = BACKGROUND + 1,
+	TEXTBOX2 = TEXTBOX1 + 1,
+	TEXTBOX3 = TEXTBOX2 + 1,
+	TEXTBOX4 = TEXTBOX3 + 1,
+	TEXTBOX5 = TEXTBOX4 + 1,
+	TEXTBOX6 = TEXTBOX5 + 1,
+	DOG_WALK_1 = TEXTBOX6 + 1,
 	DOG_WALK_2 = DOG_WALK_1 + 1,
 	DOG_WALK_3 = DOG_WALK_2 + 1,
 	DOG_WALK_4 = DOG_WALK_3 + 1,
@@ -216,7 +239,7 @@ enum class TEXTURE_ASSET_ID
 	DOG_SHOOT_7 = DOG_SHOOT_6 + 1,
 	DOG_SHOOT_8 = DOG_SHOOT_7 + 1,
 	DOG_SHOOT_9 = DOG_SHOOT_8 + 1,
-	
+
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -251,10 +274,17 @@ struct RenderRequest
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
 
-struct Animation {
+struct Animation
+{
 	float acc = 0.0f; // time acc in ms
 	int frame = 0;
 	TEXTURE_ASSET_ID type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+};
+
+
+struct TextBox
+{
+	vec2 pos = {0, 0};
 };
 
 // A2: simple A-star node
