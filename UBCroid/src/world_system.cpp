@@ -439,7 +439,7 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-	LoadLevel2(100);
+	LoadLevel1();
 }
 
 // Compute collisions between entities
