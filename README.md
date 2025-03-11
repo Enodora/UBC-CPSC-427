@@ -2,10 +2,6 @@
 
 Team members: Alex Lee (14223861), Jason Zhao (36658664), Shadi Rezaeikeramati (71321491), Atsuhiro Shirakaki (95908331), Yuto Kikuta(32572265)
 
-# M1 interpolation implementation
-
-We implemented linear interpolation by creating a lerp method that performs the interpolation calculation. This method takes three parameters: the starting position, the target position, and time. Once the lerp function was working, we integrated it into the Step method in world_system.cpp to update item movement. Within this method, we use the sine function to generate a smooth, sinusoidal time variable. By passing this time value into the lerp function, we achieved a linear up-and-down movement for the item.
-
 # Sources
 
 We used Chat GPT to help generate images and assets for milestone 0. We talked with the TA and he said AI generated images are okay as long as we source the AI platform. These assets where only used for the milestone document.
