@@ -439,7 +439,7 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-	LoadLevel1();
+	LoadLevel2(100);
 }
 
 // Compute collisions between entities
@@ -569,7 +569,7 @@ void WorldSystem::handle_collisions()
 				continue;
 			}
 
-			Player& player = registry.players.get(a);
+			Player& player = registry.players.get(b);
 
 			// if the player is not invincible,
 			if (player.invincibility_timer <= 0.f) {
@@ -848,6 +848,17 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
 		}
 	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_L) {
+		// turn on debug mode
+		// player takes no damage
+
+		if (player.invincibility_timer == 0.f) {
+			player.invincibility_timer = 999999.f;
+		} else {
+			player.invincibility_timer = 0.f;
+		}
+	}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)
@@ -990,10 +1001,10 @@ void WorldSystem::LoadLevel2(int player_health)
 
 	createEnemy(
 		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
-	createEnemy(
-		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
-	createEnemy(
-		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+	// createEnemy(
+	// 	renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+	// createEnemy(
+	// 	renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
 	createBoss(renderer, vec2 { 1000, 800 }, vec2 { 30, 40 }, true);
 
 	// createEnvironmentCell(vec2{2, 6.5});
