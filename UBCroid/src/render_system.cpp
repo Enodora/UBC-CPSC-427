@@ -326,45 +326,45 @@ void RenderSystem::draw()
 mat3 RenderSystem::createProjectionMatrix()
 {
 	// fake projection matrix, scaled to window coordinates
-	float left = 0.f;
-	float top = 0.f;
-	float right = (float)WINDOW_WIDTH_PX;
-	float bottom = (float)WINDOW_HEIGHT_PX;
+	// float left = 0.f;
+	// float top = 0.f;
+	// float right = (float)WINDOW_WIDTH_PX;
+	// float bottom = (float)WINDOW_HEIGHT_PX;
 
-	float sx = 2.f / (right - left);
-	float sy = 2.f / (top - bottom);
-	float tx = -(right + left) / (right - left);
-	float ty = -(top + bottom) / (top - bottom);
+	// float sx = 2.f / (right - left);
+	// float sy = 2.f / (top - bottom);
+	// float tx = -(right + left) / (right - left);
+	// float ty = -(top + bottom) / (top - bottom);
 
-	return { { sx, 0.f, 0.f }, { 0.f, sy, 0.f }, { tx, ty, 1.f } };
+	// return { { sx, 0.f, 0.f }, { 0.f, sy, 0.f }, { tx, ty, 1.f } };
 
 	// Camera code. Uncomment when healthbar is updated
-	// float halfWidth  = WINDOW_WIDTH_PX / 2.0f;
-	// float halfHeight = WINDOW_HEIGHT_PX / 2.0f;
-	// float left   = -halfWidth;
-	// float right  = halfWidth;
-	// float bottom = halfHeight;
-	// float top    = -halfHeight;
+	float halfWidth  = WINDOW_WIDTH_PX / 2.0f;
+	float halfHeight = WINDOW_HEIGHT_PX / 2.0f;
+	float left   = -halfWidth;
+	float right  = halfWidth;
+	float bottom = halfHeight;
+	float top    = -halfHeight;
 
-	// // Calculate scale factors.
-	// float sx = 2.f / (right - left);  // 2 / WINDOW_WIDTH_PX
-	// float sy = 2.f / (top - bottom);    // 2 / WINDOW_HEIGHT_PX
+	// Calculate scale factors.
+	float sx = 2.f / (right - left);  // 2 / WINDOW_WIDTH_PX
+	float sy = 2.f / (top - bottom);    // 2 / WINDOW_HEIGHT_PX
 
-	// float tx = 0;
-	// float ty = 0;
+	float tx = 0;
+	float ty = 0;
 
-	// mat3 proj = {
-	//     {sx,   0.f, 0.f},
-	//     {0.f,  sy,  0.f},
-	//     {tx,   ty,  1.f}
-	// };
+	mat3 proj = {
+	    {sx,   0.f, 0.f},
+	    {0.f,  sy,  0.f},
+	    {tx,   ty,  1.f}
+	};
 
 	// view
-	// mat3 view = {
-	//     {zoom,    0, 0},
-	//     {   0, zoom, 0},
-	//     {-cameraPos.x * zoom, -cameraPos.y * zoom, 1.f}
-	// };
+	mat3 view = {
+	    {zoom,    0, 0},
+	    {   0, zoom, 0},
+	    {-cameraPos.x * zoom, -cameraPos.y * zoom, 1.f}
+	};
 
-	// return proj * view;
+	return proj * view;
 }

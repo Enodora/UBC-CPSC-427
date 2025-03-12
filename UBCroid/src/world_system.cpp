@@ -17,10 +17,10 @@ WorldSystem::WorldSystem()
 	, next_invader_spawn(0)
 	, invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 	, levelIndex(1)
-//  CODE for moving camera
+//  CODE for moving Camera
 // Uncomment when healthbar is fixed
-//  cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
-//  zoom(1.5f)
+ ,cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
+ zoom(1.5f)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -221,9 +221,9 @@ bool WorldSystem::step()
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
 			std::cout << "created textBox" << std::endl;
-			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
-		return true;
+		// return true;
 	}
 	if (isGameOver) {
 		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
@@ -388,21 +388,21 @@ bool WorldSystem::step()
 	ScreenState& screen = registry.screenStates.components[0];
 	screen.darken_screen_factor = -1;
 
-	// Code for moving camera to follow player
-	// if (!registry.players.entities.empty()) {
-	//     Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
-	//     vec2 playerPos = playerMotion.position;
+	// Code for moving Camera to follow player
+	if (!registry.players.entities.empty()) {
+	    Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
+	    vec2 playerPos = playerMotion.position;
 
-	//     float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
-	//     float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
+	    float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
+	    float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
 
-	//     // Make sure camera is within boundary
-	//     float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
-	//     float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX -
-	//     halfViewHeight); cameraPos = vec2(camX, camY);
-	// }
+	    // Make sure camera is within boundary
+	    float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
+	    float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX -halfViewHeight); 
+		cameraPos = vec2(camX, camY);
+	}
 
-	// renderer->setCamera(cameraPos, zoom);
+	renderer->setCamera(cameraPos, zoom);
 
 	return true;
 }
@@ -766,7 +766,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 4;
-			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
 		}
 		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = -PLAYER_VELOCITY;
@@ -782,7 +782,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 3;
-			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
 		}
 		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = PLAYER_VELOCITY;
@@ -797,7 +797,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 2;
-			createText(renderer, { 900, 750 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
@@ -824,7 +824,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 5;
-			createText(renderer, { 900, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 800, 100 });
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX5, { 800, 100 });
 		}
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
@@ -880,7 +880,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, { 900, 100 }, TEXTURE_ASSET_ID::TEXTBOX6, { 400, 100 });
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 400, 100 });
 		} else if (tutorial && part == 6) {
 
 			Entity textbox = registry.textBox.entities[0];

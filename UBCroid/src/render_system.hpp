@@ -124,10 +124,10 @@ public:
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
-	// void setCamera(const vec2 &camPos, float zoomLevel) {
-	//     cameraPos = camPos;
-	//     zoom = zoomLevel;
-	// }
+	void setCamera(const vec2 &camPos, float zoomLevel) {
+	    cameraPos = camPos;
+	    zoom = zoomLevel;
+	}
 
 	mat3 createProjectionMatrix();
 
@@ -151,8 +151,8 @@ private:
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
-	// vec2 cameraPos = vec2(0, 0);
-	// float zoom = 2.0f;
+	vec2 cameraPos = vec2(0, 0);
+	float zoom = 2.0f;
 };
 
 bool loadEffectFromFile(
