@@ -565,6 +565,7 @@ void WorldSystem::handle_collisions()
 		// projectile vs player collision
 		if (registry.projectiles.has(a) && registry.players.has(b)) {
 			Projectile& proj = registry.projectiles.get(a);
+			// If bullet is shot by player then don't damage player
 			if (proj.shotBy == 0) {
 				continue;
 			}
@@ -597,6 +598,7 @@ void WorldSystem::handle_collisions()
 			}
 		} else if (registry.projectiles.has(b) && registry.players.has(a)) {
 			Projectile& proj = registry.projectiles.get(b);
+			// If bullet is shot by player then don't damage player
 			if (proj.shotBy == 0) {
 				continue;
 			}
@@ -626,7 +628,7 @@ void WorldSystem::handle_collisions()
 			}
 		}
 
-		// player vs enemy
+		// player vs enemy collision
 		if (registry.players.has(a) && registry.enemies.has(b)) {
 			Player& player = registry.players.get(a);
 
@@ -638,7 +640,6 @@ void WorldSystem::handle_collisions()
 
 			std::cout << "Player Health: " << player.health << std::endl;
 		}
-
 		else if (registry.players.has(b) && registry.enemies.has(a)) {
 			Player& player = registry.players.get(b);
 			if (player.invincibility_timer <= 0.f) {
@@ -646,6 +647,7 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
+			// TODO: Move this to help function? - this chunk of code is called many times
 			Entity healthBar = registry.healthBar.entities[0];
 			Motion& healthBar_motion = registry.motions.get(healthBar);
 
