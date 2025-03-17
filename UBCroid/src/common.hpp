@@ -75,6 +75,7 @@ const int PLAYER_VELOCITY = 250;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
 const vec2 PLAYER_STARTING_POS = vec2 { 100, 700 };
 const float PLAYER_JUMP_VELOCITY = 100.0f;
+const float PLAYER_HEALTH = 200.0f;
 
 const float ITEM_MOVEMENT_RANGE = 10.f;
 
@@ -90,6 +91,8 @@ const float TOWER_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 
 const float ITEM_BB_WIDTH = (float)GRID_CELL_WIDTH_PX;
 const float ITEM_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
+
+const float BOSS_HEALTH = 500.0f;
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

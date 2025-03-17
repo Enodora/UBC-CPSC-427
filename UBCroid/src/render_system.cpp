@@ -318,6 +318,36 @@ void RenderSystem::draw()
 	// adding "vignette" effect when applied
 	drawToScreen();
 
+	glClear(GL_DEPTH_BUFFER_BIT);
+
+	float healthFraction = 1.0f;
+    if (!registry.players.entities.empty()) {
+        int health = registry.players.get(registry.players.entities[0]).health;
+        healthFraction = health / PLAYER_HEALTH; // assuming full health is 100
+    }
+
+	// Assume player always on screen
+    // Draw UI healthbar in screen space
+	// it is fixed to the top left of the screen
+    drawUIPlayerHealthBar(healthFraction);
+
+	// kinda inefficient to loop through all enemies just to find the boss
+	bool is_boss_on_screen = false;
+	float boss_health_fraction = 1.0f;
+	if (!registry.bosses.entities.empty()) {
+		is_boss_on_screen = true;
+		// ASSUME ONLY ONE BOSS ON SCREEN
+		int health = registry.enemies.get(registry.bosses.entities[0]).health;
+		boss_health_fraction = health / BOSS_HEALTH; // assuming full health is 100
+	}
+
+	// Draw UI healthbar in screen space
+	// it is fixed to the top right of the screen
+	// but only if a boss exists
+	if (is_boss_on_screen) {
+		drawUIBossHealthBar(boss_health_fraction);
+	}
+
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
@@ -326,45 +356,241 @@ void RenderSystem::draw()
 mat3 RenderSystem::createProjectionMatrix()
 {
 	// fake projection matrix, scaled to window coordinates
-	float left = 0.f;
-	float top = 0.f;
-	float right = (float)WINDOW_WIDTH_PX;
-	float bottom = (float)WINDOW_HEIGHT_PX;
+	// float left = 0.f;
+	// float top = 0.f;
+	// float right = (float)WINDOW_WIDTH_PX;
+	// float bottom = (float)WINDOW_HEIGHT_PX;
 
-	float sx = 2.f / (right - left);
-	float sy = 2.f / (top - bottom);
-	float tx = -(right + left) / (right - left);
-	float ty = -(top + bottom) / (top - bottom);
+	// float sx = 2.f / (right - left);
+	// float sy = 2.f / (top - bottom);
+	// float tx = -(right + left) / (right - left);
+	// float ty = -(top + bottom) / (top - bottom);
 
-	return { { sx, 0.f, 0.f }, { 0.f, sy, 0.f }, { tx, ty, 1.f } };
+	// return { { sx, 0.f, 0.f }, { 0.f, sy, 0.f }, { tx, ty, 1.f } };
 
 	// Camera code. Uncomment when healthbar is updated
-	// float halfWidth  = WINDOW_WIDTH_PX / 2.0f;
-	// float halfHeight = WINDOW_HEIGHT_PX / 2.0f;
-	// float left   = -halfWidth;
-	// float right  = halfWidth;
-	// float bottom = halfHeight;
-	// float top    = -halfHeight;
+	float halfWidth  = WINDOW_WIDTH_PX / 2.0f;
+	float halfHeight = WINDOW_HEIGHT_PX / 2.0f;
+	float left   = -halfWidth;
+	float right  = halfWidth;
+	float bottom = halfHeight;
+	float top    = -halfHeight;
 
-	// // Calculate scale factors.
-	// float sx = 2.f / (right - left);  // 2 / WINDOW_WIDTH_PX
-	// float sy = 2.f / (top - bottom);    // 2 / WINDOW_HEIGHT_PX
+	// Calculate scale factors.
+	float sx = 2.f / (right - left);  // 2 / WINDOW_WIDTH_PX
+	float sy = 2.f / (top - bottom);    // 2 / WINDOW_HEIGHT_PX
 
-	// float tx = 0;
-	// float ty = 0;
+	float tx = 0;
+	float ty = 0;
 
-	// mat3 proj = {
-	//     {sx,   0.f, 0.f},
-	//     {0.f,  sy,  0.f},
-	//     {tx,   ty,  1.f}
-	// };
+	mat3 proj = {
+	    {sx,   0.f, 0.f},
+	    {0.f,  sy,  0.f},
+	    {tx,   ty,  1.f}
+	};
 
 	// view
-	// mat3 view = {
-	//     {zoom,    0, 0},
-	//     {   0, zoom, 0},
-	//     {-cameraPos.x * zoom, -cameraPos.y * zoom, 1.f}
-	// };
+	mat3 view = {
+	    {zoom,    0, 0},
+	    {   0, zoom, 0},
+	    {-cameraPos.x * zoom, -cameraPos.y * zoom, 1.f}
+	};
 
-	// return proj * view;
+	return proj * view;
+}
+
+void RenderSystem::drawUIPlayerHealthBar(float healthFraction)
+{
+	// screen space proj matrix
+    mat3 uiProjection = {
+        { 2.0f / WINDOW_WIDTH_PX, 0, 0 },
+        { 0, 2.0f / WINDOW_HEIGHT_PX, 0 },
+        { -1, -1, 1 }
+    };
+
+    float fullBarWidth = 500.0f;
+    float barHeight = 30.0f;
+
+    float left = 20.0f;
+    float bottom = WINDOW_HEIGHT_PX - left - barHeight;
+    float currentBarWidth = fullBarWidth * healthFraction;
+
+    // Background quad (gray) - to show total health even when damage is taken
+    std::vector<UIVertex> grayVert = {
+        { vec3(left, bottom, 0), vec3(0.3f, 0.3f, 0.3f) },
+        { vec3(left + fullBarWidth, bottom, 0), vec3(0.3f, 0.3f, 0.3f) },
+        { vec3(left + fullBarWidth, bottom + barHeight, 0), vec3(0.3f, 0.3f, 0.3f) },
+        { vec3(left, bottom + barHeight, 0), vec3(0.3f, 0.3f, 0.3f) }
+    };
+    std::vector<uint16_t> grayIndicies = { 0, 1, 2, 2, 3, 0 };
+
+    // The actual health of the player (green)
+    std::vector<UIVertex> greenVert = {
+        { vec3(left, bottom, 0), vec3(0.0f, 1.0f, 0.0f) },
+        { vec3(left + currentBarWidth, bottom, 0), vec3(0.0f, 1.0f, 0.0f) },
+        { vec3(left + currentBarWidth, bottom + barHeight, 0), vec3(0.0f, 1.0f, 0.0f) },
+        { vec3(left, bottom + barHeight, 0), vec3(0.0f, 1.0f, 0.0f) }
+    };
+    std::vector<uint16_t> greenIndicies = { 0, 1, 2, 2, 3, 0 };
+
+	// add shaders
+    GLuint uiProgram = effects[(GLuint) EFFECT_ASSET_ID::EGG];
+    glUseProgram(uiProgram);
+
+    GLint projLoc = glGetUniformLocation(uiProgram, "projection");
+    glUniformMatrix3fv(projLoc, 1, GL_FALSE, (float*)&uiProjection);
+
+    mat3 identity = { { 1.f, 0.f, 0.f },
+                      { 0.f, 1.f, 0.f },
+                      { 0.f, 0.f, 1.f } };
+
+    GLint transformLoc = glGetUniformLocation(uiProgram, "transform");
+    glUniformMatrix3fv(transformLoc, 1, GL_FALSE, (float*)&identity);
+
+    GLint fcolorLoc = glGetUniformLocation(uiProgram, "fcolor");
+    glUniform3f(fcolorLoc, 1.0f, 1.0f, 1.0f);
+
+    // Get attribute locations
+    GLint posLoc = glGetAttribLocation(uiProgram, "in_position");
+    GLint colLoc = glGetAttribLocation(uiProgram, "in_color");
+
+    GLuint vbo, ibo;
+
+    // draw the gray bg
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, grayVert.size() * sizeof(UIVertex), grayVert.data(), GL_STATIC_DRAW);
+
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, grayIndicies.size() * sizeof(uint16_t), grayIndicies.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(posLoc);
+    glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+    glEnableVertexAttribArray(colLoc);
+    glVertexAttribPointer(colLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+    glDrawElements(GL_TRIANGLES, grayIndicies.size(), GL_UNSIGNED_SHORT, 0);
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
+
+    // draw the green health bar
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, greenVert.size() * sizeof(UIVertex), greenVert.data(), GL_STATIC_DRAW);
+
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, greenIndicies.size() * sizeof(uint16_t), greenIndicies.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(posLoc);
+    glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+    glEnableVertexAttribArray(colLoc);
+    glVertexAttribPointer(colLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+    glDrawElements(GL_TRIANGLES, greenIndicies.size(), GL_UNSIGNED_SHORT, 0);
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
+}
+
+void RenderSystem::drawUIBossHealthBar(float healthFraction)
+{
+	// screen space proj matrix
+    mat3 uiProjection = {
+        { 2.0f / WINDOW_WIDTH_PX, 0, 0 },
+        { 0, 2.0f / WINDOW_HEIGHT_PX, 0 },
+        { -1, -1, 1 }
+    };
+
+    float fullBarWidth = 500.0f;
+    float barHeight = 30.0f;
+    float margin = 20.0f;
+
+	// health bar is on top right
+    float left = WINDOW_WIDTH_PX - margin - fullBarWidth;
+    float bottom = WINDOW_HEIGHT_PX - margin - barHeight;
+    float currentBarWidth = fullBarWidth * healthFraction;
+
+    // Background quad (gray) - to show total health even when damage is taken
+    std::vector<UIVertex> grayVert = {
+        { vec3(left, bottom, 0), vec3(0.3f, 0.3f, 0.3f) },
+        { vec3(left + fullBarWidth, bottom, 0), vec3(0.3f, 0.3f, 0.3f) },
+        { vec3(left + fullBarWidth, bottom + barHeight, 0), vec3(0.3f, 0.3f, 0.3f) },
+        { vec3(left, bottom + barHeight, 0), vec3(0.3f, 0.3f, 0.3f) }
+    };
+    std::vector<uint16_t> grayIndices = { 0, 1, 2, 2, 3, 0 };
+
+    // actual healthbar (red)
+    std::vector<UIVertex> redVert = {
+        { vec3(left, bottom, 0), vec3(1.0f, 0.0f, 0.0f) },
+        { vec3(left + currentBarWidth, bottom, 0), vec3(1.0f, 0.0f, 0.0f) },
+        { vec3(left + currentBarWidth, bottom + barHeight, 0), vec3(1.0f, 0.0f, 0.0f) },
+        { vec3(left, bottom + barHeight, 0), vec3(1.0f, 0.0f, 0.0f) }
+    };
+    std::vector<uint16_t> redIndices = { 0, 1, 2, 2, 3, 0 };
+
+    // use shader
+    GLuint uiProgram = effects[(GLuint)EFFECT_ASSET_ID::EGG];
+    glUseProgram(uiProgram);
+
+    // Set the projection matrix uniform
+    GLint projLoc = glGetUniformLocation(uiProgram, "projection");
+    glUniformMatrix3fv(projLoc, 1, GL_FALSE, (float*)&uiProjection);
+
+    mat3 ident = { { 1.f, 0.f, 0.f },
+                      { 0.f, 1.f, 0.f },
+                      { 0.f, 0.f, 1.f } };
+
+    GLint transformLoc = glGetUniformLocation(uiProgram, "transform");
+    glUniformMatrix3fv(transformLoc, 1, GL_FALSE, (float*)&ident);
+
+    // Ensure that the shader uses the vertex colors (set fcolor to white)
+    GLint fcolorLoc = glGetUniformLocation(uiProgram, "fcolor");
+    glUniform3f(fcolorLoc, 1.0f, 1.0f, 1.0f);
+
+    // Get attribute locations for position and color.
+    GLint posLoc = glGetAttribLocation(uiProgram, "in_position");
+    GLint colLoc = glGetAttribLocation(uiProgram, "in_color");
+
+    GLuint vbo, ibo;
+
+    // Draw gray background
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, grayVert.size() * sizeof(UIVertex), grayVert.data(), GL_STATIC_DRAW);
+
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, grayIndices.size() * sizeof(uint16_t), grayIndices.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(posLoc);
+    glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+    glEnableVertexAttribArray(colLoc);
+    glVertexAttribPointer(colLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+    glDrawElements(GL_TRIANGLES, grayIndices.size(), GL_UNSIGNED_SHORT, 0);
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
+
+    // Draw red foreground (boss health)
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, redVert.size() * sizeof(UIVertex), redVert.data(), GL_STATIC_DRAW);
+
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, redIndices.size() * sizeof(uint16_t), redIndices.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(posLoc);
+    glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+    glEnableVertexAttribArray(colLoc);
+    glVertexAttribPointer(colLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+    glDrawElements(GL_TRIANGLES, redIndices.size(), GL_UNSIGNED_SHORT, 0);
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ibo);
 }

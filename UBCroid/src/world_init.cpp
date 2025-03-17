@@ -263,36 +263,6 @@ Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 	return createEnvironment(centerPos, cellSize);
 }
 
-Entity createHealthBar(float healthPercentage)
-{
-	vec2 barPos = vec2(0, 15);
-	float barWidth = WINDOW_WIDTH_PX;
-	vec2 barSize = vec2(barWidth * 2, 30.0f);
-
-	auto entity = Entity();
-	std::cout << "Created healtbar Entity ID: " << entity << std::endl;
-	registry.healthBar.emplace(entity);
-	Motion& motion = registry.motions.emplace(entity);
-	std::cout << "Entity Motion m: " << &motion << std::endl;
-	motion.position = barPos;
-	motion.scale = barSize;
-
-	auto entity_back = Entity();
-	Motion& motion_back = registry.motions.emplace(entity_back);
-	motion_back.position = barPos;
-	motion_back.scale = barSize;
-	registry.colors.emplace(entity, vec3(0.0f, 1.0f, 0.0f));
-	std::cout << "Entity Back Motion: " << &motion_back << std::endl;
-	std::cout << "Entity Motion: " << &motion << std::endl;
-
-	// registry.renderRequests.insert(entity_back, {TEXTURE_ASSET_ID::TEXTURE_COUNT,
-	//                                              EFFECT_ASSET_ID::EGG,
-	//                                              GEOMETRY_BUFFER_ID::SPRITE});
-	registry.renderRequests.insert(entity,
-		{ TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::DEBUG_LINE });
-	return entity;
-}
-
 Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size)
 {
 	auto entity = Entity();
@@ -333,7 +303,7 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 
 	// create boss enemy
 	Enemy& enemy = registry.enemies.emplace(entity);
-	enemy.health = 500; // boss has 300 HP
+	enemy.health = BOSS_HEALTH; // boss has 500 HP
 	enemy.has_tracking = true; // boss always tracks the player
 	enemy.is_boss = true; // mark this enemy as a boss
 
@@ -345,6 +315,8 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 
 	motion.scale = vec2 { INVADER_BB_WIDTH * 6, INVADER_BB_HEIGHT * 6 };
 	motion.angle = 0.f;
+
+	registry.bosses.emplace(entity);
 
 	// Attach the shared sprite mesh.
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);

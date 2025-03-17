@@ -103,7 +103,7 @@ struct ColoredVertex {
 	vec3 position;
 	vec3 color;
 };
-struct healthBar { };
+
 // Single Vertex Buffer element for textured sprites (textured.vs.glsl)
 struct TexturedVertex {
 	vec3 position;
@@ -272,3 +272,14 @@ struct Node {
 	bool operator==(const Node& rhs) const { return this->position == rhs.position; }
 	bool operator==(const ivec2& pos) const { return this->position == pos; }
 };
+
+// used for the health bar
+// gives the healthbar position and color
+// color is important because boss and player and different healthbar color
+// and the background is gray which is a seperate thing to render
+struct UIVertex {
+	vec3 position;
+	vec3 color;
+};
+
+struct Boss {};

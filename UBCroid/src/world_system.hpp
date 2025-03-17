@@ -95,8 +95,8 @@ private:
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
 
-	// CODE for moving camera
+	// CODE for moving Camera
 	// Uncomment when healthbar is fixed
-	// vec2 cameraPos;
-	// float zoom;
+	vec2 cameraPos;
+	float zoom;
 };
