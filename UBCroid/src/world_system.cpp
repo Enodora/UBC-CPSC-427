@@ -401,6 +401,12 @@ bool WorldSystem::step()
 	    float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX -halfViewHeight); 
 		cameraPos = vec2(camX, camY);
 	}
+	
+	if (tutorial && part == 5) {
+		renderer->setCamera({1000,300}, zoom);
+		return true;
+
+	}
 
 	renderer->setCamera(cameraPos, zoom);
 
@@ -774,7 +780,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 5;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX5, { 800, 100 });
+			createText(renderer, { 900, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 800, 100 });
 		}
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
@@ -833,7 +839,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 400, 100 });
+			createText(renderer, { 300, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 400, 100 });
 		} else if (tutorial && part == 6) {
 
 			Entity textbox = registry.textBox.entities[0];
