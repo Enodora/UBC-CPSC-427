@@ -537,7 +537,6 @@ void WorldSystem::handle_collisions()
 			std::cout << "Entity ID: " << b << std::endl;
 
 			registry.remove_all_components_of(b);
-			std::cout << "Health Bar ID after: " << registry.healthBar.entities[0] << std::endl;
 		} else if (registry.players.has(b) && registry.items.has(a)) {
 			Player& player = registry.players.get(b);
 			Motion& motion = registry.motions.get(b);
@@ -559,7 +558,6 @@ void WorldSystem::handle_collisions()
 			}
 
 			registry.remove_all_components_of(a);
-			std::cout << "Health Bar ID after: " << registry.healthBar.entities[0] << std::endl;
 		}
 
 		// projectile vs player collision
@@ -579,18 +577,6 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
-			Entity healthBar = registry.healthBar.entities[0];
-			Motion& healthBar_motion = registry.motions.get(healthBar);
-
-			// Get new health percentage based on player's health
-			float barWidth = WINDOW_WIDTH_PX;
-			float newWidth = barWidth * (player.health / 100.0f);
-
-			// Make sure the health bar is fixed on the left side
-			healthBar_motion.scale.x = newWidth;
-			// Adjust to keep left edge fixed
-			healthBar_motion.position.x = newWidth / 2.0f;
-
 			registry.remove_all_components_of(a);
 
 			if (player.health <= 0) {
@@ -609,17 +595,6 @@ void WorldSystem::handle_collisions()
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
-
-			Entity healthBar = registry.healthBar.entities[0];
-			Motion& healthBar_motion = registry.motions.get(healthBar);
-
-			// Get new health percentage
-			float barWidth = WINDOW_WIDTH_PX;
-			float newWidth = barWidth * (player.health / 100.0f);
-
-			// Make sure the health bar is fixed on the left side
-			healthBar_motion.scale.x = newWidth;
-			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 
 			registry.remove_all_components_of(b);
 
@@ -646,18 +621,6 @@ void WorldSystem::handle_collisions()
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
 			}
-
-			// TODO: Move this to help function? - this chunk of code is called many times
-			Entity healthBar = registry.healthBar.entities[0];
-			Motion& healthBar_motion = registry.motions.get(healthBar);
-
-			// Get new health percentage
-			float barWidth = WINDOW_WIDTH_PX;
-			float newWidth = barWidth * (player.health / 100.0f);
-
-			// Make sure the health bar is fixed on the left side
-			healthBar_motion.scale.x = newWidth;
-			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 
 			std::cout << "Player Health: " << player.health << std::endl;
 		}
@@ -711,30 +674,9 @@ void WorldSystem::handle_collisions()
 		// calc healthbar if player is hit
 		if (registry.players.has(a)) {
 			Player& player = registry.players.get(a);
-			// determine healthbar
-			Entity healthBar = registry.healthBar.entities[0];
-			Motion& healthBar_motion = registry.motions.get(healthBar);
 
-			// Get new health percentage
-			float barWidth = WINDOW_WIDTH_PX;
-			float newWidth = barWidth * (player.health / 100.0f);
-
-			// Make sure the health bar is fixed on the left side
-			healthBar_motion.scale.x = newWidth;
-			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 		} else if (registry.players.has(b)) {
 			Player& player = registry.players.get(b);
-			// determine healthbar
-			Entity healthBar = registry.healthBar.entities[0];
-			Motion& healthBar_motion = registry.motions.get(healthBar);
-
-			// Get new health percentage
-			float barWidth = WINDOW_WIDTH_PX;
-			float newWidth = barWidth * (player.health / 100.0f);
-
-			// Make sure the health bar is fixed on the left side
-			healthBar_motion.scale.x = newWidth;
-			healthBar_motion.position.x = newWidth / 2.0f; // Adjust to keep left edge fixed
 		}
 	}
 
@@ -980,8 +922,7 @@ void WorldSystem::LoadLevel1()
 	createGoalDoor(renderer, vec2 { 1400, 100 }, vec2 { 100, 180 });
 
 	// Spawn Player
-	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, 100);
-	Entity healthBar = createHealthBar(100.0f);
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
 }
 
 // TODO: Think of a better way of keeping player health onto the next level
@@ -1017,5 +958,4 @@ void WorldSystem::LoadLevel2(int player_health)
 
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
-	Entity healthBar = createHealthBar(player_health);
 }

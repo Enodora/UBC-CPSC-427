@@ -27,10 +27,10 @@ public:
 	ComponentContainer<Item> items;
 	ComponentContainer<Projectile> projectiles;
 	ComponentContainer<Environment> environments;
-	ComponentContainer<healthBar> healthBar;
 	ComponentContainer<GoalDoor> goalDoors;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<TextBox> textBox;
+	ComponentContainer<Boss> bosses;
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{
@@ -50,10 +50,10 @@ public:
 		registry_list.push_back(&items);
 		registry_list.push_back(&projectiles);
 		registry_list.push_back(&environments);
-		registry_list.push_back(&healthBar);
 		registry_list.push_back(&goalDoors);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&textBox);
+		registry_list.push_back(&bosses);
 	}
 
 	void clear_all_components()
