@@ -88,6 +88,45 @@ void RenderSystem::drawGridLine(Entity entity, const mat3& projection)
 	gl_has_errors();
 }
 
+void RenderSystem::drawEnvBlocks(const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection) {
+    const GLuint used_effect_enum = (GLuint)EFFECT_ASSET_ID::ENV;
+    const GLuint program = (GLuint)effects[used_effect_enum];
+    glUseProgram(program);
+    gl_has_errors();
+    GLuint texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::Wall];
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture_id);
+    glUniform1i(glGetUniformLocation(program, "envTexture"), 0);
+    gl_has_errors();
+    GLuint vbo = vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::SPRITE];
+    GLuint ibo = index_buffers[(GLuint)GEOMETRY_BUFFER_ID::SPRITE];
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    gl_has_errors();
+    GLint in_position_loc = glGetAttribLocation(program, "in_position");
+    GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
+    gl_has_errors();
+    glEnableVertexAttribArray(in_texcoord_loc);
+    glVertexAttribPointer(in_texcoord_loc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)sizeof(vec3));
+    gl_has_errors();
+    for (size_t i = 0; i < positions.size(); ++i) {
+        Transform transform;
+        transform.translate(positions[i]);  
+        transform.scale(sizes[i]);        
+        GLuint transform_loc = glGetUniformLocation(program, "transform");
+        glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*)&transform.mat);
+        gl_has_errors();
+
+        GLuint projection_loc = glGetUniformLocation(program, "projection");
+        glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+        gl_has_errors();
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+        gl_has_errors();
+    }
+}
+
 void RenderSystem::drawTexturedMesh(Entity entity, const mat3& projection)
 {
 	Motion& motion = registry.motions.get(entity);
@@ -313,7 +352,23 @@ void RenderSystem::draw()
 			drawTexturedMesh(entity, projection_2D);
 		}
 	}
+	// std::vector<vec2> env_positions = { {ENV_BLOCK_WIDTH_PX / 2, ENV_BLOCK_WIDTH_PX * 29.5} };
+	// std::vector<vec2> env_sizes = { {ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX}, {60, 60}, {70, 70} }; 
+	std::vector<vec2> env_positions;
+	std::vector<vec2> env_sizes;
 
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, startY});
+	}
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({startX, y});
+	}
+	drawEnvBlocks(env_positions, env_sizes, projection_2D);
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
 	drawToScreen();

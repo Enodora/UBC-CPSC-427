@@ -113,9 +113,46 @@ float getRandomMultiplier()
 	return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
 
+vec2 aabbCollidesWithBlock(const Motion& motion, const vec2& block_position, const vec2& block_size) {
+
+    float entity_left = motion.position.x;
+    float entity_right = motion.position.x + std::abs(motion.scale.x);  
+    float entity_top = motion.position.y;
+    float entity_bottom = motion.position.y + std::abs(motion.scale.y);
+    float block_left = block_position.x;
+    float block_right = block_position.x + block_size.x;
+    float block_top = block_position.y;
+    float block_bottom = block_position.y + block_size.y;
+
+    float overlapX = std::min(entity_right, block_right) - std::max(entity_left, block_left);
+    float overlapY = std::min(entity_bottom, block_bottom) - std::max(entity_top, block_top);
+
+   
+    if (overlapX > 0 && overlapY > 0) {
+        return vec2{ overlapX, overlapY }; 
+    }
+    return vec2{ 0.0f, 0.0f };
+}
+
+
+
 void PhysicsSystem::step()
 {
 	auto& motion_registry = registry.motions;
+	std::vector<vec2> env_positions;
+	std::vector<vec2> env_sizes;
+
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.5f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, startY});
+	}
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({startX, y});
+	}
 	const float MAX_VELOCITY = 75.0f;
 	for (uint i = 0; i < motion_registry.size(); i++) {
 		Motion& motion = motion_registry.components[i];
@@ -192,11 +229,40 @@ void PhysicsSystem::step()
 		}
 	}
 
-	// Collision detection (using AABB)
 	ComponentContainer<Motion>& motion_container = registry.motions;
 	for (uint i = 0; i < motion_container.components.size(); i++) {
 		Motion& motion_i = motion_container.components[i];
 		Entity entity_i = motion_container.entities[i];
+
+		for (uint j = 0; j < env_positions.size(); j++) {
+            vec2 env_position = env_positions[j];
+            vec2 env_size = env_sizes[j];
+			vec2 overlap = aabbCollidesWithBlock(motion_i, env_position, env_size);
+            if (overlap.x > 0 && overlap.y > 0) {
+				if(registry.players.has(entity_i)){
+				Player player = registry.players.get(entity_i);
+				if (overlap.x < overlap.y) {
+					if (motion_i.velocity.x > 0) {
+						motion_i.position.x -= overlap.x;
+					} else {
+						motion_i.position.x += overlap.x;
+					}
+					motion_i.velocity.x = 0;
+				} else { 
+					if (motion_i.velocity.y > 0) {
+						motion_i.position.y -= overlap.y;
+						motion_i.velocity.y = 0;
+
+						player.on_ground = true;
+						player.jump_timer = 0.f;
+					} else {
+						motion_i.position.y += overlap.y;
+						motion_i.velocity.y = 0;
+					} 
+				}
+			}
+        }
+	}
 		for (uint j = i + 1; j < motion_container.components.size(); j++) {
 			Motion& motion_j = motion_container.components[j];
 			Entity entity_j = motion_container.entities[j];

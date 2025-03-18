@@ -896,16 +896,16 @@ void WorldSystem::LoadLevel1()
 		createEnvironmentCell(vec2(x, 0));
 	}
 
-	// ground
-	for (int x = 0; x < columns; x++) {
-		createEnvironmentCell(vec2(x, rows - 1));
-	}
+	// // ground
+	// for (int x = 0; x < columns; x++) {
+	// 	createEnvironmentCell(vec2(x, rows - 1));
+	// }
 
 	// wall
-	for (int y = 0; y < rows; y++) {
-		createEnvironmentCell(vec2(0, y)); // left
-		createEnvironmentCell(vec2(columns - 1, y)); // right
-	}
+	// for (int y = 0; y < rows; y++) {
+	// 	createEnvironmentCell(vec2(0, y)); // left
+	// 	createEnvironmentCell(vec2(columns - 1, y)); // right
+	// }
 
 	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
