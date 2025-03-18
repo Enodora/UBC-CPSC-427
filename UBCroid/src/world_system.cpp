@@ -785,19 +785,17 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
 			Motion& player_motion = registry.motions.get(player);
-
-			// TODO: Global variable bullet speed
-			float bullet_speed = 300.0f;
+			
 			vec2 bullet_velocity;
 			vec2 offset = vec2(0.0f);
 			float offsetAmount = 5.0f;
 
 			// Shoot based on player direction
 			if (player_motion.scale.x < 0) {
-				bullet_velocity = vec2(-bullet_speed, 0.0f);
+				bullet_velocity = vec2(-PLAYER_PROJECTILE_SPEED, 0.0f);
 				offset = vec2(-offsetAmount, 0.0f);
 			} else {
-				bullet_velocity = vec2(bullet_speed, 0.0f);
+				bullet_velocity = vec2(PLAYER_PROJECTILE_SPEED, 0.0f);
 				offset = vec2(offsetAmount, 0.0f);
 			}
 

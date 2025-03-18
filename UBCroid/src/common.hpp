@@ -65,6 +65,8 @@ const int INVADER_SPAWN_RATE_MS = 2 * 1000;
 
 const int PROJECTILE_DAMAGE = 10;
 
+const int PLAYER_PROJECTILE_SPEED = 400.0f;
+
 // For our Project
 extern float elapsed_ms;
 extern float accumulated_ms;
