@@ -443,6 +443,8 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
+	levelIndex = 1;
+
 	LoadLevel1();
 }
 
