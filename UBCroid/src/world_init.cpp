@@ -166,7 +166,7 @@ Entity createItem(vec2 pos)
 	motion.angle = 0.f;
 
 	registry.renderRequests.insert(entity,
-		{ TEXTURE_ASSET_ID::PROJECTILE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+		{ TEXTURE_ASSET_ID::ITEM_POWER, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
 	Item& item = registry.items.emplace(entity);
 	item.y_pos = pos.y;
@@ -292,7 +292,7 @@ Entity createBackground(RenderSystem* renderer)
 	motion.angle = 0.f;
 
 	registry.renderRequests.insert(entity,
-		{ TEXTURE_ASSET_ID::BACKGROUND, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+		{ TEXTURE_ASSET_ID::CYBERPUNK_BG2, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;
 }

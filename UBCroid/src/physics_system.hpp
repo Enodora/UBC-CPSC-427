@@ -12,7 +12,7 @@ class PhysicsSystem
 
 {
 public:
-	void step();
+	void step(std::vector<vec2> env_positions, std::vector<vec2> env_sizes);
 
 	void handleStaticCollisions();
 

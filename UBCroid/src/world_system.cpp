@@ -10,18 +10,21 @@
 #include "physics_system.hpp"
 
 // create the world
-bool WorldSystem::tutorial = false;
+// Reminder: turn on tutorial for submission
+bool WorldSystem::tutorial = true;
 int WorldSystem::level = 1;
 WorldSystem::WorldSystem()
 	: points(0)
 	, max_towers(MAX_TOWERS_START)
 	, next_invader_spawn(0)
 	, invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
-	, levelIndex(1)
+	, levelIndex(2)
 //  CODE for moving Camera
 // Uncomment when healthbar is fixed
  ,cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
- zoom(1.5f)
+ zoom(2.5f),
+ env_positions({}),
+ env_sizes({})
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -404,7 +407,7 @@ bool WorldSystem::step()
 	}
 	
 	if (tutorial && part == 5) {
-		renderer->setCamera({1000,300}, zoom);
+		renderer->setCamera({1200,200}, zoom);
 		return true;
 
 	}
@@ -472,6 +475,11 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(a);
 
 			if (enemy.health <= 0) {
+				// If on level 2 and killed the boss then create door for next level
+				if (enemy.is_boss && levelIndex == 2) {
+					createGoalDoor(renderer, vec2 { 1450, 800 }, vec2 { 100, 150 });
+				}
+
 				Enemy& enemy = registry.enemies.get(b);
 				enemy.health -= proj.damage;
 				registry.remove_all_components_of(a);
@@ -480,6 +488,7 @@ void WorldSystem::handle_collisions()
 					registry.remove_all_components_of(b);
 					points++;
 				}
+		
 			}
 		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
 
@@ -494,6 +503,10 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(b);
 
 			if (enemy.health <= 0) {
+				// If on level 2 and killed the boss then create door for next level
+				if (enemy.is_boss && levelIndex == 2) {
+					createGoalDoor(renderer, vec2 { 1450, 800 }, vec2 { 100, 150 });
+				}
 				Enemy& enemy = registry.enemies.get(a);
 				enemy.health -= proj.damage;
 				registry.remove_all_components_of(b);
@@ -787,28 +800,50 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 5;
-			createText(renderer, { 900, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 800, 100 });
+			createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 50 });
 		}
+		
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
 			Motion& player_motion = registry.motions.get(player);
+			Player& p = registry.players.get(player);
 			
 			vec2 bullet_velocity;
 			vec2 offset = vec2(0.0f);
 			float offsetAmount = 5.0f;
 
-			// Shoot based on player direction
-			if (player_motion.scale.x < 0) {
-				bullet_velocity = vec2(-PLAYER_PROJECTILE_SPEED, 0.0f);
-				offset = vec2(-offsetAmount, 0.0f);
-			} else {
-				bullet_velocity = vec2(PLAYER_PROJECTILE_SPEED, 0.0f);
-				offset = vec2(offsetAmount, 0.0f);
-			}
+			if (p.ammo > 0 ){
+				p.ammo--;
+				// Shoot based on player direction
+				if (player_motion.scale.x < 0) {
+					bullet_velocity = vec2(-PLAYER_PROJECTILE_SPEED, 0.0f);
+					offset = vec2(-offsetAmount, 0.0f);
+				} else {
+					bullet_velocity = vec2(PLAYER_PROJECTILE_SPEED, 0.0f);
+					offset = vec2(offsetAmount, 0.0f);
+				}
 
-			vec2 bullet_size = vec2(10.f, 10.f);
-			createProjectile(
-				player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
+				vec2 bullet_size = vec2(10.f, 10.f);
+				createProjectile(
+					player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
+			}
+		}
+	}
+
+	// E key
+	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
+		if (tutorial && part == 6) {
+			std::cout << "reloaded" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 7;
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+		}
+		if (!registry.players.entities.empty()) {
+			Entity playerEntity = registry.players.entities[0];
+			Player& player = registry.players.get(playerEntity);
+			player.ammo = 5;
+			std::cout << "Reloaded!" << std::endl;
 		}
 	}
 
@@ -844,8 +879,8 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, { 300, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 400, 100 });
-		} else if (tutorial && part == 6) {
+			createText(renderer, { 300, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 400, 100 });
+		} else if (tutorial && part == 7) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
@@ -912,6 +947,113 @@ void WorldSystem::LoadLevel1()
 	// 	createEnvironmentCell(vec2(columns - 1, y)); // right
 	// }
 
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	//floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, startY});
+	}
+	//left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({startX, y});
+	}
+
+	//ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*0.5});
+	}
+	//right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
+	}
+
+	//first floor ceiling
+	for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*21.5});
+	}
+
+	//first floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX*21.5; y >= 10 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 39.5, y});
+	}
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({48.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*21.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({45.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*25.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*19.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({40.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({43.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+
+	//third floor floor 
+	for (float x = 34.5* ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+	}
+
+	for (float x = 10.5* ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+	}
+
+	//third floor wall 
+	for (float y = ENV_BLOCK_WIDTH_PX* 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({10.5* ENV_BLOCK_WIDTH_PX, y});
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX* 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, y});
+	}
+	//second floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 6 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
+	}
+	//seconf floor ceiling
+	for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*16.5});
+	}
+	
+	//third floor jumps
+	for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*13.5});
+	}
+
+	for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
+	}
+
+	for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
+	}
+	//second floor jumps 
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({3.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({1.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
+	env_positions.push_back({4.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({6.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*5.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	
+
 	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
 		// Randomness for item effect
@@ -927,10 +1069,10 @@ void WorldSystem::LoadLevel1()
 	// }
 
 	createEnemy(
-		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+		renderer, vec2 { 600, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
 
 	createItem(vec2 { 270, 180 });
-	createGoalDoor(renderer, vec2 { 1400, 100 }, vec2 { 100, 180 });
+	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
 
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
@@ -939,33 +1081,60 @@ void WorldSystem::LoadLevel1()
 // TODO: Think of a better way of keeping player health onto the next level
 void WorldSystem::LoadLevel2(int player_health)
 {
-	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
-	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	//floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, startY});
+	}
+	//left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({startX, y});
+	}
+
+	//ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*0.5});
+	}
+	//right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
+	}
+
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 27.5});
+	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	env_positions.push_back({7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 28.5});
+
+	for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	}
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+	// 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	// 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+
 	createBackground(renderer);
-	// ceiling
-	for (int x = 0; x < columns; x++) {
-		createEnvironmentCell(vec2(x, 0));
-	}
-
-	// ground
-	for (int x = 0; x < columns; x++) {
-		createEnvironmentCell(vec2(x, rows - 1));
-	}
-
-	// wall
-	for (int y = 0; y < rows; y++) {
-		createEnvironmentCell(vec2(0, y)); // left
-		createEnvironmentCell(vec2(columns - 1, y)); // right
-	}
 
 	createEnemy(
-		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
+		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
 	// TODO: Balance the game and determine the number of enemies
-	// createEnemy(
-	// 	renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
-	// createEnemy(
-	// 	renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
-	createBoss(renderer, vec2 { 1000, 800 }, vec2 { 30, 40 }, true);
+	createEnemy(
+		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(
+		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);

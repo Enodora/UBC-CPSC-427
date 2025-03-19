@@ -13,9 +13,10 @@ struct Player {
 	float jump_timer;
 	float invincibility_timer = 0.f; // for collision
 	bool visible;
+	int ammo = 5; // number of bullets before needing to reload
 };
 
-enum class ENEMY_TYPE { Ranged = 0, Melee = 1 };
+enum class ENEMY_TYPE { Ranged = 0, Melee = 1, None = 2 };
 enum class EnemyState { Idle, Chasing, Attacking, Retreating };
 // Tower
 struct Enemy {
@@ -200,6 +201,14 @@ enum class TEXTURE_ASSET_ID {
 	DOG_SHOOT_7 = DOG_SHOOT_6 + 1,
 	DOG_SHOOT_8 = DOG_SHOOT_7 + 1,
 	DOG_SHOOT_9 = DOG_SHOOT_8 + 1,
+	RELOAD_TEXT = DOG_SHOOT_9 + 1,
+	LEVEL_ONE_MAP = RELOAD_TEXT + 1,
+	CYBERPUNK_BG1 = LEVEL_ONE_MAP + 1,
+	CYBERPUNK_BG2 = CYBERPUNK_BG1 + 1,
+	UNDERWATER_BG = CYBERPUNK_BG2 + 1,
+	CYBERPUNK_BG3 = UNDERWATER_BG + 1,
+	ITEM_POWER = CYBERPUNK_BG3 + 1,
+	LEVEL_TWO_MAP = ITEM_POWER + 1,
 
 	TEXTURE_COUNT
 };

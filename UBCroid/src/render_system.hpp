@@ -80,6 +80,14 @@ class RenderSystem {
 		textures_path("dog-shoot/tile006.png"),
 		textures_path("dog-shoot/tile007.png"),
 		textures_path("dog-shoot/tile008.png"),
+		textures_path("text/reload-text.png"),
+		textures_path("maps/level-one-map.png"),
+		textures_path("environment/cyberpunk-bg.png"),
+		textures_path("environment/cyberpunk-bg-2.png"),
+		textures_path("environment/underwater-bg.png"),
+		textures_path("environment/cyberpunk-bg-3.png"),
+		textures_path("items/power-up1.png"),
+		textures_path("maps/level-two-map.png"),
 
 	};
 
@@ -119,7 +127,7 @@ public:
 	~RenderSystem();
 
 	// Draw all entities
-	void draw();
+	void draw(std::vector<vec2> env_positions,std::vector<vec2> env_sizes, int levelIndex);
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
@@ -142,6 +150,9 @@ private:
 	void drawEnvBlocks(const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
+	void drawUIAmmoCount();
+	void drawText(const std::string& text, vec2 pos, vec2 charSize);
+	void drawMiniMap(int levelIndex);
 
 	// Window handle
 	GLFWwindow* window;

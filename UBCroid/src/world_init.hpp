@@ -40,6 +40,7 @@ Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size);
 Entity createBackground(RenderSystem* renderer);
 
 Entity createText(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
+Entity loadMiniMap(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
 
 Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_tracking);
 

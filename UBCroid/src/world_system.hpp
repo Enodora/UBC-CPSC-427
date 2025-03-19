@@ -52,6 +52,10 @@ public:
 	*/
 	float lerp(float startPos, float endPos, float t);
 
+	std::vector<vec2> env_positions;
+	std::vector<vec2> env_sizes;
+	unsigned int levelIndex;
+
 private:
 	float mouse_pos_x = 0.0f;
 	float mouse_pos_y = 0.0f;
@@ -76,7 +80,7 @@ private:
 
 	// Number of invaders stopped by the enemies, displayed in the window title
 	unsigned int points;
-	unsigned int levelIndex;
+
 	bool isGameOver = false;
 	int part = 1;
 	// Game state

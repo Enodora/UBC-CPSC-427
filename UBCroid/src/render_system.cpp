@@ -6,10 +6,12 @@
 // internal
 #include "render_system.hpp"
 #include "tinyECS/registry.hpp"
+#include "world_init.hpp"
+#include "world_system.hpp"
+
 
 void RenderSystem::drawGridLine(Entity entity, const mat3& projection)
 {
-
 	// Transformation code, see Rendering and Transformation in the template
 	// specification for more info Incrementally updates transformation matrix,
 	// thus ORDER IS IMPORTANT
@@ -29,6 +31,7 @@ void RenderSystem::drawGridLine(Entity entity, const mat3& projection)
 	assert(render_request.used_geometry != GEOMETRY_BUFFER_ID::GEOMETRY_COUNT);
 	const GLuint vbo = vertex_buffers[(GLuint)render_request.used_geometry];
 	const GLuint ibo = index_buffers[(GLuint)render_request.used_geometry];
+	
 
 	// Setting vertex and index buffers
 	glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -313,7 +316,7 @@ void RenderSystem::drawToScreen()
 
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
-void RenderSystem::draw()
+void RenderSystem::draw(std::vector<vec2> env_positions,std::vector<vec2> env_sizes, int levelIndex)
 {
 
 	// Getting size of window
@@ -352,122 +355,7 @@ void RenderSystem::draw()
 			drawTexturedMesh(entity, projection_2D);
 		}
 	}
-	// std::vector<vec2> env_positions = { {ENV_BLOCK_WIDTH_PX / 2, ENV_BLOCK_WIDTH_PX * 29.5} };
-	// std::vector<vec2> env_sizes = { {ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX}, {60, 60}, {70, 70} }; 
-	std::vector<vec2> env_positions;
-	std::vector<vec2> env_sizes;
 
-	float startX = ENV_BLOCK_WIDTH_PX / 2;
-	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
-	//floor
-	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, startY});
-	}
-	//left wall
-	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({startX, y});
-	}
-
-	//ceiling
-	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*0.5});
-	}
-	//right wall
-	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
-	}
-
-	if(WorldSystem::level == 1){
-	//first floor ceiling
-	for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*21.5});
-	}
-
-	//first floor wall
-	for (float y = ENV_BLOCK_WIDTH_PX*21.5; y >= 10 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 39.5, y});
-	}
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({48.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*21.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({45.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*25.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*19.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({40.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({43.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
-
-	//third floor floor 
-	for (float x = 34.5* ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
-	}
-
-	for (float x = 10.5* ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
-	}
-
-	//third floor wall 
-	for (float y = ENV_BLOCK_WIDTH_PX* 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({10.5* ENV_BLOCK_WIDTH_PX, y});
-	}
-
-	for (float y = ENV_BLOCK_WIDTH_PX* 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, y});
-	}
-	//second floor wall
-	for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 6 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
-	}
-	//seconf floor ceiling
-	for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*16.5});
-	}
-	
-	//third floor jumps
-	for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*13.5});
-	}
-
-	for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
-	}
-
-	for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
-	}
-	//second floor jumps 
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({3.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({1.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
-	env_positions.push_back({4.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({6.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*5.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-}else if(WorldSystem::level == 2){
-	std::cout << "level2" << std::endl;
-
-}
-
-	//left wall
 	drawEnvBlocks(env_positions, env_sizes, projection_2D);
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
@@ -486,6 +374,8 @@ void RenderSystem::draw()
 	// it is fixed to the top left of the screen
     drawUIPlayerHealthBar(healthFraction);
 
+	drawUIAmmoCount();
+
 	// kinda inefficient to loop through all enemies just to find the boss
 	bool is_boss_on_screen = false;
 	float boss_health_fraction = 1.0f;
@@ -502,6 +392,8 @@ void RenderSystem::draw()
 	if (is_boss_on_screen) {
 		drawUIBossHealthBar(boss_health_fraction);
 	}
+
+	drawMiniMap(levelIndex);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -748,4 +640,146 @@ void RenderSystem::drawUIBossHealthBar(float healthFraction)
 
     glDeleteBuffers(1, &vbo);
     glDeleteBuffers(1, &ibo);
+}
+
+void RenderSystem::drawUIAmmoCount() {
+    mat3 uiProjection = {
+        { 2.0f / WINDOW_WIDTH_PX, 0, 0 },
+        { 0, 2.0f / WINDOW_HEIGHT_PX, 0 },
+        { -1, -1, 1 }
+    };
+
+    float radius = 10.0f;
+    float spacing = 5.0f;
+    float marginRight = 40.0f;
+    float marginBottom = 20.0f;  
+
+    float centerX = WINDOW_WIDTH_PX - marginRight - radius;
+
+    float baseCenterY = marginBottom + radius;
+
+    // player current ammo count
+    int ammo = 0;
+    if (!registry.players.entities.empty()) {
+        Entity playerEntity = registry.players.entities[0];
+        ammo = registry.players.get(playerEntity).ammo;
+    }
+
+    GLuint uiProgram = effects[(GLuint)EFFECT_ASSET_ID::EGG];
+    glUseProgram(uiProgram);
+    glUniformMatrix3fv(glGetUniformLocation(uiProgram, "projection"), 1, GL_FALSE, (float*)&uiProjection);
+    // Use an identity transform for UI.
+    mat3 identity = {
+        { 1.f, 0.f, 0.f },
+        { 0.f, 1.f, 0.f },
+        { 0.f, 0.f, 1.f }
+    };
+    glUniformMatrix3fv(glGetUniformLocation(uiProgram, "transform"), 1, GL_FALSE, (float*)&identity);
+
+    glUniform3f(glGetUniformLocation(uiProgram, "fcolor"), 1.0f, 1.0f, 1.0f);
+
+    const int segments = 20;
+
+	// 5 bullets
+    for (int i = 0; i < 5; i++) {
+        float circleCenterX = centerX;
+        float circleCenterY = baseCenterY + i * (2 * radius + spacing);
+
+		// yellow bullet
+        vec3 bulletColor = (i < ammo) ? vec3(1.0f, 1.0f, 0.0f) : vec3(0.3f, 0.3f, 0.3f);
+
+        std::vector<UIVertex> circleVertices;
+        circleVertices.reserve(segments + 2);
+        circleVertices.push_back({ vec3(circleCenterX, circleCenterY, 0), bulletColor });
+
+        for (int j = 0; j <= segments; j++) {
+            float theta = 2.0f * M_PI * j / segments;
+            float x = circleCenterX + radius * cos(theta);
+            float y = circleCenterY + radius * sin(theta);
+            circleVertices.push_back({ vec3(x, y, 0), bulletColor });
+        }
+
+        // Create a temporary VBO
+        GLuint vbo;
+        glGenBuffers(1, &vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, circleVertices.size() * sizeof(UIVertex), circleVertices.data(), GL_STATIC_DRAW);
+
+        GLint posLoc = glGetAttribLocation(uiProgram, "in_position");
+        GLint colLoc = glGetAttribLocation(uiProgram, "in_color");
+        glEnableVertexAttribArray(posLoc);
+        glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+        glEnableVertexAttribArray(colLoc);
+        glVertexAttribPointer(colLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+        glDrawArrays(GL_TRIANGLE_FAN, 0, circleVertices.size());
+        glDeleteBuffers(1, &vbo);
+    }
+
+	// TODO - implement freetype text rendering
+    // If no ammo remains
+	// display a message to reload
+    // if (ammo <= 0) {
+	// 	float textPosX = WINDOW_WIDTH_PX - 250;
+	// 	float textPosY = baseCenterY + 5 * (2 * radius + spacing) - 15;
+	// 	drawText("Press E to reload", vec2(textPosX, textPosY), vec2(10, 10));
+    // }
+}
+
+
+// TODO - implement freetype text rendering
+void RenderSystem::drawText(const std::string& text, vec2 pos, vec2 charSize) {
+    
+}
+
+void RenderSystem::drawMiniMap(int levelIndex) {
+    // 0,0 at bottom left
+    mat3 uiProjection = {
+        { 2.0f / WINDOW_WIDTH_PX, 0, 0 },
+        { 0, 2.0f / WINDOW_HEIGHT_PX, 0 },
+        { -1, -1, 1 }
+    };
+
+    float miniMapWidth  = 300.0f;
+    float miniMapHeight = 180.0f;
+
+    float posX = 0 + 150 + 20;
+    float posY = WINDOW_HEIGHT_PX;
+
+    GLuint shader = effects[(int)EFFECT_ASSET_ID::TEXTURED];
+    glUseProgram(shader);
+    
+    glUniformMatrix3fv(glGetUniformLocation(shader, "projection"), 1, GL_FALSE, (float*)&uiProjection);
+
+    Transform transform;
+    transform.translate(vec2(posX, posY - miniMapHeight));
+    transform.scale(vec2(miniMapWidth, miniMapHeight * -1.0f));
+    glUniformMatrix3fv(glGetUniformLocation(shader, "transform"), 1, GL_FALSE, (float*)&transform.mat);
+	GLuint minimapTexture;
+	if (levelIndex == 1) {
+    	minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
+	} else if (levelIndex == 2) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TWO_MAP];
+	}
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, minimapTexture);
+    glUniform1i(glGetUniformLocation(shader, "texture0"), 0);
+
+    GLuint vbo = vertex_buffers[(int)GEOMETRY_BUFFER_ID::SPRITE];
+    GLuint ibo = index_buffers[(int)GEOMETRY_BUFFER_ID::SPRITE];
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+
+    GLint posLoc = glGetAttribLocation(shader, "in_position");
+    GLint texLoc = glGetAttribLocation(shader, "in_texcoord");
+    glEnableVertexAttribArray(posLoc);
+    glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
+    glEnableVertexAttribArray(texLoc);
+    glVertexAttribPointer(texLoc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)sizeof(vec3));
+
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    glBindTexture(GL_TEXTURE_2D, 0);
 }
