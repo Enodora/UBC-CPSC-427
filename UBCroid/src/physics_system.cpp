@@ -113,9 +113,141 @@ float getRandomMultiplier()
 	return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
 
+vec2 aabbCollidesWithBlock(const Motion& motion, const vec2& block_position, const vec2& block_size) {
+
+    float entity_left = motion.position.x;
+    float entity_right = motion.position.x + std::abs(motion.scale.x);  
+    float entity_top = motion.position.y;
+    float entity_bottom = motion.position.y + std::abs(motion.scale.y);
+    float block_left = block_position.x;
+    float block_right = block_position.x + block_size.x;
+    float block_top = block_position.y;
+    float block_bottom = block_position.y + block_size.y;
+
+    float overlapX = std::min(entity_right, block_right) - std::max(entity_left, block_left);
+    float overlapY = std::min(entity_bottom, block_bottom) - std::max(entity_top, block_top);
+
+   
+    if (overlapX > 0 && overlapY > 0) {
+        return vec2{ overlapX, overlapY }; 
+    }
+    return vec2{ 0.0f, 0.0f };
+}
+
+
+
 void PhysicsSystem::step()
 {
 	auto& motion_registry = registry.motions;
+	std::vector<vec2> env_positions;
+	std::vector<vec2> env_sizes;
+
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	//floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, startY});
+	}
+	//left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({startX, y});
+	}
+
+	//ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*0.5});
+	}
+	//right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
+	}
+	if(WorldSystem::level == 1){
+		//first floor ceiling
+		for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*21.5});
+		}
+	
+		//first floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX*21.5; y >= 10 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({ENV_BLOCK_WIDTH_PX * 39.5, y});
+		}
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({48.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*21.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({45.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*25.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*19.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({40.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({43.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+	
+		//third floor floor 
+		for (float x = 34.5* ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+		}
+	
+		for (float x = 10.5* ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+		}
+	
+		//third floor wall 
+		for (float y = ENV_BLOCK_WIDTH_PX* 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({10.5* ENV_BLOCK_WIDTH_PX, y});
+		}
+	
+		for (float y = ENV_BLOCK_WIDTH_PX* 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, y});
+		}
+		//second floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 6 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
+		}
+		//seconf floor ceiling
+		for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*16.5});
+		}
+		
+		//third floor jumps
+		for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*13.5});
+		}
+	
+		for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
+		}
+	
+		for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
+		}
+		//second floor jumps 
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({3.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({1.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
+		env_positions.push_back({4.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({6.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*5.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	}
 	const float MAX_VELOCITY = 75.0f;
 	for (uint i = 0; i < motion_registry.size(); i++) {
 		Motion& motion = motion_registry.components[i];
@@ -192,11 +324,69 @@ void PhysicsSystem::step()
 		}
 	}
 
-	// Collision detection (using AABB)
 	ComponentContainer<Motion>& motion_container = registry.motions;
 	for (uint i = 0; i < motion_container.components.size(); i++) {
 		Motion& motion_i = motion_container.components[i];
 		Entity entity_i = motion_container.entities[i];
+
+		for (uint j = 0; j < env_positions.size(); j++) {
+            vec2 env_position = env_positions[j];
+            vec2 env_size = env_sizes[j];
+			vec2 overlap = aabbCollidesWithBlock(motion_i, env_position, env_size);
+            if (overlap.x > 0 && overlap.y > 0) {
+				if(registry.players.has(entity_i)){
+				Player player = registry.players.get(entity_i);
+				if (overlap.x < overlap.y) {
+					if (motion_i.velocity.x > 0) {
+						motion_i.position.x -= overlap.x;
+					} else {
+						motion_i.position.x += overlap.x;
+					}
+					motion_i.velocity.x = 0;
+				} else { 
+					if (motion_i.velocity.y > 0) {
+						std::cout << "Before assignment - Jump Timer: " << player.jump_timer 
+          << ", On Ground: " << player.on_ground << std::endl;
+
+						std::cout << "hit floor" << std::endl;
+						motion_i.position.y -= overlap.y;
+						motion_i.velocity.y = 0;
+
+						player.on_ground = true;
+						player.jump_timer = 10.f;
+						std::cout << "After assignment - Jump Timer: " << player.jump_timer 
+          << ", On Ground: " << player.on_ground << std::endl;
+					} else {
+						motion_i.position.y += overlap.y;
+						player.on_ground = true;
+						player.jump_timer = 0.f;
+						motion_i.velocity.y = 0;
+					} 
+				}
+			}else if(registry.enemies.has(entity_i)){
+				Enemy enemies = registry.enemies.get(entity_i);
+				if (overlap.x < overlap.y) {
+					if (motion_i.position.x  < env_position[0] ) {
+						motion_i.position.x -= overlap.x;
+					} else {
+						motion_i.position.x += overlap.x;
+					}
+					motion_i.velocity.x = 0;
+				} else { 
+					if (motion_i.position.y  < env_position[1]) {
+						motion_i.position.y -= overlap.y;
+					} else {
+						motion_i.position.y += overlap.y;
+					} 	
+					motion_i.velocity.y = 0;			
+				
+				}
+			}else if(registry.projectiles.has(entity_i)){
+				registry.remove_all_components_of(entity_i);
+
+			}
+        }
+	}
 		for (uint j = i + 1; j < motion_container.components.size(); j++) {
 			Motion& motion_j = motion_container.components[j];
 			Entity entity_j = motion_container.entities[j];
@@ -274,8 +464,8 @@ void PhysicsSystem::handleStaticCollisions()
 						playerMotion.position.y -= overlap.y;
 						playerMotion.velocity.y = 0;
 
-						registry.players.get(playerEntity).on_ground = true;
-						registry.players.get(playerEntity).jump_timer = 0.f;
+						// registry.players.get(playerEntity).on_ground = true;
+						// registry.players.get(playerEntity).jump_timer = 0.f;
 					} else {
 						playerMotion.position.y += overlap.y;
 						playerMotion.velocity.y = 0;

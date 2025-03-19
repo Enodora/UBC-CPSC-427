@@ -42,8 +42,8 @@ public:
 
 	// should the game be over ?
 	bool is_over() const;
-	static bool tutorial; // Declare as static
-
+	static bool tutorial ; // Declare as static
+	static int level;
 	/*
 	We decided to implement our linear interpolation for the item movement. Items will be moving up
 	and down on the map before the player gets the item. The up and down motion is what we used

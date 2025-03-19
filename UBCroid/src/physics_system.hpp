@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/registry.hpp"
+#include "world_system.hpp"
 #include "tinyECS/tiny_ecs.hpp"
 #include "world_system.hpp"
 

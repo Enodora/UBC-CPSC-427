@@ -2,7 +2,6 @@
 
 #include <array>
 #include <utility>
-
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/tiny_ecs.hpp"
@@ -88,7 +87,7 @@ class RenderSystem {
 	// Make sure these paths remain in sync with the associated enumerators.
 	const std::array<std::string, effect_count> effect_paths
 		= { shader_path("coloured"), shader_path("egg"), shader_path("chicken"),
-			  shader_path("textured"), shader_path("vignette") };
+			  shader_path("textured"), shader_path("vignette"), shader_path("env") };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;
@@ -140,6 +139,7 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
+	void drawEnvBlocks(const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
 
