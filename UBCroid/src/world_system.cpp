@@ -766,7 +766,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// W Key
-	if (action == GLFW_PRESS && key == GLFW_KEY_W) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
+		Motion &p_motion = registry.motions.get(playerEntity);
+		if (p_motion.velocity.y > 6) {
+			return;
+		}
 		if (tutorial && part == 1) {
 			std::cout << "jumped" << std::endl;
 			Entity textbox = registry.textBox.entities[0];

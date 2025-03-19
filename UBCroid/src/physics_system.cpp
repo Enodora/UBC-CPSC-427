@@ -228,7 +228,7 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 			vec2 overlap = aabbCollidesWithBlock(motion_i, env_position, env_size);
             if (overlap.x > 0 && overlap.y > 0) {
 				if(registry.players.has(entity_i)){
-				Player player = registry.players.get(entity_i);
+				Player& player = registry.players.get(entity_i);
 				if (overlap.x < overlap.y) {
 					if (motion_i.velocity.x > 0) {
 						motion_i.position.x -= overlap.x;
@@ -246,12 +246,12 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 						motion_i.velocity.y = 0;
 
 						player.on_ground = true;
-						player.jump_timer = 10.f;
+						player.jump_timer = 0.f;
 		// 				std::cout << "After assignment - Jump Timer: " << player.jump_timer 
         //   << ", On Ground: " << player.on_ground << std::endl;
 					} else {
 						motion_i.position.y += overlap.y;
-						player.on_ground = true;
+						player.on_ground = false;
 						player.jump_timer = 0.f;
 						motion_i.velocity.y = 0;
 					} 
