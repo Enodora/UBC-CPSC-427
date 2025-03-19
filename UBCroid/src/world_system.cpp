@@ -10,7 +10,8 @@
 #include "physics_system.hpp"
 
 // create the world
-bool WorldSystem::tutorial = true;
+bool WorldSystem::tutorial = false;
+int WorldSystem::level = 1;
 WorldSystem::WorldSystem()
 	: points(0)
 	, max_towers(MAX_TOWERS_START)
@@ -642,6 +643,8 @@ void WorldSystem::handle_collisions()
 			levelIndex++;
 			switch (levelIndex) {
 			case 2:
+				std::cout << "done level 1" << std::endl;
+				WorldSystem::level = 2;
 				LoadLevel2(player_health);
 				break;
 			default:
@@ -659,6 +662,8 @@ void WorldSystem::handle_collisions()
 			levelIndex++;
 			switch (levelIndex) {
 			case 2:
+			std::cout << "done level 1" << std::endl;
+				WorldSystem::level = 2;
 				LoadLevel2(player_health);
 				break;
 			default:
@@ -746,7 +751,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// W Key
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_W) {
 		if (tutorial && part == 1) {
 			std::cout << "jumped" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
@@ -756,7 +761,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
-
+		std::cout << "Jump Key Pressed" << std::endl;
 		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
 
 		if (isRightPressed) {
@@ -892,9 +897,9 @@ void WorldSystem::LoadLevel1()
 	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
 	createBackground(renderer);
 	// ceiling
-	for (int x = 0; x < columns; x++) {
-		createEnvironmentCell(vec2(x, 0));
-	}
+	// for (int x = 0; x < columns; x++) {
+	// 	createEnvironmentCell(vec2(x, 0));
+	// }
 
 	// // ground
 	// for (int x = 0; x < columns; x++) {
@@ -916,10 +921,10 @@ void WorldSystem::LoadLevel1()
 		int randomNum = distr(gen);
 		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum);
 	}
-	for (const auto& data : LEVEL_MAP) {
-		std::cout << "MADEEEEE" << std::endl;
-		createEnvironmentCell(data[0], data[1]);
-	}
+	// for (const auto& data : LEVEL_MAP) {
+	// 	std::cout << "MADEEEEE" << std::endl;
+	// 	createEnvironmentCell(data[0], data[1]);
+	// }
 
 	createEnemy(
 		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);

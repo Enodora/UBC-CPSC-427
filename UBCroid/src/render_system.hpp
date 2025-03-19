@@ -2,7 +2,6 @@
 
 #include <array>
 #include <utility>
-
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/tiny_ecs.hpp"
