@@ -223,7 +223,8 @@ enum class GEOMETRY_BUFFER_ID {
 	EGG = TRIANGLE + 1,
 	DEBUG_LINE = EGG + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
-	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+	STAR = SCREEN_TRIANGLE + 1,
+	GEOMETRY_COUNT = STAR + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
@@ -284,3 +285,6 @@ struct UIVertex {
 };
 
 struct Boss {};
+
+struct StarObstacle {
+};

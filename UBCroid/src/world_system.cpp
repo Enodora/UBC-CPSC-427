@@ -930,6 +930,8 @@ void WorldSystem::LoadLevel1()
 		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
 
 	createItem(vec2 { 270, 180 });
+
+	createStarObstacle(renderer, vec2 { 400, 830 }, vec2 { 60, 60 });
 	createGoalDoor(renderer, vec2 { 1400, 100 }, vec2 { 100, 180 });
 
 	// Spawn Player

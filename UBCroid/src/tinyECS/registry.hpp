@@ -31,6 +31,7 @@ public:
 	ComponentContainer<Animation> animations;
 	ComponentContainer<TextBox> textBox;
 	ComponentContainer<Boss> bosses;
+	ComponentContainer<StarObstacle> starObstacles;
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{

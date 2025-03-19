@@ -45,3 +45,5 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 
 Entity createEnvironmentTriangle(RenderSystem* renderer, vec2 pos, vec2 size);
 Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 size);
+
+Entity createStarObstacle(RenderSystem* renderer, vec2 position, vec2 size);

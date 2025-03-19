@@ -361,3 +361,24 @@ Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 
 	vec2 centerPos = gridCellCenter(gridPos);
 	return createEnvironmentTriangle(renderer, centerPos, size);
 }
+
+Entity createStarObstacle(RenderSystem* renderer, vec2 position, vec2 size) {
+    Entity entity = Entity();
+
+    Motion& motion = registry.motions.emplace(entity);
+    motion.position = position;
+    motion.scale = size;
+    motion.velocity = vec2(0.0f, 0.0f);
+    motion.angle = 0.0f;
+
+    registry.starObstacles.emplace(entity, StarObstacle{});
+
+    Mesh& starMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::STAR);
+    registry.meshPtrs.emplace(entity, &starMesh);
+
+    registry.renderRequests.insert(entity,
+        { TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::STAR });
+
+    return entity;
+}
+
