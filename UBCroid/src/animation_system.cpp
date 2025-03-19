@@ -127,7 +127,7 @@ void AnimationSystem::step(float elapsed_ms)
 							= (motion.scale.x > 0) ? vec2(200, 0) : vec2(-200, 0);
 						// std::cout << motion.scale.x << "shoot it" << std::endl;
 						createProjectile(
-							projectilePos, vec2(100, 100), projectileVelocity, 2, true);
+							projectilePos, vec2(29, 29), projectileVelocity, 2, true);
 					}
 
 					// Go back to walking animation

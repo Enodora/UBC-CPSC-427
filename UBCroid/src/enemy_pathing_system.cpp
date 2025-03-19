@@ -20,6 +20,8 @@ uint manhattanDistance(const ivec2& a, const ivec2& b) { return abs(a.x - b.x) +
 int inflationCellsX = (int)ceil((INVADER_BB_WIDTH / 2.0f) / ENV_BLOCK_WIDTH_PX);
 int inflationCellsY = (int)ceil((INVADER_BB_HEIGHT / 2.0f) / ENV_BLOCK_HEIGHT_PX);
 
+int wallOffset = 14;
+
 // A* search routine that returns a path from start to goal.
 bool aStarSearch(const vector<vector<bool>>& walkable, const ivec2& start, const ivec2& goal,
 	int cols, int rows, vector<ivec2>& path, std::function<uint(const ivec2&)> hFunc)
@@ -82,7 +84,7 @@ bool aStarSearch(const vector<vector<bool>>& walkable, const ivec2& start, const
 	return false;
 }
 
-void EnemyPathFindingSystem::step()
+void EnemyPathFindingSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_sizes)
 {
 	// Determine grid dimensions.
 	int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
@@ -91,16 +93,15 @@ void EnemyPathFindingSystem::step()
 	// Build a base walkable grid.
 	vector<vector<bool>> baseWalkable(rows, vector<bool>(cols, true));
 	// Mark environment obstacles.
-	for (Entity env : registry.environments.entities) {
-		Motion& envMotion = registry.motions.get(env);
-		ivec2 cell = gridCoordFromPosition(envMotion.position);
-		if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
+	for (size_t i = 0; i < env_positions.size(); i++) {
+		vec2 envPos = env_positions[i];
+		vec2 envSize = env_sizes[i];
+		
+		ivec2 cell = gridCoordFromPosition(envPos);
+		
+		if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows) {
 			baseWalkable[cell.y][cell.x] = false;
-	}
-	// Mark borders as unwalkable.
-	for (int y = 0; y < rows; y++) {
-		baseWalkable[y][0] = false;
-		baseWalkable[y][cols - 1] = false;
+		}
 	}
 
 	// A* for enemy tracking
@@ -140,6 +141,20 @@ void EnemyPathFindingSystem::step()
 		if (foundPath && path.size() > 1) {
 			ivec2 nextCell = path[1];
 			vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
+			vec2 adjustment(0.0f, 0.0f);
+			
+			// If the next cell is near a cell then add some off set to avoid clipping issues
+			// push the target in the opposite direction of the wall
+			if (nextCell.x > 0 && !baseWalkable[nextCell.y][nextCell.x - 1])
+				adjustment.x += wallOffset;
+			if (nextCell.x < cols - 1 && !baseWalkable[nextCell.y][nextCell.x + 1])
+				adjustment.x -= wallOffset; 
+			if (nextCell.y > 0 && !baseWalkable[nextCell.y - 1][nextCell.x])
+				adjustment.y += wallOffset;
+			if (nextCell.y < rows - 1 && !baseWalkable[nextCell.y + 1][nextCell.x])
+				adjustment.y -= wallOffset;
+			
+			targetPos += adjustment;
 			vec2 direction = targetPos - enemyMotion.position;
 			float dist = glm::length(direction);
 			if (dist > 0.1f) {
@@ -155,17 +170,16 @@ void EnemyPathFindingSystem::step()
 	// A* for projectile tracking
 	ivec2 bossCell;
 	bool bossFound = false;
-	for (Entity enemy : registry.enemies.entities) {
-		Enemy& enemyData = registry.enemies.get(enemy);
-		if (enemyData.is_boss) {
-			Motion& bossMotion = registry.motions.get(enemy);
-			bossCell = gridCoordFromPosition(bossMotion.position);
-			bossFound = true;
-			break;
-		}
+	for (Entity boss : registry.bosses.entities) {
+		Motion& bossMotion = registry.motions.get(boss);
+		bossCell = gridCoordFromPosition(bossMotion.position);
+		bossFound = true;
 	}
-	if (!bossFound)
-		return; // No boss found; skip projectile tracking.
+	if (!bossFound) {
+		// delete all tracking projectiles
+		return;
+	}
+	// No boss found; skip projectile tracking.
 	// tracking should only be done for boss projectile
 	// REMOVE THIS IF WE WANT TO HAVE TRACKING FOR NON-BOSS PROJECTILES
 
@@ -173,6 +187,7 @@ void EnemyPathFindingSystem::step()
 		Projectile& projData = registry.projectiles.get(proj);
 		if (!projData.has_tracking)
 			continue;
+		
 		Motion& projMotion = registry.motions.get(proj);
 		ivec2 startCell = gridCoordFromPosition(projMotion.position);
 
@@ -193,6 +208,20 @@ void EnemyPathFindingSystem::step()
 		if (foundPath && path.size() > 1) {
 			ivec2 nextCell = path[1];
 			vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
+			vec2 adjustment(0.0f, 0.0f);
+			
+			// If the next cell is near a cell then add some off set to avoid clipping issues
+			// push the target in the opposite direction of the wall
+			if (nextCell.x > 0 && !baseWalkable[nextCell.y][nextCell.x - 1])
+				adjustment.x += wallOffset;
+			if (nextCell.x < cols - 1 && !baseWalkable[nextCell.y][nextCell.x + 1])
+				adjustment.x -= wallOffset; 
+			if (nextCell.y > 0 && !baseWalkable[nextCell.y - 1][nextCell.x])
+				adjustment.y += wallOffset;
+			if (nextCell.y < rows - 1 && !baseWalkable[nextCell.y + 1][nextCell.x])
+				adjustment.y -= wallOffset;
+			
+			targetPos += adjustment;
 			vec2 direction = targetPos - projMotion.position;
 			float dist = glm::length(direction);
 			if (dist > 0.1f) {

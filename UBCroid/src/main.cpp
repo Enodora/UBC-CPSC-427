@@ -63,13 +63,13 @@ int main()
 		// if necessary
 		world_system.step();
 		ai_system.step();
-		physics_system.step();
+		physics_system.step(world_system.env_positions, world_system.env_sizes);
 		physics_system.handleStaticCollisions();
 		world_system.handle_collisions();
-		enemy_pathing_system.step();
+		enemy_pathing_system.step(world_system.env_positions, world_system.env_sizes);
 		animation_system.step(elapsed_ms);
 
-		renderer_system.draw();
+		renderer_system.draw(world_system.env_positions, world_system.env_sizes, world_system.levelIndex);
 	}
 
 	return EXIT_SUCCESS;
