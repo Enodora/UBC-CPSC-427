@@ -16,6 +16,7 @@
 // Container for all our entities and game logic.
 // Individual rendering / updates are deferred to the update() methods.
 class WorldSystem {
+    friend class SaveLoadSystem;
 public:
 	WorldSystem();
 
@@ -29,7 +30,7 @@ public:
 	void close_window();
 
 	// starts the game
-	void init(RenderSystem* renderer);
+	void init(RenderSystem* renderer_arg, bool loadSaved);
 
 	// releases all associated resources
 	~WorldSystem();
@@ -64,6 +65,8 @@ public:
 	unsigned int keyCounter;
 	float fireCountTimer;
 	float fireDamageTimer;
+
+    bool loadedSave = false;
 
 private:
 	float mouse_pos_x = 0.0f;

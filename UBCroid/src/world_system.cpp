@@ -1,6 +1,7 @@
 // Header
 #include "world_system.hpp"
 #include "world_init.hpp"
+#include "SaveLoadSystem.hpp"
 
 // stlib
 #include "physics_system.hpp"
@@ -164,7 +165,7 @@ bool WorldSystem::start_and_load_sounds()
 	return true;
 }
 
-void WorldSystem::init(RenderSystem* renderer_arg)
+void WorldSystem::init(RenderSystem* renderer_arg, bool loadSaved)
 {
 
 	this->renderer = renderer_arg;
@@ -1068,6 +1069,16 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
 			motion.velocity.x = 0;
+	}
+
+	// k key for saving game state
+	if (action == GLFW_PRESS && key == GLFW_KEY_K) {
+		SaveLoadSystem saveLoad;
+		if (saveLoad.saveState("savegame.json", *this)) {
+			std::cout << "save" << std::endl;
+		} else {
+			std::cerr << "failed to save" << std::endl;
+		}
 	}
 
 	// D Key
