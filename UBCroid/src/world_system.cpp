@@ -1,5 +1,6 @@
 // Header
 #include "world_system.hpp"
+#include "SaveLoadSystem.hpp"
 #include "world_init.hpp"
 
 // stlib
@@ -19,12 +20,12 @@ WorldSystem::WorldSystem()
 	, next_invader_spawn(0)
 	, invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 	, levelIndex(2)
-//  CODE for moving Camera
-// Uncomment when healthbar is fixed
- ,cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
- zoom(2.5f),
- env_positions({}),
- env_sizes({})
+	//  CODE for moving Camera
+	// Uncomment when healthbar is fixed
+	, cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f))
+	, zoom(2.5f)
+	, env_positions({})
+	, env_sizes({})
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -146,17 +147,14 @@ bool WorldSystem::start_and_load_sounds()
 	return true;
 }
 
-void WorldSystem::init(RenderSystem* renderer_arg)
+void WorldSystem::init(RenderSystem* renderer_arg, bool loadSaved)
 {
-
 	this->renderer = renderer_arg;
-
-	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	Mix_PlayMusic(background_music, -1);
-
-	// Set all states to default
-	restart_game();
+	if (!loadSaved)
+		restart_game();
+	// If loadSaved is true, use the loaded state without calling restart_game()
 }
 
 float distanceBetween(const vec2& point1, const vec2& point2)
@@ -169,7 +167,8 @@ float distanceBetween(const vec2& point1, const vec2& point2)
 struct EnemyAI {
 	static EnemyState getNextState(Enemy& enemy, float distToPlayer)
 	{
-		if (enemy.is_boss) return EnemyState::Idle;
+		if (enemy.is_boss)
+			return EnemyState::Idle;
 		float detectionRange = 300;
 		if (enemy.type == ENEMY_TYPE::Ranged) {
 			if (distToPlayer < 150.f)
@@ -208,7 +207,8 @@ struct EnemyAI {
 // 			// std::cout << "Entity Pos: " << registry.motions.get(entity).position.x << ", " <<
 // registry.motions.get(entity).position.y << std::endl;
 // 			// std::cout << "Whats actually there Pos: " << tile_x * GRID_CELL_WIDTH_PX << ", " <<
-// tile_y * GRID_CELL_HEIGHT_PX << std::endl; 			if (registry.motions.get(entity).position.x == tile_x
+// tile_y * GRID_CELL_HEIGHT_PX << std::endl; 			if (registry.motions.get(entity).position.x
+// == tile_x
 // * GRID_CELL_WIDTH_PX && registry.motions.get(entity).position.y == tile_y * GRID_CELL_HEIGHT_PX)
 // 			{
 // 				return false;
@@ -298,7 +298,8 @@ bool WorldSystem::step()
 		Enemy& enemy = registry.enemies.get(enemyEntity);
 		Motion& enemy_motion = registry.motions.get(enemyEntity);
 
-		if (enemy.is_boss) continue;
+		if (enemy.is_boss)
+			continue;
 
 		float dx = enemy_motion.position.x - player_motion.position.x;
 		float dy = enemy_motion.position.y - player_motion.position.y;
@@ -394,22 +395,21 @@ bool WorldSystem::step()
 
 	// Code for moving Camera to follow player
 	if (!registry.players.entities.empty()) {
-	    Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
-	    vec2 playerPos = playerMotion.position;
+		Motion& playerMotion = registry.motions.get(registry.players.entities[0]);
+		vec2 playerPos = playerMotion.position;
 
-	    float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
-	    float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
+		float halfViewWidth = (WINDOW_WIDTH_PX / 2.0f) / zoom;
+		float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
 
-	    // Make sure camera is within boundary
-	    float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
-	    float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX -halfViewHeight); 
+		// Make sure camera is within boundary
+		float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
+		float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX - halfViewHeight);
 		cameraPos = vec2(camX, camY);
 	}
-	
-	if (tutorial && part == 5) {
-		renderer->setCamera({1200,200}, zoom);
-		return true;
 
+	if (tutorial && part == 5) {
+		renderer->setCamera({ 1200, 200 }, zoom);
+		return true;
 	}
 
 	renderer->setCamera(cameraPos, zoom);
@@ -488,7 +488,6 @@ void WorldSystem::handle_collisions()
 					registry.remove_all_components_of(b);
 					points++;
 				}
-		
 			}
 		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
 
@@ -636,8 +635,7 @@ void WorldSystem::handle_collisions()
 			}
 
 			std::cout << "Player Health: " << player.health << std::endl;
-		}
-		else if (registry.players.has(b) && registry.enemies.has(a)) {
+		} else if (registry.players.has(b) && registry.enemies.has(a)) {
 			Player& player = registry.players.get(b);
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
@@ -677,7 +675,7 @@ void WorldSystem::handle_collisions()
 			levelIndex++;
 			switch (levelIndex) {
 			case 2:
-			std::cout << "done level 1" << std::endl;
+				std::cout << "done level 1" << std::endl;
 				WorldSystem::level = 2;
 				LoadLevel2(player_health);
 				break;
@@ -724,6 +722,16 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
 		restart_game();
+	}
+
+	// k key for saving game state
+	if (action == GLFW_PRESS && key == GLFW_KEY_K) {
+		SaveLoadSystem saveLoad;
+		if (saveLoad.saveState("savegame.json", *this)) {
+			std::cout << "ゲーム状態の保存に成功しました。" << std::endl;
+		} else {
+			std::cerr << "ゲーム状態の保存に失敗しました。" << std::endl;
+		}
 	}
 
 	Entity& playerEntity = registry.players.entities[0];
@@ -802,17 +810,17 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			part = 5;
 			createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 50 });
 		}
-		
+
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
 			Motion& player_motion = registry.motions.get(player);
 			Player& p = registry.players.get(player);
-			
+
 			vec2 bullet_velocity;
 			vec2 offset = vec2(0.0f);
 			float offsetAmount = 5.0f;
 
-			if (p.ammo > 0 ){
+			if (p.ammo > 0) {
 				p.ammo--;
 				// Shoot based on player direction
 				if (player_motion.scale.x < 0) {
@@ -950,109 +958,118 @@ void WorldSystem::LoadLevel1()
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
 	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
 
-	//floor
+	// floor
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, startY});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
 	}
-	//left wall
+	// left wall
 	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({startX, y});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
 	}
 
-	//ceiling
+	// ceiling
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*0.5});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
 	}
-	//right wall
+	// right wall
 	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
 	}
 
-	//first floor ceiling
+	// first floor ceiling
 	for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*21.5});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 21.5 });
 	}
 
-	//first floor wall
-	for (float y = ENV_BLOCK_WIDTH_PX*21.5; y >= 10 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 39.5, y});
+	// first floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX * 21.5; y >= 10 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 39.5, y });
 	}
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({48.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*21.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({45.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*25.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*19.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({40.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({43.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 48.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 21.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 25.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 19.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 43.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
 
-	//third floor floor 
-	for (float x = 34.5* ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
-	}
-
-	for (float x = 10.5* ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+	// third floor floor
+	for (float x = 34.5 * ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
 	}
 
-	//third floor wall 
-	for (float y = ENV_BLOCK_WIDTH_PX* 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({10.5* ENV_BLOCK_WIDTH_PX, y});
+	for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
 	}
 
-	for (float y = ENV_BLOCK_WIDTH_PX* 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, y});
-	}
-	//second floor wall
-	for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 6 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
-	}
-	//seconf floor ceiling
-	for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*16.5});
-	}
-	
-	//third floor jumps
-	for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*13.5});
+	// third floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX * 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 10.5 * ENV_BLOCK_WIDTH_PX, y });
 	}
 
-	for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
+	for (float y = ENV_BLOCK_WIDTH_PX * 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, y });
+	}
+	// second floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX * 16.5; y >= 6 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 36.5, y });
+	}
+	// seconf floor ceiling
+	for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 16.5 });
 	}
 
-	for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
+	// third floor jumps
+	for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 13.5 });
 	}
-	//second floor jumps 
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({3.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({1.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
-	env_positions.push_back({4.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({6.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*5.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	
+
+	for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 10.5 });
+	}
+
+	for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 4.5 });
+	}
+	// second floor jumps
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 3.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 1.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 10.5 });
+	env_positions.push_back({ 4.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 6.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 
 	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
@@ -1086,42 +1103,43 @@ void WorldSystem::LoadLevel2(int player_health)
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
 	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
 
-	//floor
+	// floor
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, startY});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
 	}
-	//left wall
+	// left wall
 	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({startX, y});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
 	}
 
-	//ceiling
+	// ceiling
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*0.5});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
 	}
-	//right wall
+	// right wall
 	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
 	}
 
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 27.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 28.5});
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 27.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 28.5 });
 
-	for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 26 });
 	}
 
-	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-	// 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 	// 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
 
@@ -1135,7 +1153,6 @@ void WorldSystem::LoadLevel2(int player_health)
 	createEnemy(
 		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
-
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }
