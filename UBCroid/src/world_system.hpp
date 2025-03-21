@@ -103,4 +103,6 @@ private:
 	// Uncomment when healthbar is fixed
 	vec2 cameraPos;
 	float zoom;
+
+	float spawnTimer = 5.0f;
 };

@@ -9,6 +9,9 @@
 
 #include "physics_system.hpp"
 
+#include <cstdlib>
+#include <ctime>
+
 // create the world
 // Reminder: turn on tutorial for submission
 bool WorldSystem::tutorial = true;
@@ -19,6 +22,8 @@ WorldSystem::WorldSystem()
 	, next_invader_spawn(0)
 	, invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 	, levelIndex(2)
+	// every 5 seconds spawn bubbles
+	, spawnTimer(5.f)
 //  CODE for moving Camera
 // Uncomment when healthbar is fixed
  ,cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
@@ -219,6 +224,10 @@ struct EnemyAI {
 // 	return true; // No obstacles in the way
 // }
 
+float randomFloat(float min, float max) {
+    return min + (max - min) * (static_cast<float>(rand()) / static_cast<float>(RAND_MAX));
+}
+
 // Update our game world
 bool WorldSystem::step()
 {
@@ -414,6 +423,25 @@ bool WorldSystem::step()
 
 	renderer->setCamera(cameraPos, zoom);
 
+    spawnTimer += elapsed_ms;
+    if (spawnTimer >= 5000.f) {
+        spawnTimer -= 5000.f;
+        if (!registry.players.entities.empty()) {
+            Entity player = registry.players.entities[0];
+            Motion& playerMotion = registry.motions.get(player);
+            
+            for (int i = 0; i < 5; i++) {
+				// If the bubbles spawn from same position then they will overlap
+				// add random offset to avoid overlapping
+				// random makes it look better
+                float offsetX = randomFloat(BUBBLE_OFFSET_X_MIN, BUBBLE_OFFSET_X_MAX);
+                float offsetY = randomFloat(BUBBLE_OFFSET_Y_MIN, BUBBLE_OFFSET_Y_MAX);
+                vec2 spawnPos = playerMotion.position + vec2(offsetX, offsetY);
+                createBubble(renderer, spawnPos);
+            }
+        }
+    }
+
 	return true;
 }
 
@@ -539,22 +567,32 @@ void WorldSystem::handle_collisions()
 		// Player vs Item collision
 		if (registry.players.has(a) && registry.items.has(b)) {
 			Player& player = registry.players.get(a);
-			// Motion &motion = registry.motions.get(a);
+			Motion &motion = registry.motions.get(a);
 			Item& item = registry.items.get(b);
+			// TODO FIX ITEMS
 			switch (item.effect) {
-			case ITEM_EFFECT::STRENGTH:
-				// Add strength effect to the player
-				std::cout << "Acquired: Strength" << std::endl;
-				break;
-			case ITEM_EFFECT::AGILITY:
-				// Add agility effect to the player
-				std::cout << "Acquired: Agility" << std::endl;
-				// motion.velocity.x *= 2.f;
-				break;
-			case ITEM_EFFECT::INVISIBILITY:
-				// Add invisibility effect to the player
-				std::cout << "Acquired: Invisiblity" << std::endl;
-				break;
+				case ITEM_EFFECT::STRENGTH:
+					// Add strength effect to the player
+					std::cout << "Acquired: Strength" << std::endl;
+					break;
+				case ITEM_EFFECT::AGILITY:
+					// Add agility effect to the player
+					std::cout << "Acquired: Agility" << std::endl;
+					motion.velocity.x *= 2.f;
+					break;
+				case ITEM_EFFECT::INVISIBILITY:
+					// Add invisibility effect to the player
+					std::cout << "Acquired: Invisiblity" << std::endl;
+					break;
+				case ITEM_EFFECT::HEALTH:
+					// Add health effect to the player
+					std::cout << "Acquired: Health" << std::endl;
+					if (player.health + 50 > PLAYER_HEALTH) {
+						player.health += PLAYER_HEALTH;
+					} else {
+						player.health += 50;
+					}
+					break;
 			}
 			std::cout << "Entity ID: " << b << std::endl;
 
@@ -564,19 +602,28 @@ void WorldSystem::handle_collisions()
 			Motion& motion = registry.motions.get(b);
 			Item& item = registry.items.get(a);
 			switch (item.effect) {
-			case ITEM_EFFECT::STRENGTH:
-				// Add strength effect to the player
-				std::cout << "Acquired: Strength" << std::endl;
-				break;
-			case ITEM_EFFECT::AGILITY:
-				// Add agility effect to the player
-				std::cout << "Acquired: Agility" << std::endl;
-				motion.velocity.x *= 2.f;
-				break;
-			case ITEM_EFFECT::INVISIBILITY:
-				// Add invisibility effect to the player
-				std::cout << "Acquired: Invisiblity" << std::endl;
-				break;
+				case ITEM_EFFECT::STRENGTH:
+					// Add strength effect to the player
+					std::cout << "Acquired: Strength" << std::endl;
+					break;
+				case ITEM_EFFECT::AGILITY:
+					// Add agility effect to the player
+					std::cout << "Acquired: Agility" << std::endl;
+					motion.velocity.x *= 2.f;
+					break;
+				case ITEM_EFFECT::INVISIBILITY:
+					// Add invisibility effect to the player
+					std::cout << "Acquired: Invisiblity" << std::endl;
+					break;
+				case ITEM_EFFECT::HEALTH:
+					// Add health effect to the player
+					std::cout << "Acquired: Health" << std::endl;
+					if (player.health + 50 > PLAYER_HEALTH) {
+						player.health += PLAYER_HEALTH;
+					} else {
+						player.health += 50;
+					}
+					break;
 			}
 
 			registry.remove_all_components_of(a);
@@ -705,6 +752,7 @@ void WorldSystem::handle_collisions()
 			Player& player = registry.players.get(b);
 		}
 	}
+
 
 	// remvoe all collision
 	registry.collisions.clear();
@@ -1139,7 +1187,8 @@ void WorldSystem::LoadLevel2(int player_health)
 	createEnemy(
 		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
-
+	
+	createHealthPack(vec2 { 200, 800 });
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }

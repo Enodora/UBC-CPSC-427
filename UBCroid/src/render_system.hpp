@@ -88,7 +88,8 @@ class RenderSystem {
 		textures_path("environment/cyberpunk-bg-3.png"),
 		textures_path("items/power-up1.png"),
 		textures_path("maps/level-two-map.png"),
-
+		textures_path("items/bubble.png"),
+		textures_path("items/health-pack.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

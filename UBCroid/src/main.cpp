@@ -13,6 +13,7 @@
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
+#include "bubble_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -26,6 +27,7 @@ int main()
 	PhysicsSystem physics_system;
 	EnemyPathFindingSystem enemy_pathing_system;
 	AnimationSystem animation_system;
+	BubbleSystem bubble_system;
 
 	// initialize window
 	GLFWwindow* window = world_system.create_window();
@@ -63,12 +65,12 @@ int main()
 		// if necessary
 		world_system.step();
 		ai_system.step();
+		bubble_system.step(elapsed_ms);
 		physics_system.step(world_system.env_positions, world_system.env_sizes);
 		physics_system.handleStaticCollisions();
 		world_system.handle_collisions();
 		enemy_pathing_system.step(world_system.env_positions, world_system.env_sizes);
 		animation_system.step(elapsed_ms);
-
 		renderer_system.draw(world_system.env_positions, world_system.env_sizes, world_system.levelIndex);
 	}
 

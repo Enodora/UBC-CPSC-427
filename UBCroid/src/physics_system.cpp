@@ -277,6 +277,9 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 			}else if(registry.projectiles.has(entity_i)){
 				registry.remove_all_components_of(entity_i);
 
+			// bubble env collision will cause bubble to be deleted
+			} else if (registry.bubbles.has(entity_i)) {
+				registry.remove_all_components_of(entity_i);
 			}
         }
 	}

@@ -34,7 +34,7 @@ struct Enemy {
 };
 
 // Had to be defined above Item Struct
-enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2 };
+enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2 , HEALTH = 3};
 // Item
 struct Item {
 	float y_pos;
@@ -209,6 +209,8 @@ enum class TEXTURE_ASSET_ID {
 	CYBERPUNK_BG3 = UNDERWATER_BG + 1,
 	ITEM_POWER = CYBERPUNK_BG3 + 1,
 	LEVEL_TWO_MAP = ITEM_POWER + 1,
+	BUBBLE = LEVEL_TWO_MAP + 1,
+	HEALTH_PACK = BUBBLE + 1,
 
 	TEXTURE_COUNT
 };
@@ -293,3 +295,10 @@ struct UIVertex {
 };
 
 struct Boss {};
+
+struct Bubble {
+	// initial depth the bubble spawned from
+    float waterDepth;
+	// amount of time it has been alive
+    float lifetime;
+};
