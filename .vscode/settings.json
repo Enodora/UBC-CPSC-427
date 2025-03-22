@@ -87,14 +87,16 @@
     "stack": "cpp",
     "string_view": "cpp",
     "unordered_set": "cpp",
-    "variant": "cpp"
+    "variant": "cpp",
+    "ranges": "cpp",
+    "span": "cpp"
   },
   "cmake.sourceDirectory": "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid",
   "[c]": {
     "editor.defaultFormatter": "ms-vscode.cpptools",
-    "editor.formatOnSave": true,
+    "editor.formatOnSave": true
   },
   "[cpp]": {
-    "editor.formatOnSave": true,
-  },
+    "editor.formatOnSave": true
+  }
 }

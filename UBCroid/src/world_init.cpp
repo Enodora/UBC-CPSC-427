@@ -319,8 +319,26 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 	registry.bosses.emplace(entity);
 
 	// Attach the shared sprite mesh.
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	// Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	// registry.meshPtrs.emplace(entity, &mesh);
+	Mesh& starMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	std::vector<ColoredVertex> vertices;
+	std::vector<uint16_t> vertex_indices;
+	vec2 mesh_size;
+
+	// Assuming the OBJ file is located at "data/meshes/star.obj"
+	if (Mesh::loadFromOBJFile(mesh_path("boss.obj"), vertices, vertex_indices, mesh_size)) {
+		// Store the loaded mesh data in the starMesh object
+		starMesh.vertices = vertices;
+		starMesh.vertex_indices = vertex_indices;
+		starMesh.original_size = mesh_size;
+	} else {
+		// Handle the error case where the mesh could not be loaded
+		std::cerr << "Failed to load mesh for star obstacle!" << std::endl;
+		// You might want to return an invalid entity or handle this error differently
+		return entity;
+	}
+	registry.meshPtrs.emplace(entity, &starMesh);
 
 	// Set the render request to use the boss texture
 	registry.renderRequests.insert(entity,
@@ -362,23 +380,41 @@ Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 
 	return createEnvironmentTriangle(renderer, centerPos, size);
 }
 
-Entity createStarObstacle(RenderSystem* renderer, vec2 position, vec2 size) {
-    Entity entity = Entity();
+Entity createStarObstacle(RenderSystem* renderer, vec2 position, vec2 size)
+{
+	Entity entity = Entity();
 
-    Motion& motion = registry.motions.emplace(entity);
-    motion.position = position;
-    motion.scale = size;
-    motion.velocity = vec2(0.0f, 0.0f);
-    motion.angle = 0.0f;
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = size;
+	motion.velocity = vec2(0.0f, 0.0f);
+	motion.angle = 0.0f;
 
-    registry.starObstacles.emplace(entity, StarObstacle{});
+	registry.starObstacles.emplace(entity, StarObstacle {});
+	registry.environments.emplace(entity, Environment {});
 
-    Mesh& starMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::STAR);
-    registry.meshPtrs.emplace(entity, &starMesh);
+	// Load the mesh data from the OBJ file
+	Mesh& starMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::STAR);
+	std::vector<ColoredVertex> vertices;
+	std::vector<uint16_t> vertex_indices;
+	vec2 mesh_size;
 
-    registry.renderRequests.insert(entity,
-        { TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::STAR });
+	// Assuming the OBJ file is located at "data/meshes/star.obj"
+	if (Mesh::loadFromOBJFile(mesh_path("bitmap.OBJ"), vertices, vertex_indices, mesh_size)) {
+		// Store the loaded mesh data in the starMesh object
+		starMesh.vertices = vertices;
+		starMesh.vertex_indices = vertex_indices;
+		starMesh.original_size = mesh_size;
+	} else {
+		// Handle the error case where the mesh could not be loaded
+		std::cerr << "Failed to load mesh for star obstacle!" << std::endl;
+		// You might want to return an invalid entity or handle this error differently
+		return entity;
+	}
+	registry.meshPtrs.emplace(entity, &starMesh);
 
-    return entity;
+	registry.renderRequests.insert(entity,
+		{ TEXTURE_ASSET_ID::TEXTURE_COUNT, EFFECT_ASSET_ID::EGG, GEOMETRY_BUFFER_ID::STAR });
+
+	return entity;
 }
-

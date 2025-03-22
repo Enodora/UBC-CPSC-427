@@ -18,10 +18,10 @@ WorldSystem::WorldSystem()
 	, next_invader_spawn(0)
 	, invader_spawn_rate_ms(INVADER_SPAWN_RATE_MS)
 	, levelIndex(1)
-//  CODE for moving Camera
-// Uncomment when healthbar is fixed
- ,cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f)),
- zoom(1.5f)
+	//  CODE for moving Camera
+	// Uncomment when healthbar is fixed
+	, cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f))
+	, zoom(1.5f)
 {
 	// seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
@@ -166,7 +166,8 @@ float distanceBetween(const vec2& point1, const vec2& point2)
 struct EnemyAI {
 	static EnemyState getNextState(Enemy& enemy, float distToPlayer)
 	{
-		if (enemy.is_boss) return EnemyState::Idle;
+		if (enemy.is_boss)
+			return EnemyState::Idle;
 		float detectionRange = 300;
 		if (enemy.type == ENEMY_TYPE::Ranged) {
 			if (distToPlayer < 150.f)
@@ -205,7 +206,8 @@ struct EnemyAI {
 // 			// std::cout << "Entity Pos: " << registry.motions.get(entity).position.x << ", " <<
 // registry.motions.get(entity).position.y << std::endl;
 // 			// std::cout << "Whats actually there Pos: " << tile_x * GRID_CELL_WIDTH_PX << ", " <<
-// tile_y * GRID_CELL_HEIGHT_PX << std::endl; 			if (registry.motions.get(entity).position.x == tile_x
+// tile_y * GRID_CELL_HEIGHT_PX << std::endl; 			if (registry.motions.get(entity).position.x
+// == tile_x
 // * GRID_CELL_WIDTH_PX && registry.motions.get(entity).position.y == tile_y * GRID_CELL_HEIGHT_PX)
 // 			{
 // 				return false;
@@ -295,7 +297,8 @@ bool WorldSystem::step()
 		Enemy& enemy = registry.enemies.get(enemyEntity);
 		Motion& enemy_motion = registry.motions.get(enemyEntity);
 
-		if (enemy.is_boss) continue;
+		if (enemy.is_boss)
+			continue;
 
 		float dx = enemy_motion.position.x - player_motion.position.x;
 		float dy = enemy_motion.position.y - player_motion.position.y;
@@ -391,22 +394,21 @@ bool WorldSystem::step()
 
 	// Code for moving Camera to follow player
 	if (!registry.players.entities.empty()) {
-	    Motion &playerMotion = registry.motions.get(registry.players.entities[0]);
-	    vec2 playerPos = playerMotion.position;
+		Motion& playerMotion = registry.motions.get(registry.players.entities[0]);
+		vec2 playerPos = playerMotion.position;
 
-	    float halfViewWidth  = (WINDOW_WIDTH_PX / 2.0f) / zoom;
-	    float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
+		float halfViewWidth = (WINDOW_WIDTH_PX / 2.0f) / zoom;
+		float halfViewHeight = (WINDOW_HEIGHT_PX / 2.0f) / zoom;
 
-	    // Make sure camera is within boundary
-	    float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
-	    float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX -halfViewHeight); 
+		// Make sure camera is within boundary
+		float camX = std::clamp(playerPos.x, 0 + halfViewWidth, WINDOW_WIDTH_PX - halfViewWidth);
+		float camY = std::clamp(playerPos.y, 0 + halfViewHeight, WINDOW_HEIGHT_PX - halfViewHeight);
 		cameraPos = vec2(camX, camY);
 	}
-	
-	if (tutorial && part == 5) {
-		renderer->setCamera({1000,300}, zoom);
-		return true;
 
+	if (tutorial && part == 5) {
+		renderer->setCamera({ 1000, 300 }, zoom);
+		return true;
 	}
 
 	renderer->setCamera(cameraPos, zoom);
@@ -447,6 +449,7 @@ void WorldSystem::restart_game()
 	levelIndex = 1;
 
 	LoadLevel1();
+	// LoadLevel2(100);
 }
 
 // Compute collisions between entities
@@ -511,6 +514,13 @@ void WorldSystem::handle_collisions()
 		} else if (registry.projectiles.has(b) && registry.environments.has(a)) {
 			registry.remove_all_components_of(b);
 		}
+
+		// projectile vs starObstacles collision
+		// if (registry.projectiles.has(a) && registry.starObstacles.has(b)) {
+		// 	registry.remove_all_components_of(a);
+		// } else if (registry.projectiles.has(b) && registry.starObstacles.has(a)) {
+		// 	registry.remove_all_components_of(b);
+		// }
 
 		// enemy vs environment
 		if (registry.enemies.has(a) && registry.environments.has(b)) {
@@ -623,8 +633,7 @@ void WorldSystem::handle_collisions()
 			}
 
 			std::cout << "Player Health: " << player.health << std::endl;
-		}
-		else if (registry.players.has(b) && registry.enemies.has(a)) {
+		} else if (registry.players.has(b) && registry.enemies.has(a)) {
 			Player& player = registry.players.get(b);
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
@@ -664,7 +673,7 @@ void WorldSystem::handle_collisions()
 			levelIndex++;
 			switch (levelIndex) {
 			case 2:
-			std::cout << "done level 1" << std::endl;
+				std::cout << "done level 1" << std::endl;
 				WorldSystem::level = 2;
 				LoadLevel2(player_health);
 				break;
@@ -792,7 +801,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
 			Motion& player_motion = registry.motions.get(player);
-			
+
 			vec2 bullet_velocity;
 			vec2 offset = vec2(0.0f);
 			float offsetAmount = 5.0f;
@@ -931,7 +940,7 @@ void WorldSystem::LoadLevel1()
 
 	createItem(vec2 { 270, 180 });
 
-	createStarObstacle(renderer, vec2 { 400, 830 }, vec2 { 60, 60 });
+	// createStarObstacle(renderer, vec2 { 400, 830 }, vec2 { 60, 60 });
 	createGoalDoor(renderer, vec2 { 1400, 100 }, vec2 { 100, 180 });
 
 	// Spawn Player
@@ -968,7 +977,6 @@ void WorldSystem::LoadLevel2(int player_health)
 	// createEnemy(
 	// 	renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
 	createBoss(renderer, vec2 { 1000, 800 }, vec2 { 30, 40 }, true);
-
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }

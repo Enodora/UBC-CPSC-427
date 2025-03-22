@@ -3,7 +3,6 @@
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/registry.hpp"
-#include "world_system.hpp"
 #include "tinyECS/tiny_ecs.hpp"
 #include "world_system.hpp"
 
@@ -17,4 +16,16 @@ public:
 	void handleStaticCollisions();
 
 	PhysicsSystem() { }
+
+	// I added this
+	float cross(const vec2& a, const vec2& b);
+	void projectTriangle(
+		const std::array<vec2, 3>& triangle, const vec2& axis, float& min, float& max);
+	void projectAABB(
+		const vec2& aabbMin, const vec2& aabbMax, const vec2& axis, float& min, float& max);
+	bool overlap(float min1, float max1, float min2, float max2);
+	bool triangleAABBIntersects(
+		const std::array<vec2, 3>& triangle, const vec2& aabbMin, const vec2& aabbMax);
+	vec2 transformVertex(const vec2& vertex, const Motion& motion);
+	bool meshSpriteCollides(const Mesh& mesh, const Motion& meshMotion, const Motion& spriteMotion);
 };

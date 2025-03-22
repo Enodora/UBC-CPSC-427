@@ -284,7 +284,6 @@ struct UIVertex {
 	vec3 color;
 };
 
-struct Boss {};
+struct Boss { };
 
-struct StarObstacle {
-};
+struct StarObstacle { };

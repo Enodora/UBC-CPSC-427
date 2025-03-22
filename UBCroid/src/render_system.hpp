@@ -1,13 +1,12 @@
 #pragma once
 
-#include <array>
-#include <utility>
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/tiny_ecs.hpp"
+#include <array>
+#include <utility>
 
 // System responsible for setting up OpenGL and for rendering all the
-// visual entities in the game
 class RenderSystem {
 	/**
 	 * The following arrays store the assets the game will use. They are loaded
@@ -126,9 +125,10 @@ public:
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
-	void setCamera(const vec2 &camPos, float zoomLevel) {
-	    cameraPos = camPos;
-	    zoom = zoomLevel;
+	void setCamera(const vec2& camPos, float zoomLevel)
+	{
+		cameraPos = camPos;
+		zoom = zoomLevel;
 	}
 
 	mat3 createProjectionMatrix();
@@ -142,7 +142,8 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
-	void drawEnvBlocks(const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
+	void drawEnvBlocks(
+		const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
 
