@@ -24,7 +24,8 @@ Game asset: \
 https://ansimuz.itch.io/warped-city \
 https://vivicat.itch.io/robot-dog-sprite-sheet \
 https://foozlecc.itch.io/sci-fi-lab-droids \
-https://ansimuz.itch.io/gothicvania-patreon-collection
+https://ansimuz.itch.io/gothicvania-patreon-collection \
+https://slashdashgamesstudio.itch.io/cave-background-assets
 
 # Bug Report Drive
 https://drive.google.com/drive/folders/1GZBoPLqALKZqfvZbwpKAOo5RyyPOHXu6?usp=drive_link
