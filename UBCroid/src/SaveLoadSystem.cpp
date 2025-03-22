@@ -2,9 +2,10 @@
 #include "tinyECS/registry.hpp"
 #include <cstdlib>
 #include <fstream>
-#include <nlohmann/json.hpp>
+#include <json.hpp>
 #include <string>
 #ifdef _WIN32
+#include <io.h>
 #include <direct.h>
 #else
 #include <sys/stat.h>
