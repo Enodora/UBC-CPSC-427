@@ -174,12 +174,14 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 		// For players, apply gravity if the jump timer has expired
 		if (registry.players.has(currentEntity)) {
 			Player& player = registry.players.get(currentEntity);
+			if(WorldSystem::biome != "ocean"){
 			if (player.jump_timer <= 0) {
 				motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
 			} else {
 				motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
 				player.jump_timer -= elapsed_ms / 1000.f;
 			}
+		}
 		}
 
 		if (!WorldSystem::tutorial) {

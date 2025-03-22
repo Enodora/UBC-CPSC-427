@@ -6,16 +6,18 @@
 #include <cassert>
 #include <iostream>
 #include <sstream>
-
+#include <random>
 #include "physics_system.hpp"
-
+#include <string>
 #include <cstdlib>
 #include <ctime>
 
 // create the world
 // Reminder: turn on tutorial for submission
-bool WorldSystem::tutorial = true;
+bool WorldSystem::tutorial =false;
 int WorldSystem::level = 1;
+std::string WorldSystem::biome = "cyberpunk"; 
+std::vector<std::string> biomes = {"ocean", "cyberpunk", "desert"};
 WorldSystem::WorldSystem()
 	: points(0)
 	, max_towers(MAX_TOWERS_START)
@@ -814,9 +816,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// W Key
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && (player.on_ground  || WorldSystem::biome == "ocean")){
 		Motion &p_motion = registry.motions.get(playerEntity);
-		if (p_motion.velocity.y > 6) {
+		if (p_motion.velocity.y > 6 && WorldSystem::biome != "ocean") {
 			return;
 		}
 		if (tutorial && part == 1) {
@@ -826,10 +828,44 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			part = 2;
 			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
+		WorldSystem::biome = "ocean";
+		env_positions.clear();  // Clears the env_positions vector
+		env_sizes.clear(); 
+		ChangeBiome();
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 		std::cout << "Jump Key Pressed" << std::endl;
-		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+		if(WorldSystem::biome == "ocean"){
+			motion.velocity.y = -PLAYER_VELOCITY;
+		}else{
+			motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
+			player.on_ground = false;
+		}
+
+		if (isRightPressed) {
+			motion.velocity.x = PLAYER_VELOCITY;
+			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
+			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+		} else if (isLeftPressed) {
+			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
+			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+		}
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_W && WorldSystem::biome == "ocean" ) {
+		if (glfwGetKey(window, GLFW_KEY_S) != GLFW_PRESS)
+			motion.velocity.y = 0;
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_S && WorldSystem::biome == "ocean"){
+		Motion &p_motion = registry.motions.get(playerEntity);
+		WorldSystem::biome = "ocean";
+		env_positions.clear();  // Clears the env_positions vector
+		env_sizes.clear(); 
+		ChangeBiome();
+		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+		std::cout << "Jump Key Pressed" << std::endl;
+		motion.velocity.y = PLAYER_VELOCITY;
 
 		if (isRightPressed) {
 			motion.velocity.x = PLAYER_VELOCITY;
@@ -842,6 +878,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_S && WorldSystem::biome == "ocean" ) {
+		if (glfwGetKey(window, GLFW_KEY_W) != GLFW_PRESS)
+			motion.velocity.y = 0;
 	}
 
 	// Space Key
@@ -978,30 +1017,9 @@ constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = { { vec2 { 480, 170 }, vec2 { 30, 40 },
 	{ vec2 { 125, 180 }, vec2 { 0, 20 }, vec2 { 0, 70 } },
 	{ vec2 { 900, 350 }, vec2 { 25, 0 }, vec2 { 130, 0 } } };
 
-void WorldSystem::LoadLevel1()
-{
-	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
-	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
-	createBackground(renderer);
-	// ceiling
-	// for (int x = 0; x < columns; x++) {
-	// 	createEnvironmentCell(vec2(x, 0));
-	// }
-
-	// // ground
-	// for (int x = 0; x < columns; x++) {
-	// 	createEnvironmentCell(vec2(x, rows - 1));
-	// }
-
-	// wall
-	// for (int y = 0; y < rows; y++) {
-	// 	createEnvironmentCell(vec2(0, y)); // left
-	// 	createEnvironmentCell(vec2(columns - 1, y)); // right
-	// }
-
+void WorldSystem::LoadBiome(){
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
 	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
-
 	//floor
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
@@ -1023,89 +1041,191 @@ void WorldSystem::LoadLevel1()
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
 	}
-
-	//first floor ceiling
-	for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*21.5});
-	}
-
-	//first floor wall
-	for (float y = ENV_BLOCK_WIDTH_PX*21.5; y >= 10 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 39.5, y});
-	}
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({48.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*21.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({45.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*25.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*19.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({40.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({43.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
-
-	//third floor floor 
-	for (float x = 34.5* ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
-	}
-
-	for (float x = 10.5* ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
-	}
-
-	//third floor wall 
-	for (float y = ENV_BLOCK_WIDTH_PX* 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({10.5* ENV_BLOCK_WIDTH_PX, y});
-	}
-
-	for (float y = ENV_BLOCK_WIDTH_PX* 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, y});
-	}
-	//second floor wall
-	for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 6 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
-	}
-	//seconf floor ceiling
-	for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*16.5});
-	}
+	if(WorldSystem::biome == "cyberpunk"){
+		//first floor ceiling
+		for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*21.5});
+		}
 	
-	//third floor jumps
-	for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		//first floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX*21.5; y >= 10 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({ENV_BLOCK_WIDTH_PX * 39.5, y});
+		}
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*13.5});
+		env_positions.push_back({48.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*21.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({45.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*25.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*19.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({40.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({43.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+	
+		//third floor floor 
+		for (float x = 34.5* ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+		}
+	
+		for (float x = 10.5* ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+		}
+	
+		//third floor wall 
+		for (float y = ENV_BLOCK_WIDTH_PX* 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({10.5* ENV_BLOCK_WIDTH_PX, y});
+		}
+	
+		for (float y = ENV_BLOCK_WIDTH_PX* 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, y});
+		}
+		//second floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 6 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
+		}
+		//seconf floor ceiling
+		for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*16.5});
+		}
+		
+		//third floor jumps
+		for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*13.5});
+		}
+	
+		for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
+		}
+	
+		for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
+		}
+		//second floor jumps 
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({3.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({1.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
+		env_positions.push_back({4.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({6.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*5.5});
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		
+		}
+		if(WorldSystem::biome == "ocean") {
+			for (float x = 15.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
+			}
+			for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 15* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*6.5});
+			}
+			for (float x = 15.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*8.5});
+			}
+			for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 25* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*20.5});
+			}
+			for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
+			}
+			for (float y = ENV_BLOCK_WIDTH_PX*16.5; y >= 12 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({ENV_BLOCK_WIDTH_PX * 36.5, y});
+			}
+			for (float y = ENV_BLOCK_WIDTH_PX*20.5; y >= 15 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+				env_positions.push_back({ENV_BLOCK_WIDTH_PX * 10.5, y});
+			}
+		}
 	}
 
-	for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
-	}
 
-	for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
-		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-		env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*4.5});
-	}
-	//second floor jumps 
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({7.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*17.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({3.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({1.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
-	env_positions.push_back({4.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
-	env_positions.push_back({6.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*5.5});
-	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+
+	void WorldSystem::ChangeBiome() {
+    std::vector<std::string> biomes = {"ocean", "cyberpunk"};
+    std::string new_biome = WorldSystem::biome;
+
+    Entity playerEntity = registry.players.entities[0];
+    Motion& playerMotion = registry.motions.get(playerEntity);
+
+    if (rand() % 100 < 50) {
+        new_biome = WorldSystem::biome;
+    } else {
+        while (true) {
+            new_biome = biomes[rand() % biomes.size()];
+            if (new_biome != WorldSystem::biome) {
+                break;
+            }
+        }
+
+        if (WorldSystem::biome == "ocean") {
+            playerPosOcean = playerMotion.position;
+        } else if (WorldSystem::biome == "cyberpunk") {
+            playerPosCyberpunk = playerMotion.position;
+        }
+    }
+
+    std::cout << "New biome: " << new_biome << std::endl;
+
+    if (new_biome != WorldSystem::biome) {
+        if (new_biome == "ocean") {
+            playerMotion.position = playerPosOcean;
+            std::cout << "Position in ocean: " << playerPosOcean.x << ", " << playerPosOcean.y << std::endl;
+        } else if (new_biome == "cyberpunk") {
+            playerMotion.position = playerPosCyberpunk;
+            std::cout << "Position in cyberpunk: " << playerPosCyberpunk.x << ", " << playerPosCyberpunk.y << std::endl;
+        }
+
+        WorldSystem::biome = new_biome;
+    }
+
+    LoadBiome();
+}
+
 	
 
+
+
+		
+
+void WorldSystem::LoadLevel1()
+{
+	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
+	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
+	createBackground(renderer);
+	// ceiling
+	// for (int x = 0; x < columns; x++) {
+	// 	createEnvironmentCell(vec2(x, 0));
+	// }
+
+	// // ground
+	// for (int x = 0; x < columns; x++) {
+	// 	createEnvironmentCell(vec2(x, rows - 1));
+	// }
+
+	// wall
+	// for (int y = 0; y < rows; y++) {
+	// 	createEnvironmentCell(vec2(0, y)); // left
+	// 	createEnvironmentCell(vec2(columns - 1, y)); // right
+	// }
+	LoadBiome();
 	// create enemy
 	for (const auto& data : LEVEL_1_ENEMY_DATA) {
 		// Randomness for item effect

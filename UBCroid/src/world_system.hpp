@@ -10,7 +10,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
 #include <SDL_mixer.h>
-
+#include <string>
 #include "render_system.hpp"
 
 // Container for all our entities and game logic.
@@ -44,6 +44,8 @@ public:
 	bool is_over() const;
 	static bool tutorial ; // Declare as static
 	static int level;
+    static std::string biome;
+    static std::vector<std::string> biomes;
 	/*
 	We decided to implement our linear interpolation for the item movement. Items will be moving up
 	and down on the map before the player gets the item. The up and down motion is what we used
@@ -59,7 +61,8 @@ public:
 private:
 	float mouse_pos_x = 0.0f;
 	float mouse_pos_y = 0.0f;
-
+    vec2 playerPosCyberpunk = PLAYER_STARTING_POS;
+    vec2 playerPosOcean = PLAYER_STARTING_POS;
 	// input callback functions
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
@@ -68,6 +71,8 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
+    void ChangeBiome();
+    void LoadBiome();
 	void LoadLevel2(int player_health);
 
 	// OpenGL window handle
