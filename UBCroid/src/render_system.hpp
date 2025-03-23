@@ -1,10 +1,10 @@
 #pragma once
 
-#include <array>
-#include <utility>
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/tiny_ecs.hpp"
+#include <array>
+#include <utility>
 
 // System responsible for setting up OpenGL and for rendering all the
 // visual entities in the game
@@ -88,7 +88,20 @@ class RenderSystem {
 		textures_path("environment/cyberpunk-bg-3.png"),
 		textures_path("items/power-up1.png"),
 		textures_path("maps/level-two-map.png"),
-
+		textures_path("items/bubble.png"),
+		textures_path("items/health-pack.png"),
+		textures_path("environment/desert-bg.png"),
+		textures_path("effects/fire-red.png"),
+		textures_path("effects/fire-black.png"),
+		textures_path("environment/brick-desert.png"),
+		textures_path("environment/brick-underwater.png"),
+		textures_path("text/biomes.png"),
+		textures_path("text/cyberpunk.png"),
+		textures_path("text/ocean.png"),
+		textures_path("text/desert.png"),
+		textures_path("items/key.png"),
+		textures_path("text/all-keys.png"),
+		textures_path("text/still-enemies.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -127,13 +140,14 @@ public:
 	~RenderSystem();
 
 	// Draw all entities
-	void draw(std::vector<vec2> env_positions,std::vector<vec2> env_sizes, int levelIndex);
+	void draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes, int levelIndex);
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
-	void setCamera(const vec2 &camPos, float zoomLevel) {
-	    cameraPos = camPos;
-	    zoom = zoomLevel;
+	void setCamera(const vec2& camPos, float zoomLevel)
+	{
+		cameraPos = camPos;
+		zoom = zoomLevel;
 	}
 
 	mat3 createProjectionMatrix();
@@ -147,10 +161,12 @@ public:
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
-	void drawEnvBlocks(const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
+	void drawEnvBlocks(
+		const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
 	void drawUIAmmoCount();
+	void drawFireCount();
 	void drawText(const std::string& text, vec2 pos, vec2 charSize);
 	void drawMiniMap(int levelIndex);
 

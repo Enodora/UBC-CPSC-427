@@ -24,7 +24,11 @@ Game asset: \
 https://ansimuz.itch.io/warped-city \
 https://vivicat.itch.io/robot-dog-sprite-sheet \
 https://foozlecc.itch.io/sci-fi-lab-droids \
-https://ansimuz.itch.io/gothicvania-patreon-collection
+https://ansimuz.itch.io/gothicvania-patreon-collection \
+https://slashdashgamesstudio.itch.io/cave-background-assets \ 
+https://frostwindz.itch.io/pixel-art-fantasy-ice-castle-parallax-background \
+https://littlesmith.itch.io/post-apocalyptic-background \
+https://www.freepik.com/free-vector/red-flames_797089.htm#fromView=search&page=1&position=16&uuid=650f1572-996d-4233-8676-6d75e03afe4b&query=fire
 
 # Bug Report Drive
 https://drive.google.com/drive/folders/1GZBoPLqALKZqfvZbwpKAOo5RyyPOHXu6?usp=drive_link

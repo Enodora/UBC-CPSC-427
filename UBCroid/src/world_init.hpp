@@ -6,7 +6,7 @@
 
 // invaders
 Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 travel_dist,
-	bool has_tracking, ENEMY_TYPE type);
+	bool has_tracking, ENEMY_TYPE type, const std::string& biome = "cyberpunk");
 
 // enemies
 Entity createPlayer(RenderSystem* renderer, vec2 position, int player_health);
@@ -37,7 +37,7 @@ Entity createEnvironment(vec2 pos, vec2 size);
 
 Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size);
 
-Entity createBackground(RenderSystem* renderer);
+Entity createBackground(RenderSystem* renderer, TEXTURE_ASSET_ID textureID);
 
 Entity createText(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
 Entity loadMiniMap(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
@@ -46,3 +46,9 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 
 Entity createEnvironmentTriangle(RenderSystem* renderer, vec2 pos, vec2 size);
 Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 size);
+
+Entity createBubble(RenderSystem* renderer, vec2 pos);
+
+Entity createHealthPack(vec2 pos);
+
+Entity createKey(vec2 pos);
