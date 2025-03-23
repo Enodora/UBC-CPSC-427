@@ -1,6 +1,7 @@
 #pragma once
 #include "../ext/stb_image/stb_image.h"
 #include "common.hpp"
+#include <string> 
 #include <unordered_map>
 #include <vector>
 
@@ -26,7 +27,7 @@ struct Enemy {
 	float health;
 	float shoot_timer = 0.0f;
 	bool has_tracking;
-
+	std::string biome;
 	ENEMY_TYPE type;
 	EnemyState state;
 
@@ -211,7 +212,15 @@ enum class TEXTURE_ASSET_ID {
 	LEVEL_TWO_MAP = ITEM_POWER + 1,
 	BUBBLE = LEVEL_TWO_MAP + 1,
 	HEALTH_PACK = BUBBLE + 1,
-
+	DESERT_BG = HEALTH_PACK + 1,
+	FIRE_RED = DESERT_BG + 1,
+	FIRE_BLACK = FIRE_RED + 1,
+	DESERT_WALL = FIRE_BLACK + 1,
+	WATER_WALL = DESERT_WALL + 1,
+	BIOMES = WATER_WALL + 1,
+	CYBERPUNK = BIOMES + 1,
+	OCEAN = CYBERPUNK + 1,
+	DESERT = OCEAN + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -301,4 +310,8 @@ struct Bubble {
     float waterDepth;
 	// amount of time it has been alive
     float lifetime;
+};
+
+struct Background{
+
 };
