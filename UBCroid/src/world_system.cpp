@@ -15,7 +15,7 @@
 
 // create the world
 // Reminder: turn on tutorial for submission
-bool WorldSystem::tutorial =false;
+bool WorldSystem::tutorial =true;
 int WorldSystem::level = 1;
 std::string WorldSystem::biome = "desert"; 
 std::vector<std::string> WorldSystem::biomes = {"ocean", "cyberpunk", "desert"};
@@ -508,7 +508,7 @@ void WorldSystem::restart_game()
 	registry.list_all_components();
 
 	levelIndex = 1;
-	WorldSystem::biome = "desert"; 
+	WorldSystem::biome = "cyberpunk"; 
 	WorldSystem::biomes = {"ocean", "cyberpunk", "desert"};
 	WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
 	WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
@@ -934,9 +934,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			part = 2;
 			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
-		if(WorldSystem::level == 1){
-			ChangeBiome();
-		}
+		// if(WorldSystem::level == 1){
+		// 	ChangeBiome();
+		// }
 		// Determine left/right input
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
