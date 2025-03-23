@@ -32,6 +32,7 @@ public:
 	ComponentContainer<TextBox> textBox;
 	ComponentContainer<Boss> bosses;
 	ComponentContainer<Bubble> bubbles;
+	ComponentContainer<Background> background;
 	// constructor that adds all containers for looping over them
 	ECSRegistry()
 	{
@@ -56,6 +57,7 @@ public:
 		registry_list.push_back(&textBox);
 		registry_list.push_back(&bosses);
 		registry_list.push_back(&bubbles);
+		registry_list.push_back(&background);
 	}
 
 	void clear_all_components()

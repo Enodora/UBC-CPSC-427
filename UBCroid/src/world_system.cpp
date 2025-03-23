@@ -11,13 +11,19 @@
 #include <string>
 #include <cstdlib>
 #include <ctime>
+#include <algorithm>
 
 // create the world
 // Reminder: turn on tutorial for submission
 bool WorldSystem::tutorial =false;
 int WorldSystem::level = 1;
-std::string WorldSystem::biome = "cyberpunk"; 
-std::vector<std::string> biomes = {"ocean", "cyberpunk", "desert"};
+std::string WorldSystem::biome = "desert"; 
+std::vector<std::string> WorldSystem::biomes = {"ocean", "cyberpunk", "desert"};
+vec2 WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
+vec2 WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
+vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
+int WorldSystem::fire_count = 0;
+
 WorldSystem::WorldSystem()
 	: points(0)
 	, max_towers(MAX_TOWERS_START)
@@ -157,8 +163,6 @@ void WorldSystem::init(RenderSystem* renderer_arg)
 {
 
 	this->renderer = renderer_arg;
-
-	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	Mix_PlayMusic(background_music, -1);
 
@@ -249,7 +253,30 @@ bool WorldSystem::step()
 		}
 		return true;
 	}
-
+	static float fireCountTimer = 0.f;
+	static float fireDamageTimer = 0.f;
+	
+	if (WorldSystem::biome == "desert") {  
+		fireCountTimer += elapsed_ms / 1000.f;
+	
+		if (fireCountTimer >= 10.0f) {  
+			WorldSystem::fire_count = std::min(WorldSystem::fire_count + 1, 5);
+			fireCountTimer = 0.f;
+		}
+	
+		if (WorldSystem::fire_count == 5) {  
+			fireDamageTimer += elapsed_ms / 1000.f;
+	
+			if (fireDamageTimer >= 1.0f) {  
+				Entity playerEntity = registry.players.entities[0];
+				Player& player = registry.players.get(playerEntity);
+				player.health -= 10;
+	
+				fireDamageTimer -= 1.0f;
+			}
+		}
+	}
+	
 	// invincibility
 	for (Entity playerEntity : registry.players.entities) {
 		Player& player = registry.players.get(playerEntity);
@@ -307,6 +334,9 @@ bool WorldSystem::step()
 
 	for (Entity enemyEntity : registry.enemies.entities) {
 		Enemy& enemy = registry.enemies.get(enemyEntity);
+		if(enemy.biome != WorldSystem::biome){
+			continue;
+		}
 		Motion& enemy_motion = registry.motions.get(enemyEntity);
 
 		if (enemy.is_boss) continue;
@@ -461,7 +491,7 @@ float WorldSystem::lerp(float startPos, float endPos, float t)
 // Reset the world state to its initial state
 void WorldSystem::restart_game()
 {
-
+	fire_count = 0;
 	std::cout << "Restarting..." << std::endl;
 	isGameOver = false;
 	// Debugging for memory/component leaks
@@ -478,8 +508,16 @@ void WorldSystem::restart_game()
 	registry.list_all_components();
 
 	levelIndex = 1;
-
+	WorldSystem::biome = "desert"; 
+	WorldSystem::biomes = {"ocean", "cyberpunk", "desert"};
+	WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
+	WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
+	WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 	LoadLevel1();
+	createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+    createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+    createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+
 }
 
 // Compute collisions between entities
@@ -684,7 +722,7 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
-			std::cout << "Player Health: " << player.health << std::endl;
+			// std::cout << "Player Health: " << player.health << std::endl;
 		}
 		else if (registry.players.has(b) && registry.enemies.has(a)) {
 			Player& player = registry.players.get(b);
@@ -693,47 +731,98 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
-			std::cout << "Player Health: " << player.health << std::endl;
+			//std::cout << "Player Health: " << player.health << std::endl;
 		}
 
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b)) {
-			std::cout << "stage clear " << levelIndex << std::endl;
-			Entity playerEntity = registry.players.entities[0];
-			int player_health = registry.players.get(playerEntity).health;
+			if(isBiomeEmptyOfEnemies()){
+			std::cout << "done level 1" << std::endl;
+			std::cout << "Biomes before removal: ";
+				for (const auto& b : WorldSystem::biomes) {
+					std::cout << b << " ";
+				}
+				std::cout << std::endl;
+				WorldSystem::biomes.erase(
+					std::remove(WorldSystem::biomes.begin(), WorldSystem::biomes.end(), WorldSystem::biome),
+					WorldSystem::biomes.end()
+				);
+				std::cout << "Biomes after removal: ";
+				for (const auto& b : WorldSystem::biomes) {
+					std::cout << b << " ";
+				}
+				if(WorldSystem::biomes.size() > 0){
+					ChangeBiome();
+				}
+				else{
+				std::cout << "stage clear " << levelIndex << std::endl;
+				// TODO: Keep player health when moving to next level
+				Entity playerEntity = registry.players.entities[0];
+				int player_health = registry.players.get(playerEntity).health;
 
 			while (!registry.motions.entities.empty())
 				registry.remove_all_components_of(registry.motions.entities.back());
 			levelIndex++;
+				
 			switch (levelIndex) {
 			case 2:
-				std::cout << "done level 1" << std::endl;
+				std::cout << std::endl;
+				if(WorldSystem::biomes.empty()){
+				std::cout << "ran empty" << std::endl;
 				WorldSystem::level = 2;
 				LoadLevel2(player_health);
+				}
 				break;
 			default:
 				LoadLevel1();
 				break;
+			}
+		
+				}
 			}
 		} else if (registry.goalDoors.has(a) && registry.players.has(b)) {
-			std::cout << "stage clear " << levelIndex << std::endl;
-			// TODO: Keep player health when moving to next level
-			Entity playerEntity = registry.players.entities[0];
-			int player_health = registry.players.get(playerEntity).health;
+			if(isBiomeEmptyOfEnemies()){
+			std::cout << "done level 1" << std::endl;
+			std::cout << "Biomes before removal: ";
+				for (const auto& b : WorldSystem::biomes) {
+					std::cout << b << " ";
+				}
+				std::cout << std::endl;
+				WorldSystem::biomes.erase(
+					std::remove(WorldSystem::biomes.begin(), WorldSystem::biomes.end(), WorldSystem::biome),
+					WorldSystem::biomes.end()
+				);
+				std::cout << "Biomes after removal: ";
+				for (const auto& b : WorldSystem::biomes) {
+					std::cout << b << " ";
+				}
+				if(WorldSystem::biomes.size() > 0){
+					ChangeBiome();
+				}
+				else{
+				std::cout << "stage clear " << levelIndex << std::endl;
+				// TODO: Keep player health when moving to next level
+				Entity playerEntity = registry.players.entities[0];
+				int player_health = registry.players.get(playerEntity).health;
 
 			while (!registry.motions.entities.empty())
 				registry.remove_all_components_of(registry.motions.entities.back());
 			levelIndex++;
+				
 			switch (levelIndex) {
 			case 2:
-			std::cout << "done level 1" << std::endl;
+				std::cout << std::endl;
+				if(WorldSystem::biomes.empty()){
+				std::cout << "ran empty" << std::endl;
 				WorldSystem::level = 2;
 				LoadLevel2(player_health);
+				}
 				break;
 			default:
 				LoadLevel1();
 				break;
 			}
+		}}
 		}
 
 		// projectile vs projectile
@@ -760,6 +849,20 @@ void WorldSystem::handle_collisions()
 	registry.collisions.clear();
 }
 
+bool WorldSystem::isBiomeEmptyOfEnemies() {
+
+    for (auto entity : registry.enemies.entities) {
+
+        Enemy& enemy = registry.enemies.get(entity);
+
+        if (enemy.biome == WorldSystem::biome) {	
+			std::cout << "found one" << std::endl;
+			std::cout << "Found enemy in biome: " << WorldSystem::biome << std::endl;
+            return false; 
+        }
+    }
+    return true;
+}
 // Should the game be over ?
 bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); }
 
@@ -816,11 +919,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// W Key
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && (player.on_ground  || WorldSystem::biome == "ocean")){
-		Motion &p_motion = registry.motions.get(playerEntity);
-		if (p_motion.velocity.y > 6 && WorldSystem::biome != "ocean") {
-			return;
-		}
+	if (action == GLFW_PRESS && key == GLFW_KEY_W && (player.on_ground || WorldSystem::biome == "ocean")) {
+
+
+		playerEntity = registry.players.entities[0];
+		player = registry.players.get(playerEntity);
+		motion = registry.motions.get(playerEntity);
+		
+		// Tutorial text handling (if applicable)
 		if (tutorial && part == 1) {
 			std::cout << "jumped" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
@@ -828,40 +934,46 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			part = 2;
 			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
-		WorldSystem::biome = "ocean";
-		env_positions.clear();  // Clears the env_positions vector
-		env_sizes.clear(); 
-		ChangeBiome();
+		if(WorldSystem::level == 1){
+			ChangeBiome();
+		}
+		// Determine left/right input
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 		std::cout << "Jump Key Pressed" << std::endl;
-		if(WorldSystem::biome == "ocean"){
+		
+		// Apply vertical jump velocity based on biome
+		if (WorldSystem::biome == "ocean") {
 			motion.velocity.y = -PLAYER_VELOCITY;
-		}else{
+		} else {
 			motion.velocity.y = -PLAYER_JUMP_VELOCITY;
 			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 			player.on_ground = false;
 		}
-
+		if (!registry.background.entities.empty()) {
+			Entity backgroundEntity = registry.background.entities[0];
+			Motion& background_motion = registry.motions.get(backgroundEntity);
+			std::cout << "[DEBUG] Background Velocity: ("
+					  << background_motion.velocity.x << ", " 
+					  << background_motion.velocity.y << ")" << std::endl;
+		}
+		
+		// Apply horizontal movement and adjust scale based on directional input
 		if (isRightPressed) {
 			motion.velocity.x = PLAYER_VELOCITY;
-			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		} else if (isLeftPressed) {
-			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
+			// Note: Only the scale is changed when moving left
 			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		}
-	} else if (action == GLFW_RELEASE && key == GLFW_KEY_W && WorldSystem::biome == "ocean" ) {
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_W && WorldSystem::biome == "ocean") {
 		if (glfwGetKey(window, GLFW_KEY_S) != GLFW_PRESS)
 			motion.velocity.y = 0;
 	}
+	
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_S && WorldSystem::biome == "ocean"){
 		Motion &p_motion = registry.motions.get(playerEntity);
-		WorldSystem::biome = "ocean";
-		env_positions.clear();  // Clears the env_positions vector
-		env_sizes.clear(); 
-		ChangeBiome();
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 		std::cout << "Jump Key Pressed" << std::endl;
@@ -1008,19 +1120,30 @@ constexpr vec2 LEVEL_MAP[][2] = {
 };
 
 constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = { { vec2 { 480, 170 }, vec2 { 30, 40 }, vec2 { 120, 70 } },
-	{ vec2 { 480, 780 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
 	{ vec2 { 700, 800 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
-	{ vec2 { 550, 590 }, vec2 { -30, -20 }, vec2 { 400, 30 } },
 	{ vec2 { 550, 590 }, vec2 { 30, 75 }, vec2 { 400, 30 } },
 	{ vec2 { 480, 400 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
-	{ vec2 { 500, 200 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
-	{ vec2 { 125, 180 }, vec2 { 0, 20 }, vec2 { 0, 70 } },
 	{ vec2 { 900, 350 }, vec2 { 25, 0 }, vec2 { 130, 0 } } };
 
+// constexpr vec2 LEVEL_1_ENEMY_DATA_DESERT[][3] = { 
+// };
+constexpr vec2 LEVEL_1_ENEMY_DATA_OCEAN[][3] = { { vec2 { 480, 170 }, vec2 { 30, 40 }, vec2 { 120, 70 } },
+{ vec2 { 480, 780 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
+{ vec2 { 700, 800 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
+{ vec2 { 550, 590 }, vec2 { -30, -20 }, vec2 { 400, 30 } },
+{ vec2 { 550, 590 }, vec2 { 30, 75 }, vec2 { 400, 30 } },
+{ vec2 { 480, 400 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
+{ vec2 { 500, 200 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
+{ vec2 { 125, 180 }, vec2 { 0, 20 }, vec2 { 0, 70 } },
+{ vec2 { 900, 350 }, vec2 { 25, 0 }, vec2 { 130, 0 } } };
+
+
 void WorldSystem::LoadBiome(){
+	env_positions.clear();
+	env_sizes.clear();
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
 	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
-	//floor
+	
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 		env_positions.push_back({x, startY});
@@ -1041,7 +1164,68 @@ void WorldSystem::LoadBiome(){
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 		env_positions.push_back({1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y});
 	}
-	if(WorldSystem::biome == "cyberpunk"){
+	if (WorldSystem::biome == "desert") {
+
+		float startX = 6.5 * ENV_BLOCK_WIDTH_PX;
+		float startY = ENV_BLOCK_WIDTH_PX * 30.5;
+		int numSteps = 16;
+	
+		for (int i = 0; i < numSteps; ++i) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			float xPosition = startX + i * 1 * ENV_BLOCK_WIDTH_PX;  
+			float yPosition = startY - i * ENV_BLOCK_WIDTH_PX; 
+			env_positions.push_back({xPosition, yPosition});
+		}
+		
+		float lastX = startX + (numSteps - 1) * 1 * ENV_BLOCK_WIDTH_PX;
+		float lastY = startY - (numSteps - 1) * ENV_BLOCK_WIDTH_PX;
+	
+		for (int i = 0; i < 10; ++i) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			float xPosition = lastX + i * ENV_BLOCK_WIDTH_PX;  
+			float yPosition = lastY + i * ENV_BLOCK_WIDTH_PX;  
+			env_positions.push_back({xPosition, yPosition});
+		}
+	
+		float upStartX = lastX + 10 * ENV_BLOCK_WIDTH_PX;
+		float upStartY = lastY + 10 * ENV_BLOCK_WIDTH_PX;
+	
+		for (int i = 0; i < 10; ++i) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			float xPosition = upStartX + i * ENV_BLOCK_WIDTH_PX;  
+			float yPosition = upStartY - i * ENV_BLOCK_WIDTH_PX;  
+			env_positions.push_back({xPosition, yPosition});
+		}
+	
+		float horizontalStartX = upStartX + 10 * ENV_BLOCK_WIDTH_PX;
+		float horizontalY = upStartY - 10 * ENV_BLOCK_WIDTH_PX;
+	
+		float targetX = 50 * ENV_BLOCK_WIDTH_PX;
+		while (horizontalStartX < targetX) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({horizontalStartX, horizontalY});  
+			horizontalStartX += ENV_BLOCK_WIDTH_PX;  
+		}
+	
+		horizontalStartX = 44.5 * ENV_BLOCK_WIDTH_PX;
+		horizontalY = ENV_BLOCK_WIDTH_PX * 6.5;
+	
+		for (int i = 0; i < 6; ++i) {
+			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+			env_positions.push_back({horizontalStartX + i * ENV_BLOCK_WIDTH_PX, horizontalY});
+		}
+	
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({44.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*10.5});
+	
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({46.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*13.5});
+	
+		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
+		env_positions.push_back({42.5* ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX*8.5});
+	}
+	
+	else if(WorldSystem::biome == "cyberpunk"){
 		//first floor ceiling
 		for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 			env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
@@ -1124,7 +1308,7 @@ void WorldSystem::LoadBiome(){
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 		
 		}
-		if(WorldSystem::biome == "ocean") {
+		else if(WorldSystem::biome == "ocean") {
 			for (float x = 15.5 * ENV_BLOCK_WIDTH_PX; x <= 20* ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 				env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 				env_positions.push_back({x, ENV_BLOCK_WIDTH_PX*10.5});
@@ -1154,51 +1338,107 @@ void WorldSystem::LoadBiome(){
 				env_positions.push_back({ENV_BLOCK_WIDTH_PX * 10.5, y});
 			}
 		}
+			
+		
 	}
 
 
 
 	void WorldSystem::ChangeBiome() {
-    std::vector<std::string> biomes = {"ocean", "cyberpunk"};
-    std::string new_biome = WorldSystem::biome;
-
-    Entity playerEntity = registry.players.entities[0];
-    Motion& playerMotion = registry.motions.get(playerEntity);
-
-    if (rand() % 100 < 50) {
-        new_biome = WorldSystem::biome;
-    } else {
-        while (true) {
-            new_biome = biomes[rand() % biomes.size()];
-            if (new_biome != WorldSystem::biome) {
-                break;
-            }
-        }
-
-        if (WorldSystem::biome == "ocean") {
-            playerPosOcean = playerMotion.position;
-        } else if (WorldSystem::biome == "cyberpunk") {
-            playerPosCyberpunk = playerMotion.position;
-        }
-    }
-
-    std::cout << "New biome: " << new_biome << std::endl;
-
-    if (new_biome != WorldSystem::biome) {
-        if (new_biome == "ocean") {
-            playerMotion.position = playerPosOcean;
-            std::cout << "Position in ocean: " << playerPosOcean.x << ", " << playerPosOcean.y << std::endl;
-        } else if (new_biome == "cyberpunk") {
-            playerMotion.position = playerPosCyberpunk;
-            std::cout << "Position in cyberpunk: " << playerPosCyberpunk.x << ", " << playerPosCyberpunk.y << std::endl;
-        }
-
-        WorldSystem::biome = new_biome;
-    }
-
-    LoadBiome();
-}
-
+		std::string new_biome = WorldSystem::biome;
+	
+		Entity playerEntity = registry.players.entities[0];
+		Motion& playerMotion = registry.motions.get(playerEntity);
+	
+		std::cout << "Current biome: " << WorldSystem::biome << std::endl;
+		std::cout << "Attempting to change biome..." << std::endl;
+	
+		if (rand() % 100 < 20) {
+			do {
+				new_biome = WorldSystem::biomes[rand() % WorldSystem::biomes.size()];
+				std::cout << "Trying biome: " << new_biome << std::endl;
+			} while (new_biome == WorldSystem::biome && WorldSystem::biomes.size() > 1);
+		}
+	
+		std::cout << "New biome chosen: " << new_biome << std::endl;
+	
+		if (WorldSystem::biome == "ocean") {
+			WorldSystem::playerPosOcean.x = playerMotion.position.x;
+			WorldSystem::playerPosOcean.y = playerMotion.position.y;
+			std::cout << "Saved Ocean Position: " 
+					  << WorldSystem::playerPosOcean.x << ", " 
+					  << WorldSystem::playerPosOcean.y << std::endl;
+		} else if (WorldSystem::biome == "cyberpunk") {
+			WorldSystem::playerPosCyberpunk.x = playerMotion.position.x;
+			WorldSystem::playerPosCyberpunk.y = playerMotion.position.y;
+			std::cout << "Saved Cyberpunk Position: " 
+					  << WorldSystem::playerPosCyberpunk.x << ", " 
+					  << WorldSystem::playerPosCyberpunk.y << std::endl;
+		} else {
+			WorldSystem::playerPosDesert.x = playerMotion.position.x;
+			WorldSystem::playerPosDesert.y = playerMotion.position.y;
+			std::cout << "Saved Desert Position: " 
+					  << WorldSystem::playerPosDesert.x << ", " 
+					  << WorldSystem::playerPosDesert.y << std::endl;
+		}
+	
+		if (new_biome != WorldSystem::biome) {
+			std::cout << "Changing biome..." << std::endl;
+	
+			// Instead of remove_all_components_of, destroy the background entities.
+			// for (Entity backgroundEntity : registry.background.entities) {
+			// 	std::cout << "Destroying background entity" << std::endl;
+			// 	registry.remove_all_components_of(backgroundEntity);
+			// }
+			// registry.background.entities.clear();
+	
+			Entity backgroundEntity;
+			if (new_biome == "ocean") {
+				// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+				playerMotion.position.x = WorldSystem::playerPosOcean.x;
+				playerMotion.position.y = WorldSystem::playerPosOcean.y;
+				std::cout << "Restored Ocean Position: " 
+						  << playerMotion.position.x << ", " 
+						  << playerMotion.position.y << std::endl;
+			} else if (new_biome == "cyberpunk") {
+				// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+				playerMotion.position.x = WorldSystem::playerPosCyberpunk.x;
+				playerMotion.position.y = WorldSystem::playerPosCyberpunk.y;
+				std::cout << "Restored Cyberpunk Position: " 
+						  << playerMotion.position.x << ", " 
+						  << playerMotion.position.y << std::endl;
+			} else {
+				// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+				playerMotion.position.x = WorldSystem::playerPosDesert.x;
+				playerMotion.position.y = WorldSystem::playerPosDesert.y;
+				// Fix the log message to reflect the desert biome.
+				std::cout << "Restored Desert Position: " 
+						  << playerMotion.position.x << ", " 
+						  << playerMotion.position.y << std::endl;
+			}
+	
+			// Set up the new background's motion component
+			// Motion& motion = registry.motions.get(backgroundEntity);
+			// motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
+			// motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
+			// motion.velocity = vec2(0, 0);
+			// motion.angle = 0.f;
+			// std::cout << "Background Entity Created - "
+			// 		  << "Position: (" << motion.position.x << ", " << motion.position.y << "), "
+			// 		  << "Scale: (" << motion.scale.x << ", " << motion.scale.y << "), "
+			// 		  << "Velocity: (" << motion.velocity.x << ", " << motion.velocity.y << ")"
+			// 		  << std::endl;
+			WorldSystem::biome = new_biome;
+			for (Entity p : registry.projectiles.entities) {
+				registry.remove_all_components_of(p);
+			}
+			playerMotion.velocity.x = 0;
+			playerMotion.velocity.y = 0;
+		}
+		LoadBiome();
+	}
+	
+	
 	
 
 
@@ -1209,7 +1449,7 @@ void WorldSystem::LoadLevel1()
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
 	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
-	createBackground(renderer);
+	//createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
 	// ceiling
 	// for (int x = 0; x < columns; x++) {
 	// 	createEnvironmentCell(vec2(x, 0));
@@ -1235,6 +1475,23 @@ void WorldSystem::LoadLevel1()
 		int randomNum = distr(gen);
 		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum);
 	}
+
+	// for (const auto& data : LEVEL_1_ENEMY_DATA_DESERT) {
+	// 	// Randomness for item effect
+	// 	std::random_device rd;
+	// 	std::mt19937 gen(rd());
+	// 	std::uniform_int_distribution<> distr(0, 1);
+	// 	int randomNum = distr(gen);
+	// 	createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)1, "desert");
+	// }
+	for (const auto& data : LEVEL_1_ENEMY_DATA_OCEAN) {
+		// Randomness for item effect
+		std::random_device rd;
+		std::mt19937 gen(rd());
+		std::uniform_int_distribution<> distr(0, 1);
+		int randomNum = distr(gen);
+		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum, "ocean");
+	}
 	// for (const auto& data : LEVEL_MAP) {
 	// 	std::cout << "MADEEEEE" << std::endl;
 	// 	createEnvironmentCell(data[0], data[1]);
@@ -1257,7 +1514,7 @@ void WorldSystem::LoadLevel2(int player_health)
 	env_sizes.clear();
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
 	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
-
+	
 	//floor
 	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 		env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
@@ -1296,9 +1553,7 @@ void WorldSystem::LoadLevel2(int player_health)
 	// 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX});
 	// 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-
-	createBackground(renderer);
-
+	createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
 	createEnemy(
 		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
 	// TODO: Balance the game and determine the number of enemies

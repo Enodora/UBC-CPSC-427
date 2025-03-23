@@ -33,8 +33,7 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 travel_dist,
-	bool has_tracking, ENEMY_TYPE type)
-{
+	bool has_tracking, ENEMY_TYPE type, const std::string& biome) {
 	// reserve an entity
 	auto entity = Entity();
 
@@ -43,6 +42,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 tr
 	enemy.health = INVADER_HEALTH;
 	enemy.has_tracking = has_tracking;
 	enemy.type = type;
+	enemy.biome = biome;
 
 	// store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -282,17 +282,17 @@ Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size)
 	return entity;
 }
 
-Entity createBackground(RenderSystem* renderer)
+Entity createBackground(RenderSystem* renderer, TEXTURE_ASSET_ID textureID)
 {
 	Entity entity = Entity();
+	registry.background.emplace(entity);
 	Motion& motion = registry.motions.emplace(entity);
 	motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
 	motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
 	motion.velocity = vec2(0, 0);
 	motion.angle = 0.f;
-
 	registry.renderRequests.insert(entity,
-		{ TEXTURE_ASSET_ID::CYBERPUNK_BG2, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+		{ textureID, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;
 }
@@ -306,6 +306,7 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 	enemy.health = BOSS_HEALTH; // boss has 500 HP
 	enemy.has_tracking = true; // boss always tracks the player
 	enemy.is_boss = true; // mark this enemy as a boss
+	enemy.biome = "cyberpunk";
 
 	// Setup the motion component.
 	Motion& motion = registry.motions.emplace(entity);

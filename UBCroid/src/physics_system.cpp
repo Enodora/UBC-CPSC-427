@@ -151,7 +151,11 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 
 		Entity currentEntity = motion_registry.entities[i];
 		if (registry.enemies.has(currentEntity)) {
+			Enemy& enemyData = registry.enemies.get(currentEntity);
 			if (!WorldSystem::tutorial) {
+				if(enemyData.biome != WorldSystem::biome){
+					continue;
+				}
 				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
 				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
 			}
@@ -189,6 +193,9 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 				Enemy& enemy = registry.enemies.get(currentEntity);
 				// For normal enemies that have tracking (and are not bosses), skip gravity.
 				if (enemy.has_tracking && !enemy.is_boss) {
+					continue;
+				}
+				if(enemy.biome != WorldSystem::biome){
 					continue;
 				}
 
@@ -334,6 +341,7 @@ void PhysicsSystem::handleStaticCollisions()
 		bool B_isEnv = registry.environments.has(entityB);
 		bool A_isEnemy = registry.enemies.has(entityA);
 		bool B_isEnemy = registry.enemies.has(entityB);
+		
 
 		if ((A_isPlayer && B_isEnv) || (B_isPlayer && A_isEnv)) {
 			Entity playerEntity, envEntity;
