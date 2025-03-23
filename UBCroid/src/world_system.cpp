@@ -448,8 +448,8 @@ void WorldSystem::restart_game()
 
 	levelIndex = 1;
 
-	LoadLevel1();
-	// LoadLevel2(100);
+	// LoadLevel1();
+	LoadLevel2(100);
 }
 
 // Compute collisions between entities
