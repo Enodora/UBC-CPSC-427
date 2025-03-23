@@ -376,10 +376,7 @@ void RenderSystem::draw(std::vector<vec2> env_positions,std::vector<vec2> env_si
 					drawTexturedMesh(entity, projection_2D);
 				}
 			} else {
-				if (registry.textBox.has(entity)){
-					std::cout << "Size of registry.textBox.entities after createText: " 
-              << registry.textBox.entities.size() << std::endl;
-				}
+
 				drawTexturedMesh(entity, projection_2D);
 			}
 			

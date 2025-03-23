@@ -239,7 +239,6 @@ bool WorldSystem::step()
 {
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
-			std::cout << "created textBox" << std::endl;
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
 		// return tru
@@ -737,25 +736,14 @@ void WorldSystem::handle_collisions()
 		// player hits door
 		if (registry.players.has(a) && registry.goalDoors.has(b)) {
 			if(isBiomeEmptyOfEnemies()){
-			std::cout << "done level 1" << std::endl;
-			std::cout << "Biomes before removal: ";
-				for (const auto& b : WorldSystem::biomes) {
-					std::cout << b << " ";
-				}
-				std::cout << std::endl;
 				WorldSystem::biomes.erase(
 					std::remove(WorldSystem::biomes.begin(), WorldSystem::biomes.end(), WorldSystem::biome),
 					WorldSystem::biomes.end()
 				);
-				std::cout << "Biomes after removal: ";
-				for (const auto& b : WorldSystem::biomes) {
-					std::cout << b << " ";
-				}
 				if(WorldSystem::biomes.size() > 0){
 					ChangeBiome();
 				}
 				else{
-				std::cout << "stage clear " << levelIndex << std::endl;
 				// TODO: Keep player health when moving to next level
 				Entity playerEntity = registry.players.entities[0];
 				int player_health = registry.players.get(playerEntity).health;
@@ -782,25 +770,17 @@ void WorldSystem::handle_collisions()
 			}
 		} else if (registry.goalDoors.has(a) && registry.players.has(b)) {
 			if(isBiomeEmptyOfEnemies()){
-			std::cout << "done level 1" << std::endl;
-			std::cout << "Biomes before removal: ";
-				for (const auto& b : WorldSystem::biomes) {
-					std::cout << b << " ";
-				}
-				std::cout << std::endl;
+			
+				
 				WorldSystem::biomes.erase(
 					std::remove(WorldSystem::biomes.begin(), WorldSystem::biomes.end(), WorldSystem::biome),
 					WorldSystem::biomes.end()
 				);
-				std::cout << "Biomes after removal: ";
-				for (const auto& b : WorldSystem::biomes) {
-					std::cout << b << " ";
-				}
 				if(WorldSystem::biomes.size() > 0){
 					ChangeBiome();
 				}
 				else{
-				std::cout << "stage clear " << levelIndex << std::endl;
+				
 				// TODO: Keep player health when moving to next level
 				Entity playerEntity = registry.players.entities[0];
 				int player_health = registry.players.get(playerEntity).health;
@@ -811,9 +791,9 @@ void WorldSystem::handle_collisions()
 				
 			switch (levelIndex) {
 			case 2:
-				std::cout << std::endl;
+		
 				if(WorldSystem::biomes.empty()){
-				std::cout << "ran empty" << std::endl;
+
 				WorldSystem::level = 2;
 				LoadLevel2(player_health);
 				}
@@ -856,8 +836,6 @@ bool WorldSystem::isBiomeEmptyOfEnemies() {
         Enemy& enemy = registry.enemies.get(entity);
 
         if (enemy.biome == WorldSystem::biome) {	
-			std::cout << "found one" << std::endl;
-			std::cout << "Found enemy in biome: " << WorldSystem::biome << std::endl;
             return false; 
         }
     }
@@ -1076,39 +1054,35 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	if (action == GLFW_PRESS) {
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
-		std::cout << "clicked" << std::endl;
-		std::cout << "Tutorial: " << tutorial << ", Part: " << part << std::endl;
 		if (tutorial && part == 5) {
-			std::cout << "Running part 5 logic" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
 		} else if (tutorial && part == 7) {
-			std::cout << "Running part 7 logic" << std::endl;
+			
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 		
-			std::cout << "Removed all components of textbox. Setting part to 8." << std::endl;
+			
 			part = 8;
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
 		}
 		 else if (tutorial && part == 8) {
-			std::cout << "Running part 8 logic" << std::endl;
+		
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 9;
 			ChangeBiome("ocean");
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
 		} else if (tutorial && part == 9) {
-			std::cout << "Running part 9 logic" << std::endl;
+		
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 10;
 			ChangeBiome("desert");
 			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
 		} else if (tutorial && part == 10) {
-			std::cout << "Running part 10 logic" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 11;
@@ -1381,44 +1355,33 @@ void WorldSystem::LoadBiome(){
 	
 		Entity playerEntity = registry.players.entities[0];
 		Motion& playerMotion = registry.motions.get(playerEntity);
-	
-		std::cout << "Current biome: " << WorldSystem::biome << std::endl;
-		std::cout << "Attempting to change biome..." << std::endl;
+
 		if(!new_biome_override.empty()){
 			new_biome = new_biome_override;
-        	std::cout << "Biome changed to (override): " << new_biome << std::endl;
 		}
 		else if (rand() % 100 < 20) {
 			do {
 				new_biome = WorldSystem::biomes[rand() % WorldSystem::biomes.size()];
-				std::cout << "Trying biome: " << new_biome << std::endl;
 			} while (new_biome == WorldSystem::biome && WorldSystem::biomes.size() > 1);
 		}
-	
-		std::cout << "New biome chosen: " << new_biome << std::endl;
+
 	
 		if (WorldSystem::biome == "ocean") {
 			WorldSystem::playerPosOcean.x = playerMotion.position.x;
 			WorldSystem::playerPosOcean.y = playerMotion.position.y;
-			std::cout << "Saved Ocean Position: " 
-					  << WorldSystem::playerPosOcean.x << ", " 
-					  << WorldSystem::playerPosOcean.y << std::endl;
+	
 		} else if (WorldSystem::biome == "cyberpunk") {
 			WorldSystem::playerPosCyberpunk.x = playerMotion.position.x;
 			WorldSystem::playerPosCyberpunk.y = playerMotion.position.y;
-			std::cout << "Saved Cyberpunk Position: " 
-					  << WorldSystem::playerPosCyberpunk.x << ", " 
-					  << WorldSystem::playerPosCyberpunk.y << std::endl;
+			
 		} else {
 			WorldSystem::playerPosDesert.x = playerMotion.position.x;
 			WorldSystem::playerPosDesert.y = playerMotion.position.y;
-			std::cout << "Saved Desert Position: " 
-					  << WorldSystem::playerPosDesert.x << ", " 
-					  << WorldSystem::playerPosDesert.y << std::endl;
+			
 		}
 	
 		if (new_biome != WorldSystem::biome) {
-			std::cout << "Changing biome..." << std::endl;
+			
 	
 			// Instead of remove_all_components_of, destroy the background entities.
 			// for (Entity backgroundEntity : registry.background.entities) {
@@ -1432,24 +1395,18 @@ void WorldSystem::LoadBiome(){
 				// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
 				playerMotion.position.x = WorldSystem::playerPosOcean.x;
 				playerMotion.position.y = WorldSystem::playerPosOcean.y;
-				std::cout << "Restored Ocean Position: " 
-						  << playerMotion.position.x << ", " 
-						  << playerMotion.position.y << std::endl;
+				
 			} else if (new_biome == "cyberpunk") {
 				// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
 				playerMotion.position.x = WorldSystem::playerPosCyberpunk.x;
 				playerMotion.position.y = WorldSystem::playerPosCyberpunk.y;
-				std::cout << "Restored Cyberpunk Position: " 
-						  << playerMotion.position.x << ", " 
-						  << playerMotion.position.y << std::endl;
+				
 			} else {
 				// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
 				playerMotion.position.x = WorldSystem::playerPosDesert.x;
 				playerMotion.position.y = WorldSystem::playerPosDesert.y;
 				// Fix the log message to reflect the desert biome.
-				std::cout << "Restored Desert Position: " 
-						  << playerMotion.position.x << ", " 
-						  << playerMotion.position.y << std::endl;
+				
 			}
 	
 			// Set up the new background's motion component
