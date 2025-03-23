@@ -61,6 +61,9 @@ public:
 	std::vector<vec2> env_positions;
 	std::vector<vec2> env_sizes;
 	unsigned int levelIndex;
+	unsigned int keyCounter;
+	float fireCountTimer;
+	float fireDamageTimer;
 
 private:
 	float mouse_pos_x = 0.0f;
@@ -77,6 +80,9 @@ private:
 	bool isBiomeEmptyOfEnemies();
     void LoadBiome();
 	void LoadLevel2(int player_health);
+	void LoadLevel3(int player_health);
+	void LoadLevel4(int player_health);
+	void LoadLevel5(int player_health);
 
 	// OpenGL window handle
 	GLFWwindow* window;

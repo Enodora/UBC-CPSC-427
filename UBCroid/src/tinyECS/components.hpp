@@ -1,7 +1,7 @@
 #pragma once
 #include "../ext/stb_image/stb_image.h"
 #include "common.hpp"
-#include <string> 
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -15,6 +15,7 @@ struct Player {
 	float invincibility_timer = 0.f; // for collision
 	bool visible;
 	int ammo = 5; // number of bullets before needing to reload
+	int reloadCooldown = 3.0f; // time until player can reload
 };
 
 enum class ENEMY_TYPE { Ranged = 0, Melee = 1, None = 2 };
@@ -35,7 +36,7 @@ struct Enemy {
 };
 
 // Had to be defined above Item Struct
-enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2 , HEALTH = 3};
+enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2, HEALTH = 3, KEY = 4 };
 // Item
 struct Item {
 	float y_pos;
@@ -221,6 +222,9 @@ enum class TEXTURE_ASSET_ID {
 	CYBERPUNK = BIOMES + 1,
 	OCEAN = CYBERPUNK + 1,
 	DESERT = OCEAN + 1,
+	KEY = DESERT + 1,
+	ALL_KEYS = KEY + 1,
+	STILL_ENEMY = ALL_KEYS + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -303,15 +307,13 @@ struct UIVertex {
 	vec3 color;
 };
 
-struct Boss {};
+struct Boss { };
 
 struct Bubble {
 	// initial depth the bubble spawned from
-    float waterDepth;
+	float waterDepth;
 	// amount of time it has been alive
-    float lifetime;
+	float lifetime;
 };
 
-struct Background{
-
-};
+struct Background { };

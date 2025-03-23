@@ -50,3 +50,5 @@ Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 
 Entity createBubble(RenderSystem* renderer, vec2 pos);
 
 Entity createHealthPack(vec2 pos);
+
+Entity createKey(vec2 pos);

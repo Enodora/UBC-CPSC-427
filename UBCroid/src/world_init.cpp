@@ -33,7 +33,8 @@ Entity createGridLine(vec2 start_pos, vec2 end_pos)
 // !!! TODO A1: implement grid lines as gridLines with renderRequests and colors
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 travel_dist,
-	bool has_tracking, ENEMY_TYPE type, const std::string& biome) {
+	bool has_tracking, ENEMY_TYPE type, const std::string& biome)
+{
 	// reserve an entity
 	auto entity = Entity();
 
@@ -85,6 +86,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position, int player_health)
 	player.health = player_health;
 	player.on_ground = false;
 	player.jump_timer = 0.f;
+	player.reloadCooldown = 3.0f;
 
 	// Store a reference to the potentially re-used mesh object (the value is
 	// stored in the resource cache)
@@ -291,8 +293,8 @@ Entity createBackground(RenderSystem* renderer, TEXTURE_ASSET_ID textureID)
 	motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
 	motion.velocity = vec2(0, 0);
 	motion.angle = 0.f;
-	registry.renderRequests.insert(entity,
-		{ textureID, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+	registry.renderRequests.insert(
+		entity, { textureID, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;
 }
@@ -363,39 +365,38 @@ Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 
 	return createEnvironmentTriangle(renderer, centerPos, size);
 }
 
+Entity createBubble(RenderSystem* renderer, vec2 pos)
+{
+	Entity bubble = Entity();
 
-Entity createBubble(RenderSystem* renderer, vec2 pos) {
-    Entity bubble = Entity();
-
-    Bubble& bubbleComp = registry.bubbles.emplace(bubble);
+	Bubble& bubbleComp = registry.bubbles.emplace(bubble);
 	// initial water depth is the y position of the bubble
 	// where the bubble was spawned
-    bubbleComp.waterDepth = pos.y;
-    bubbleComp.lifetime = 0.f;
+	bubbleComp.waterDepth = pos.y;
+	bubbleComp.lifetime = 0.f;
 
-    auto& motion = registry.motions.emplace(bubble);
-    motion.position = pos;
+	auto& motion = registry.motions.emplace(bubble);
+	motion.position = pos;
 	// bubbles will increase in size as they rise
 	// thats why they start small
-    motion.scale = vec2(5.f, 5.f);
+	motion.scale = vec2(5.f, 5.f);
 
-    float baseVelocity = 50.f;  
+	float baseVelocity = 50.f;
 	// the initial velocity is affected by depth
 	// lower in the game = higher pos.y = slower velocity
-    float initialVelocity = baseVelocity * (1.f - std::min(pos.y / 500.f, 1.f));
+	float initialVelocity = baseVelocity * (1.f - std::min(pos.y / 500.f, 1.f));
 
-    motion.velocity = vec2(0.f, -initialVelocity);
-    motion.angle = 0.f;
+	motion.velocity = vec2(0.f, -initialVelocity);
+	motion.angle = 0.f;
 
-    registry.renderRequests.insert(
-        bubble,
-        { TEXTURE_ASSET_ID::BUBBLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE }
-    );
+	registry.renderRequests.insert(bubble,
+		{ TEXTURE_ASSET_ID::BUBBLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
-    return bubble;
+	return bubble;
 }
 
-Entity createHealthPack(vec2 pos) {
+Entity createHealthPack(vec2 pos)
+{
 	Entity healthPack = Entity();
 
 	auto& motion = registry.motions.emplace(healthPack);
@@ -409,10 +410,29 @@ Entity createHealthPack(vec2 pos) {
 	item.loop_duration_sec = 1.f;
 	item.effect = ITEM_EFFECT::HEALTH;
 
-	registry.renderRequests.insert(
-		healthPack,
-		{ TEXTURE_ASSET_ID::HEALTH_PACK, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE }
-	);
+	registry.renderRequests.insert(healthPack,
+		{ TEXTURE_ASSET_ID::HEALTH_PACK, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
 	return healthPack;
+}
+
+Entity createKey(vec2 pos)
+{
+	Entity key = Entity();
+
+	auto& motion = registry.motions.emplace(key);
+	motion.position = pos;
+	motion.scale = { ITEM_BB_WIDTH - 5, ITEM_BB_HEIGHT - 5 };
+	motion.velocity = vec2(0.f, 0.f);
+	motion.angle = 0.f;
+
+	auto& item = registry.items.emplace(key);
+	item.y_pos = pos.y;
+	item.loop_duration_sec = 1.f;
+	item.effect = ITEM_EFFECT::KEY;
+
+	registry.renderRequests.insert(
+		key, { TEXTURE_ASSET_ID::KEY, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+
+	return key;
 }
