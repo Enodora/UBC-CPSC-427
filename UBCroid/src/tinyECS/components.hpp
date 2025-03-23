@@ -15,6 +15,7 @@ struct Player {
 	float invincibility_timer = 0.f; // for collision
 	bool visible;
 	int ammo = 5; // number of bullets before needing to reload
+	int reloadCooldown = 3.0f; // time until player can reload
 };
 
 enum class ENEMY_TYPE { Ranged = 0, Melee = 1, None = 2 };

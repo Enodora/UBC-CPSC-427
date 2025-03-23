@@ -15,7 +15,7 @@
 
 // create the world
 // Reminder: turn on tutorial for submission
-bool WorldSystem::tutorial = false;
+bool WorldSystem::tutorial = true;
 int WorldSystem::level = 1;
 std::string WorldSystem::biome = "desert";
 std::vector<std::string> WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };
@@ -456,6 +456,16 @@ bool WorldSystem::step()
 	if (tutorial && part == 5) {
 		renderer->setCamera({ 1200, 200 }, zoom);
 		return true;
+	}
+
+	// reload cooldown
+	if (!registry.players.entities.empty()) {
+		Player& player = registry.players.get(playerEntity);
+		if (player.reloadCooldown > 0.0f) {
+			player.reloadCooldown -= elapsed_ms;
+			if (player.reloadCooldown < 0.0f)
+				player.reloadCooldown = 0.0f;
+		}
 	}
 
 	renderer->setCamera(cameraPos, zoom);
@@ -1134,8 +1144,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (!registry.players.entities.empty()) {
 			Entity playerEntity = registry.players.entities[0];
 			Player& player = registry.players.get(playerEntity);
-			player.ammo = 5;
-			std::cout << "Reloaded!" << std::endl;
+			// 1 second cool on reload
+			if (player.reloadCooldown <= 0.0f) {
+				player.ammo = 5;
+				player.reloadCooldown = 1000.0f;
+			}
 		}
 	}
 
