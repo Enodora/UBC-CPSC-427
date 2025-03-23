@@ -1026,7 +1026,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		playerEntity = registry.players.entities[0];
 		player = registry.players.get(playerEntity);
 		motion = registry.motions.get(playerEntity);
-
 		// Tutorial text handling (if applicable)
 		if (tutorial && part == 1) {
 			std::cout << "jumped" << std::endl;
@@ -1035,6 +1034,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			part = 2;
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
+
+		if (motion.velocity.y > 6) {
+			return;
+		}
+
 		// if(WorldSystem::level == 1){
 		// 	ChangeBiome();
 		// }
