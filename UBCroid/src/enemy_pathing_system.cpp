@@ -26,6 +26,10 @@ int wallOffset = 14;
 bool aStarSearch(const vector<vector<bool>>& walkable, const ivec2& start, const ivec2& goal,
 	int cols, int rows, vector<ivec2>& path, std::function<uint(const ivec2&)> hFunc)
 {
+	Player& player = registry.players.get(registry.players.entities[0]);
+	if (!player.visible)
+		return false;
+
 	// Priority queue ordered by F (lowest first)
 	auto cmp = [](const Node& a, const Node& b) { return a.F > b.F; };
 	std::priority_queue<Node, vector<Node>, decltype(cmp)> openList(cmp);
@@ -84,7 +88,7 @@ bool aStarSearch(const vector<vector<bool>>& walkable, const ivec2& start, const
 	return false;
 }
 
-void EnemyPathFindingSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_sizes)
+void EnemyPathFindingSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_sizes)
 {
 	// Determine grid dimensions.
 	int cols = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX;
@@ -96,9 +100,9 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions,std::vector<ve
 	for (size_t i = 0; i < env_positions.size(); i++) {
 		vec2 envPos = env_positions[i];
 		vec2 envSize = env_sizes[i];
-		
+
 		ivec2 cell = gridCoordFromPosition(envPos);
-		
+
 		if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows) {
 			baseWalkable[cell.y][cell.x] = false;
 		}
@@ -142,18 +146,18 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions,std::vector<ve
 			ivec2 nextCell = path[1];
 			vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
 			vec2 adjustment(0.0f, 0.0f);
-			
+
 			// If the next cell is near a cell then add some off set to avoid clipping issues
 			// push the target in the opposite direction of the wall
 			if (nextCell.x > 0 && !baseWalkable[nextCell.y][nextCell.x - 1])
 				adjustment.x += wallOffset;
 			if (nextCell.x < cols - 1 && !baseWalkable[nextCell.y][nextCell.x + 1])
-				adjustment.x -= wallOffset; 
+				adjustment.x -= wallOffset;
 			if (nextCell.y > 0 && !baseWalkable[nextCell.y - 1][nextCell.x])
 				adjustment.y += wallOffset;
 			if (nextCell.y < rows - 1 && !baseWalkable[nextCell.y + 1][nextCell.x])
 				adjustment.y -= wallOffset;
-			
+
 			targetPos += adjustment;
 			vec2 direction = targetPos - enemyMotion.position;
 			float dist = glm::length(direction);
@@ -187,7 +191,7 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions,std::vector<ve
 		Projectile& projData = registry.projectiles.get(proj);
 		if (!projData.has_tracking)
 			continue;
-		
+
 		Motion& projMotion = registry.motions.get(proj);
 		ivec2 startCell = gridCoordFromPosition(projMotion.position);
 
@@ -209,18 +213,18 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions,std::vector<ve
 			ivec2 nextCell = path[1];
 			vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
 			vec2 adjustment(0.0f, 0.0f);
-			
+
 			// If the next cell is near a cell then add some off set to avoid clipping issues
 			// push the target in the opposite direction of the wall
 			if (nextCell.x > 0 && !baseWalkable[nextCell.y][nextCell.x - 1])
 				adjustment.x += wallOffset;
 			if (nextCell.x < cols - 1 && !baseWalkable[nextCell.y][nextCell.x + 1])
-				adjustment.x -= wallOffset; 
+				adjustment.x -= wallOffset;
 			if (nextCell.y > 0 && !baseWalkable[nextCell.y - 1][nextCell.x])
 				adjustment.y += wallOffset;
 			if (nextCell.y < rows - 1 && !baseWalkable[nextCell.y + 1][nextCell.x])
 				adjustment.y -= wallOffset;
-			
+
 			targetPos += adjustment;
 			vec2 direction = targetPos - projMotion.position;
 			float dist = glm::length(direction);

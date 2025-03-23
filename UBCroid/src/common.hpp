@@ -97,9 +97,9 @@ const float ITEM_BB_HEIGHT = (float)GRID_CELL_HEIGHT_PX;
 const float BOSS_HEALTH = 500.0f;
 
 const float BUBBLE_OFFSET_X_MIN = -30.f;
-const float BUBBLE_OFFSET_X_MAX =  30.f;
+const float BUBBLE_OFFSET_X_MAX = 30.f;
 const float BUBBLE_OFFSET_Y_MIN = -10.f;
-const float BUBBLE_OFFSET_Y_MAX =  10.f;
+const float BUBBLE_OFFSET_Y_MAX = 10.f;
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

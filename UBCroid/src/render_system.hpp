@@ -1,10 +1,10 @@
 #pragma once
 
-#include <array>
-#include <utility>
 #include "common.hpp"
 #include "tinyECS/components.hpp"
 #include "tinyECS/tiny_ecs.hpp"
+#include <array>
+#include <utility>
 
 // System responsible for setting up OpenGL and for rendering all the
 // visual entities in the game
@@ -90,6 +90,10 @@ class RenderSystem {
 		textures_path("maps/level-two-map.png"),
 		textures_path("items/bubble.png"),
 		textures_path("items/health-pack.png"),
+
+		textures_path("buffs/strength.png"),
+		textures_path("buffs/agility.png"),
+		textures_path("buffs/invisibility.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -128,13 +132,14 @@ public:
 	~RenderSystem();
 
 	// Draw all entities
-	void draw(std::vector<vec2> env_positions,std::vector<vec2> env_sizes, int levelIndex);
+	void draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes, int levelIndex);
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
-	void setCamera(const vec2 &camPos, float zoomLevel) {
-	    cameraPos = camPos;
-	    zoom = zoomLevel;
+	void setCamera(const vec2& camPos, float zoomLevel)
+	{
+		cameraPos = camPos;
+		zoom = zoomLevel;
 	}
 
 	mat3 createProjectionMatrix();
@@ -145,10 +150,13 @@ public:
 
 	void drawUIBossHealthBar(float healthFraction);
 
+	void drawUIPlayerBuffSprite(ITEM_EFFECT effect);
+
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
-	void drawEnvBlocks(const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
+	void drawEnvBlocks(
+		const std::vector<vec2>& positions, const std::vector<vec2>& sizes, const mat3& projection);
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
 	void drawUIAmmoCount();

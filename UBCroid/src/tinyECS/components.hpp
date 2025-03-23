@@ -4,6 +4,9 @@
 #include <unordered_map>
 #include <vector>
 
+// Had to be defined above Item Struct
+enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2, HEALTH = 3, NONE = 4 };
+
 // Player component(blue invader)
 struct Player {
 	float health;
@@ -14,6 +17,10 @@ struct Player {
 	float invincibility_timer = 0.f; // for collision
 	bool visible;
 	int ammo = 5; // number of bullets before needing to reload
+	int attackDamage = 10;
+	float item_timer = 0.f;
+	float curr_speed = PLAYER_VELOCITY;
+	ITEM_EFFECT curr_effect = ITEM_EFFECT::NONE;
 };
 
 enum class ENEMY_TYPE { Ranged = 0, Melee = 1, None = 2 };
@@ -33,8 +40,6 @@ struct Enemy {
 	bool is_boss;
 };
 
-// Had to be defined above Item Struct
-enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2 , HEALTH = 3};
 // Item
 struct Item {
 	float y_pos;
@@ -211,6 +216,9 @@ enum class TEXTURE_ASSET_ID {
 	LEVEL_TWO_MAP = ITEM_POWER + 1,
 	BUBBLE = LEVEL_TWO_MAP + 1,
 	HEALTH_PACK = BUBBLE + 1,
+	BUFF_STRENGTH = HEALTH_PACK + 1,
+	BUFF_AGILITY = BUFF_STRENGTH + 1,
+	BUFF_INVISIBILITY = BUFF_AGILITY + 1,
 
 	TEXTURE_COUNT
 };
@@ -294,11 +302,11 @@ struct UIVertex {
 	vec3 color;
 };
 
-struct Boss {};
+struct Boss { };
 
 struct Bubble {
 	// initial depth the bubble spawned from
-    float waterDepth;
+	float waterDepth;
 	// amount of time it has been alive
-    float lifetime;
+	float lifetime;
 };

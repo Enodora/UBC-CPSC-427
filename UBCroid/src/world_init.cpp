@@ -127,7 +127,8 @@ void removeTower(vec2 position)
 	}
 }
 
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_tracking)
+Entity createProjectile(
+	vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_tracking, int damage)
 {
 	auto entity = Entity();
 
@@ -148,7 +149,7 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_
 				GEOMETRY_BUFFER_ID::SPRITE });
 	}
 
-	registry.projectiles.emplace(entity, Projectile { PROJECTILE_DAMAGE, shotBy, is_tracking });
+	registry.projectiles.emplace(entity, Projectile { damage, shotBy, is_tracking });
 
 	return entity;
 }
@@ -362,39 +363,38 @@ Entity createEnvironmentTriangleCell(RenderSystem* renderer, vec2 gridPos, vec2 
 	return createEnvironmentTriangle(renderer, centerPos, size);
 }
 
+Entity createBubble(RenderSystem* renderer, vec2 pos)
+{
+	Entity bubble = Entity();
 
-Entity createBubble(RenderSystem* renderer, vec2 pos) {
-    Entity bubble = Entity();
-
-    Bubble& bubbleComp = registry.bubbles.emplace(bubble);
+	Bubble& bubbleComp = registry.bubbles.emplace(bubble);
 	// initial water depth is the y position of the bubble
 	// where the bubble was spawned
-    bubbleComp.waterDepth = pos.y;
-    bubbleComp.lifetime = 0.f;
+	bubbleComp.waterDepth = pos.y;
+	bubbleComp.lifetime = 0.f;
 
-    auto& motion = registry.motions.emplace(bubble);
-    motion.position = pos;
+	auto& motion = registry.motions.emplace(bubble);
+	motion.position = pos;
 	// bubbles will increase in size as they rise
 	// thats why they start small
-    motion.scale = vec2(5.f, 5.f);
+	motion.scale = vec2(5.f, 5.f);
 
-    float baseVelocity = 50.f;  
+	float baseVelocity = 50.f;
 	// the initial velocity is affected by depth
 	// lower in the game = higher pos.y = slower velocity
-    float initialVelocity = baseVelocity * (1.f - std::min(pos.y / 500.f, 1.f));
+	float initialVelocity = baseVelocity * (1.f - std::min(pos.y / 500.f, 1.f));
 
-    motion.velocity = vec2(0.f, -initialVelocity);
-    motion.angle = 0.f;
+	motion.velocity = vec2(0.f, -initialVelocity);
+	motion.angle = 0.f;
 
-    registry.renderRequests.insert(
-        bubble,
-        { TEXTURE_ASSET_ID::BUBBLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE }
-    );
+	registry.renderRequests.insert(bubble,
+		{ TEXTURE_ASSET_ID::BUBBLE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
-    return bubble;
+	return bubble;
 }
 
-Entity createHealthPack(vec2 pos) {
+Entity createHealthPack(vec2 pos)
+{
 	Entity healthPack = Entity();
 
 	auto& motion = registry.motions.emplace(healthPack);
@@ -408,10 +408,8 @@ Entity createHealthPack(vec2 pos) {
 	item.loop_duration_sec = 1.f;
 	item.effect = ITEM_EFFECT::HEALTH;
 
-	registry.renderRequests.insert(
-		healthPack,
-		{ TEXTURE_ASSET_ID::HEALTH_PACK, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE }
-	);
+	registry.renderRequests.insert(healthPack,
+		{ TEXTURE_ASSET_ID::HEALTH_PACK, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
 	return healthPack;
 }
