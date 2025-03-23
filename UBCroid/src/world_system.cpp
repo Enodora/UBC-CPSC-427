@@ -1502,6 +1502,7 @@ void WorldSystem::LoadLevel1()
 // TODO: Think of a better way of keeping player health onto the next level
 void WorldSystem::LoadLevel2(int player_health)
 {
+	WorldSystem::biome = "cyberpunk";
 	env_positions.clear();
 	env_sizes.clear();
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
