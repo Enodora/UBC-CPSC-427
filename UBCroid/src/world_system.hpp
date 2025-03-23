@@ -73,7 +73,7 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
-    void ChangeBiome();
+    void ChangeBiome(const std::string& new_biome_override = "");
 	bool isBiomeEmptyOfEnemies();
     void LoadBiome();
 	void LoadLevel2(int player_health);

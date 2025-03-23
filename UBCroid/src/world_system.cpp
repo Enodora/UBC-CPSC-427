@@ -240,9 +240,9 @@ bool WorldSystem::step()
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
 			std::cout << "created textBox" << std::endl;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
-		// return true;
+		// return tru
 	}
 	if (isGameOver) {
 		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
@@ -259,12 +259,12 @@ bool WorldSystem::step()
 	if (WorldSystem::biome == "desert") {  
 		fireCountTimer += elapsed_ms / 1000.f;
 	
-		if (fireCountTimer >= 10.0f) {  
+		if (fireCountTimer >= 3.0f) {  
 			WorldSystem::fire_count = std::min(WorldSystem::fire_count + 1, 5);
 			fireCountTimer = 0.f;
 		}
 	
-		if (WorldSystem::fire_count == 5) {  
+		if (WorldSystem::fire_count == 5 &&  !tutorial) {  
 			fireDamageTimer += elapsed_ms / 1000.f;
 	
 			if (fireDamageTimer >= 1.0f) {  
@@ -892,7 +892,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 4;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
 		}
 		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = -PLAYER_VELOCITY;
@@ -909,7 +909,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 3;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
 		}
 		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = PLAYER_VELOCITY;
@@ -932,7 +932,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 2;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
 		// if(WorldSystem::level == 1){
 		// 	ChangeBiome();
@@ -1040,7 +1040,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 7;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::BIOMES, { 300, 100 });
 		}
 		if (!registry.players.entities.empty()) {
 			Entity playerEntity = registry.players.entities[0];
@@ -1069,7 +1069,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 	mouse_pos_x = mouse_position.x;
 	mouse_pos_y = mouse_position.y;
 }
-
+ 
 void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 {
 	// on button press
@@ -1077,13 +1077,45 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
 		std::cout << "clicked" << std::endl;
+		std::cout << "Tutorial: " << tutorial << ", Part: " << part << std::endl;
 		if (tutorial && part == 5) {
-
+			std::cout << "Running part 5 logic" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, { 300, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 400, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
 		} else if (tutorial && part == 7) {
+			std::cout << "Running part 7 logic" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+		
+			std::cout << "Removed all components of textbox. Setting part to 8." << std::endl;
+			part = 8;
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
+		}
+		 else if (tutorial && part == 8) {
+			std::cout << "Running part 8 logic" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 9;
+			ChangeBiome("ocean");
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
+		} else if (tutorial && part == 9) {
+			std::cout << "Running part 9 logic" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 10;
+			ChangeBiome("desert");
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
+		} else if (tutorial && part == 10) {
+			std::cout << "Running part 10 logic" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 11;
+			ChangeBiome("cyberpunk");
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+		} 
+		else if (tutorial && part == 11) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
@@ -1344,7 +1376,7 @@ void WorldSystem::LoadBiome(){
 
 
 
-	void WorldSystem::ChangeBiome() {
+	void WorldSystem::ChangeBiome(const std::string& new_biome_override) {
 		std::string new_biome = WorldSystem::biome;
 	
 		Entity playerEntity = registry.players.entities[0];
@@ -1352,8 +1384,11 @@ void WorldSystem::LoadBiome(){
 	
 		std::cout << "Current biome: " << WorldSystem::biome << std::endl;
 		std::cout << "Attempting to change biome..." << std::endl;
-	
-		if (rand() % 100 < 20) {
+		if(!new_biome_override.empty()){
+			new_biome = new_biome_override;
+        	std::cout << "Biome changed to (override): " << new_biome << std::endl;
+		}
+		else if (rand() % 100 < 20) {
 			do {
 				new_biome = WorldSystem::biomes[rand() % WorldSystem::biomes.size()];
 				std::cout << "Trying biome: " << new_biome << std::endl;

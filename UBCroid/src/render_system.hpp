@@ -95,6 +95,10 @@ class RenderSystem {
 		textures_path("effects/fire-black.png"),
 		textures_path("environment/brick-desert.png"),
 		textures_path("environment/brick-underwater.png"),
+		textures_path("text/biomes.png"),
+		textures_path("text/cyberpunk.png"),
+		textures_path("text/ocean.png"),
+		textures_path("text/desert.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
