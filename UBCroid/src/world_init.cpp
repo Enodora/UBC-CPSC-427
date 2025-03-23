@@ -416,3 +416,25 @@ Entity createHealthPack(vec2 pos) {
 
 	return healthPack;
 }
+
+Entity createKey (vec2 pos) {
+	Entity key = Entity();
+
+	auto& motion = registry.motions.emplace(key);
+	motion.position = pos;
+	motion.scale = { ITEM_BB_WIDTH - 5, ITEM_BB_HEIGHT - 5 };
+	motion.velocity = vec2(0.f, 0.f);
+	motion.angle = 0.f;
+
+	auto& item = registry.items.emplace(key);
+	item.y_pos = pos.y;
+	item.loop_duration_sec = 1.f;
+	item.effect = ITEM_EFFECT::KEY;
+
+	registry.renderRequests.insert(
+		key,
+		{ TEXTURE_ASSET_ID::KEY, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE }
+	);
+
+	return key;
+}
