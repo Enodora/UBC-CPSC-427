@@ -185,7 +185,8 @@ float distanceBetween(const vec2& point1, const vec2& point2)
 struct EnemyAI {
 	static EnemyState getNextState(Enemy& enemy, float distToPlayer)
 	{
-		if (enemy.is_boss)
+		Player& player = registry.players.get(registry.players.entities[0]);
+		if (enemy.is_boss || !player.visible)
 			return EnemyState::Idle;
 		float detectionRange = 300;
 		if (enemy.type == ENEMY_TYPE::Ranged) {
@@ -332,6 +333,17 @@ bool WorldSystem::step()
 		item_motion.position.y = lerp(y_top, y_bottom, t);
 	}
 
+	// Handle Item duration
+	if (player.item_timer > 0) {
+		// std::cout << "Player Item Timer: " << player.item_timer << std::endl;
+		player.item_timer -= elapsed_ms / 1000;
+	} else {
+		player.attackDamage = 10;
+		player.curr_speed = PLAYER_VELOCITY;
+		player.visible = true;
+		player.curr_effect = ITEM_EFFECT::NONE;
+	}
+
 	// decision tree
 	const float SHOOTING_COOLDOWN = 1.0f;
 	const float ENEMY_SHOOT_RANGE = 300.0f;
@@ -370,8 +382,8 @@ bool WorldSystem::step()
 			if (enemy.shoot_timer <= 0.f) {
 				vec2 directionToPlayer = normalize(player_motion.position - enemy_motion.position);
 				vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
-				createProjectile(
-					enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false);
+				createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false,
+					PROJECTILE_DAMAGE);
 				enemy.shoot_timer = SHOOTING_COOLDOWN;
 			}
 			break;
@@ -652,20 +664,31 @@ void WorldSystem::handle_collisions()
 			Player& player = registry.players.get(a);
 			Motion& motion = registry.motions.get(a);
 			Item& item = registry.items.get(b);
+
+			player.item_timer = 5.f;
+			player.attackDamage = 10;
+			player.curr_speed = PLAYER_VELOCITY;
+			player.visible = true;
+
 			// TODO FIX ITEMS
 			switch (item.effect) {
 			case ITEM_EFFECT::STRENGTH:
 				// Add strength effect to the player
 				std::cout << "Acquired: Strength" << std::endl;
+				player.attackDamage = 30;
+				player.curr_effect = ITEM_EFFECT::STRENGTH;
 				break;
 			case ITEM_EFFECT::AGILITY:
 				// Add agility effect to the player
 				std::cout << "Acquired: Agility" << std::endl;
-				motion.velocity.x *= 2.f;
+				player.curr_speed = 400;
+				player.curr_effect = ITEM_EFFECT::AGILITY;
 				break;
 			case ITEM_EFFECT::INVISIBILITY:
 				// Add invisibility effect to the player
 				std::cout << "Acquired: Invisiblity" << std::endl;
+				player.visible = false;
+				player.curr_effect = ITEM_EFFECT::INVISIBILITY;
 				break;
 			case ITEM_EFFECT::HEALTH:
 				// Add health effect to the player
@@ -684,19 +707,30 @@ void WorldSystem::handle_collisions()
 			Player& player = registry.players.get(b);
 			Motion& motion = registry.motions.get(b);
 			Item& item = registry.items.get(a);
+			player.item_timer = 5.f;
+			player.attackDamage = 10;
+
+			player.visible = true;
+
+			// TODO FIX ITEMS
 			switch (item.effect) {
 			case ITEM_EFFECT::STRENGTH:
 				// Add strength effect to the player
 				std::cout << "Acquired: Strength" << std::endl;
+				player.attackDamage = 30;
+				player.curr_effect = ITEM_EFFECT::STRENGTH;
 				break;
 			case ITEM_EFFECT::AGILITY:
 				// Add agility effect to the player
 				std::cout << "Acquired: Agility" << std::endl;
-				motion.velocity.x *= 2.f;
+				player.curr_speed = 400;
+				player.curr_effect = ITEM_EFFECT::AGILITY;
 				break;
 			case ITEM_EFFECT::INVISIBILITY:
 				// Add invisibility effect to the player
 				std::cout << "Acquired: Invisiblity" << std::endl;
+				player.visible = false;
+				player.curr_effect = ITEM_EFFECT::INVISIBILITY;
 				break;
 			case ITEM_EFFECT::HEALTH:
 				// Add health effect to the player
@@ -1029,7 +1063,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
 		}
 		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		motion.velocity.x = -PLAYER_VELOCITY;
+		motion.velocity.x = -player.curr_speed;
 	} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
 
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
@@ -1046,7 +1080,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
 		}
 		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		motion.velocity.x = PLAYER_VELOCITY;
+		motion.velocity.x = player.curr_speed;
 	} else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
 		if (glfwGetKey(window, GLFW_KEY_A) != GLFW_PRESS)
 			motion.velocity.x = 0;
@@ -1163,8 +1197,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				}
 
 				vec2 bullet_size = vec2(10.f, 10.f);
-				createProjectile(
-					player_motion.position + offset, bullet_size, bullet_velocity, 0, false);
+				std::cout << "Attack damage: " << p.attackDamage << std::endl;
+				createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0,
+					false, p.attackDamage);
 			}
 		}
 	}
@@ -1662,6 +1697,7 @@ void WorldSystem::LoadLevel1()
 		ENEMY_TYPE::Melee, "desert");
 
 	createItem(vec2 { 270, 180 });
+	createItem(vec2 { 270, 870 });
 	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
 
 	// Spawn Player

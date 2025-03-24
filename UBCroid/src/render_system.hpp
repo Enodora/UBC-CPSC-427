@@ -90,6 +90,9 @@ class RenderSystem {
 		textures_path("maps/level-two-map.png"),
 		textures_path("items/bubble.png"),
 		textures_path("items/health-pack.png"),
+		textures_path("buffs/strength.png"),
+		textures_path("buffs/agility.png"),
+		textures_path("buffs/invisibility.png"),
 		textures_path("environment/desert-bg.png"),
 		textures_path("effects/fire-red.png"),
 		textures_path("effects/fire-black.png"),
@@ -157,6 +160,8 @@ public:
 	void drawUIPlayerHealthBar(float healthFraction);
 
 	void drawUIBossHealthBar(float healthFraction);
+
+	void drawUIPlayerBuffSprite(ITEM_EFFECT effect);
 
 private:
 	// Internal drawing functions for each entity type

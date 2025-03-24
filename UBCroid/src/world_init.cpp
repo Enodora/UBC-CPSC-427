@@ -129,7 +129,8 @@ void removeTower(vec2 position)
 	}
 }
 
-Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_tracking)
+Entity createProjectile(
+	vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_tracking, int damage)
 {
 	auto entity = Entity();
 
@@ -150,7 +151,7 @@ Entity createProjectile(vec2 pos, vec2 size, vec2 velocity, int shotBy, bool is_
 				GEOMETRY_BUFFER_ID::SPRITE });
 	}
 
-	registry.projectiles.emplace(entity, Projectile { PROJECTILE_DAMAGE, shotBy, is_tracking });
+	registry.projectiles.emplace(entity, Projectile { damage, shotBy, is_tracking });
 
 	return entity;
 }

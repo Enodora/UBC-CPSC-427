@@ -5,6 +5,16 @@
 #include <unordered_map>
 #include <vector>
 
+// Had to be defined above Item Struct
+enum class ITEM_EFFECT {
+	STRENGTH = 0,
+	AGILITY = 1,
+	INVISIBILITY = 2,
+	HEALTH = 3,
+	NONE = 4,
+	KEY = 5
+};
+
 // Player component(blue invader)
 struct Player {
 	float health;
@@ -15,6 +25,10 @@ struct Player {
 	float invincibility_timer = 0.f; // for collision
 	bool visible;
 	int ammo = 5; // number of bullets before needing to reload
+	int attackDamage = 10;
+	float item_timer = 0.f;
+	float curr_speed = PLAYER_VELOCITY;
+	ITEM_EFFECT curr_effect = ITEM_EFFECT::NONE;
 	int reloadCooldown = 3.0f; // time until player can reload
 };
 
@@ -35,8 +49,6 @@ struct Enemy {
 	bool is_boss;
 };
 
-// Had to be defined above Item Struct
-enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2, HEALTH = 3, KEY = 4 };
 // Item
 struct Item {
 	float y_pos;
@@ -213,7 +225,11 @@ enum class TEXTURE_ASSET_ID {
 	LEVEL_TWO_MAP = ITEM_POWER + 1,
 	BUBBLE = LEVEL_TWO_MAP + 1,
 	HEALTH_PACK = BUBBLE + 1,
-	DESERT_BG = HEALTH_PACK + 1,
+	BUFF_STRENGTH = HEALTH_PACK + 1,
+	BUFF_AGILITY = BUFF_STRENGTH + 1,
+	BUFF_INVISIBILITY = BUFF_AGILITY + 1,
+
+	DESERT_BG = BUFF_INVISIBILITY + 1,
 	FIRE_RED = DESERT_BG + 1,
 	FIRE_BLACK = FIRE_RED + 1,
 	DESERT_WALL = FIRE_BLACK + 1,

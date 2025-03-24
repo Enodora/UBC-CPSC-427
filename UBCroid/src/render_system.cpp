@@ -424,7 +424,13 @@ void RenderSystem::draw(
 		drawUIBossHealthBar(boss_health_fraction);
 	}
 
-	drawMiniMap(levelIndex);
+	// Draw buff icon beside health bar
+	Player& player = registry.players.get(registry.players.entities[0]);
+	if (player.curr_effect != ITEM_EFFECT::NONE) {
+		drawUIPlayerBuffSprite(player.curr_effect);
+	}
+
+	// drawMiniMap(levelIndex);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -468,6 +474,60 @@ mat3 RenderSystem::createProjectionMatrix()
 		= { { zoom, 0, 0 }, { 0, zoom, 0 }, { -cameraPos.x * zoom, -cameraPos.y * zoom, 1.f } };
 
 	return proj * view;
+}
+
+void RenderSystem::drawUIPlayerBuffSprite(ITEM_EFFECT effect)
+{
+	// 0,0 at bottom left
+	mat3 uiProjection
+		= { { 2.0f / WINDOW_WIDTH_PX, 0, 0 }, { 0, 2.0f / WINDOW_HEIGHT_PX, 0 }, { -1, -1, 1 } };
+
+	float buffSize = 30.0f;
+
+	float posX = 540;
+	float posY = WINDOW_HEIGHT_PX - 5;
+
+	GLuint shader = effects[(int)EFFECT_ASSET_ID::TEXTURED];
+	glUseProgram(shader);
+
+	glUniformMatrix3fv(
+		glGetUniformLocation(shader, "projection"), 1, GL_FALSE, (float*)&uiProjection);
+
+	Transform transform;
+	transform.translate(vec2(posX, posY - buffSize));
+	transform.scale(vec2(buffSize, buffSize * -1.0f));
+	glUniformMatrix3fv(
+		glGetUniformLocation(shader, "transform"), 1, GL_FALSE, (float*)&transform.mat);
+	GLuint buffTexture;
+	if (effect == ITEM_EFFECT::STRENGTH) {
+		buffTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::BUFF_STRENGTH];
+	} else if (effect == ITEM_EFFECT::AGILITY) {
+		buffTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::BUFF_AGILITY];
+	} else if (effect == ITEM_EFFECT::INVISIBILITY) {
+		buffTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::BUFF_INVISIBILITY];
+	}
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, buffTexture);
+	glUniform1i(glGetUniformLocation(shader, "texture0"), 0);
+
+	GLuint vbo = vertex_buffers[(int)GEOMETRY_BUFFER_ID::SPRITE];
+	GLuint ibo = index_buffers[(int)GEOMETRY_BUFFER_ID::SPRITE];
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+
+	GLint posLoc = glGetAttribLocation(shader, "in_position");
+	GLint texLoc = glGetAttribLocation(shader, "in_texcoord");
+	glEnableVertexAttribArray(posLoc);
+	glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
+	glEnableVertexAttribArray(texLoc);
+	glVertexAttribPointer(
+		texLoc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)sizeof(vec3));
+
+	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void RenderSystem::drawUIPlayerHealthBar(float healthFraction)
