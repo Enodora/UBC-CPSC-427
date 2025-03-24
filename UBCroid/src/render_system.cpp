@@ -960,6 +960,12 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 
 	// Loop through all enemies
 	for (Entity enemy : registry.enemies.entities) {
+		if (!registry.motions.has(enemy)) {
+			continue;
+		}
+		if (!registry.enemies.has(enemy)) {
+			continue;
+		}
 		Motion& enemyMotion = registry.motions.get(enemy);
 		vec2 enemyPos = enemyMotion.position;
 		Enemy& enemyData = registry.enemies.get(enemy);
