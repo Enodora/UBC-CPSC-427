@@ -1,6 +1,7 @@
 // Header
 #include "world_system.hpp"
 #include "world_init.hpp"
+#include "SaveLoadSystem.hpp"
 
 // stlib
 #include "physics_system.hpp"
@@ -164,7 +165,7 @@ bool WorldSystem::start_and_load_sounds()
 	return true;
 }
 
-void WorldSystem::init(RenderSystem* renderer_arg)
+void WorldSystem::init(RenderSystem* renderer_arg, bool loadSaved)
 {
 
 	this->renderer = renderer_arg;
@@ -530,6 +531,8 @@ bool WorldSystem::step()
 		registry.remove_all_components_of(extra_help_text);
 	}
 
+	accumulated_ms += elapsed_ms; // Make sure this is updating the class member
+
 	return true;
 }
 
@@ -554,7 +557,7 @@ void WorldSystem::restart_game()
 	registry.list_all_components();
 
 	points = 0;
-	accumulated_ms = 0.f;
+	accumulated_ms = 0.f; // Reset accumulated time
 
 	// Remove all entities that we created
 	while (registry.motions.entities.size() > 0)
@@ -743,6 +746,39 @@ void WorldSystem::handle_collisions()
 			}
 
 			registry.remove_all_components_of(a);
+		}
+
+		// enemy vs door collision
+		if (registry.enemies.has(a) && registry.goalDoors.has(b)) {
+			Enemy& enemy = registry.enemies.get(a);
+			Motion& enemy_motion = registry.motions.get(a);
+
+			// Reverse the enemy's velocity to make them bounce off the door
+			enemy_motion.velocity.x = -enemy_motion.velocity.x;
+			enemy_motion.velocity.y = -enemy_motion.velocity.y;
+
+			// Add a small push back to prevent sticking to the door
+			if (abs(enemy_motion.velocity.x) < 10.0f && abs(enemy_motion.velocity.y) < 10.0f) {
+				// If velocity is very low, give a minimum push back
+				vec2 push_direction
+					= normalize(enemy_motion.position - registry.motions.get(b).position);
+				enemy_motion.position += push_direction * 5.0f;
+			}
+		} else if (registry.enemies.has(b) && registry.goalDoors.has(a)) {
+			Enemy& enemy = registry.enemies.get(b);
+			Motion& enemy_motion = registry.motions.get(b);
+
+			// Reverse the enemy's velocity to make them bounce off the door
+			enemy_motion.velocity.x = -enemy_motion.velocity.x;
+			enemy_motion.velocity.y = -enemy_motion.velocity.y;
+
+			// Add a small push back to prevent sticking to the door
+			if (abs(enemy_motion.velocity.x) < 10.0f && abs(enemy_motion.velocity.y) < 10.0f) {
+				// If velocity is very low, give a minimum push back
+				vec2 push_direction
+					= normalize(enemy_motion.position - registry.motions.get(a).position);
+				enemy_motion.position += push_direction * 5.0f;
+			}
 		}
 
 		// projectile vs player collision
@@ -1068,6 +1104,16 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
 			motion.velocity.x = 0;
+	}
+
+	// k key for saving game state
+	if (action == GLFW_PRESS && key == GLFW_KEY_K) {
+		SaveLoadSystem saveLoad;
+		if (saveLoad.saveState("savegame.json", *this)) {
+			std::cout << "save" << std::endl;
+		} else {
+			std::cerr << "failed to save" << std::endl;
+		}
 	}
 
 	// D Key
