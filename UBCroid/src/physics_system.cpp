@@ -113,34 +113,31 @@ float getRandomMultiplier()
 	return 0.5f + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (2.0f - 0.5f)));
 }
 
-vec2 aabbCollidesWithBlock(const Motion& motion, const vec2& block_position, const vec2& block_size) {
+vec2 aabbCollidesWithBlock(const Motion& motion, const vec2& block_position, const vec2& block_size)
+{
 
-    float entity_left = motion.position.x;
-    float entity_right = motion.position.x + std::abs(motion.scale.x);  
-    float entity_top = motion.position.y;
-    float entity_bottom = motion.position.y + std::abs(motion.scale.y);
-    float block_left = block_position.x;
-    float block_right = block_position.x + block_size.x;
-    float block_top = block_position.y;
-    float block_bottom = block_position.y + block_size.y;
+	float entity_left = motion.position.x;
+	float entity_right = motion.position.x + std::abs(motion.scale.x);
+	float entity_top = motion.position.y;
+	float entity_bottom = motion.position.y + std::abs(motion.scale.y);
+	float block_left = block_position.x;
+	float block_right = block_position.x + block_size.x;
+	float block_top = block_position.y;
+	float block_bottom = block_position.y + block_size.y;
 
-    float overlapX = std::min(entity_right, block_right) - std::max(entity_left, block_left);
-    float overlapY = std::min(entity_bottom, block_bottom) - std::max(entity_top, block_top);
+	float overlapX = std::min(entity_right, block_right) - std::max(entity_left, block_left);
+	float overlapY = std::min(entity_bottom, block_bottom) - std::max(entity_top, block_top);
 
-   
-    if (overlapX > 0 && overlapY > 0) {
-        return vec2{ overlapX, overlapY }; 
-    }
-    return vec2{ 0.0f, 0.0f };
+	if (overlapX > 0 && overlapY > 0) {
+		return vec2 { overlapX, overlapY };
+	}
+	return vec2 { 0.0f, 0.0f };
 }
 
-
-
-void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_sizes )
+void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_sizes)
 {
 	auto& motion_registry = registry.motions;
 
-	
 	const float MAX_VELOCITY = 75.0f;
 	for (uint i = 0; i < motion_registry.size(); i++) {
 		Motion& motion = motion_registry.components[i];
@@ -153,7 +150,7 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 		if (registry.enemies.has(currentEntity)) {
 			Enemy& enemyData = registry.enemies.get(currentEntity);
 			if (!WorldSystem::tutorial) {
-				if(enemyData.biome != WorldSystem::biome){
+				if (enemyData.biome != WorldSystem::biome) {
 					continue;
 				}
 				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
@@ -178,14 +175,14 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 		// For players, apply gravity if the jump timer has expired
 		if (registry.players.has(currentEntity)) {
 			Player& player = registry.players.get(currentEntity);
-			if(WorldSystem::biome != "ocean"){
-			if (player.jump_timer <= 0) {
-				motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
-			} else {
-				motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
-				player.jump_timer -= elapsed_ms / 1000.f;
+			if (WorldSystem::biome != "ocean") {
+				if (player.jump_timer <= 0) {
+					motion.velocity.y += GRAVITY_ACCELERATION * elapsed_ms / 1000.f;
+				} else {
+					motion.velocity.y -= JUMP_ACCELERATION * elapsed_ms / 1000.f;
+					player.jump_timer -= elapsed_ms / 1000.f;
+				}
 			}
-		}
 		}
 
 		if (!WorldSystem::tutorial) {
@@ -195,7 +192,7 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 				if (enemy.has_tracking && !enemy.is_boss) {
 					continue;
 				}
-				if(enemy.biome != WorldSystem::biome){
+				if (enemy.biome != WorldSystem::biome) {
 					continue;
 				}
 
@@ -232,96 +229,90 @@ void PhysicsSystem::step(std::vector<vec2> env_positions,std::vector<vec2> env_s
 		Entity entity_i = motion_container.entities[i];
 
 		for (uint j = 0; j < env_positions.size(); j++) {
-            vec2 env_position = env_positions[j];
-            vec2 env_size = env_sizes[j];
+			vec2 env_position = env_positions[j];
+			vec2 env_size = env_sizes[j];
 			vec2 overlap = aabbCollidesWithBlock(motion_i, env_position, env_size);
-            if (overlap.x > 0 && overlap.y > 0) {
-				if(registry.players.has(entity_i)){
-				Player& player = registry.players.get(entity_i);
-				if (overlap.x < overlap.y) {
-					if (motion_i.velocity.x > 0) {
-						motion_i.position.x -= overlap.x;
+			if (overlap.x > 0 && overlap.y > 0) {
+				if (registry.players.has(entity_i)) {
+					Player& player = registry.players.get(entity_i);
+					if (overlap.x < overlap.y) {
+						if (motion_i.velocity.x > 0) {
+							motion_i.position.x -= overlap.x;
+						} else {
+							motion_i.position.x += overlap.x;
+						}
+						motion_i.velocity.x = 0;
 					} else {
-						motion_i.position.x += overlap.x;
+						if (motion_i.velocity.y > 0) {
+							// 				std::cout << "Before assignment - Jump Timer: " <<
+							// player.jump_timer
+							//   << ", On Ground: " << player.on_ground << std::endl;
+
+							// std::cout << "hit floor" << std::endl;
+							motion_i.position.y -= overlap.y;
+							motion_i.velocity.y = 0;
+
+							player.on_ground = true;
+							player.jump_timer = 0.f;
+							// 				std::cout << "After assignment - Jump Timer: " <<
+							// player.jump_timer
+							//   << ", On Ground: " << player.on_ground << std::endl;
+						} else {
+							motion_i.position.y += overlap.y;
+							player.on_ground = false;
+							player.jump_timer = 0.f;
+							motion_i.velocity.y = 0;
+						}
 					}
-					motion_i.velocity.x = 0;
-				} else { 
-					if (motion_i.velocity.y > 0) {
-		// 				std::cout << "Before assignment - Jump Timer: " << player.jump_timer 
-        //   << ", On Ground: " << player.on_ground << std::endl;
-
-						// std::cout << "hit floor" << std::endl;
-						motion_i.position.y -= overlap.y;
-						motion_i.velocity.y = 0;
-
-						player.on_ground = true;
-						player.jump_timer = 0.f;
-		// 				std::cout << "After assignment - Jump Timer: " << player.jump_timer 
-        //   << ", On Ground: " << player.on_ground << std::endl;
+				} else if (registry.enemies.has(entity_i)) {
+					Enemy enemies = registry.enemies.get(entity_i);
+					if (overlap.x < overlap.y) {
+						if (motion_i.position.x < env_position[0]) {
+							motion_i.position.x -= overlap.x;
+						} else {
+							motion_i.position.x += overlap.x;
+						}
+						motion_i.velocity.x = 0;
 					} else {
-						motion_i.position.y += overlap.y;
-						player.on_ground = false;
-						player.jump_timer = 0.f;
+						if (motion_i.position.y < env_position[1]) {
+							motion_i.position.y -= overlap.y;
+						} else {
+							motion_i.position.y += overlap.y;
+						}
 						motion_i.velocity.y = 0;
-					} 
-				}
-			}else if(registry.enemies.has(entity_i)){
-				Enemy enemies = registry.enemies.get(entity_i);
-				if (overlap.x < overlap.y) {
-					if (motion_i.position.x  < env_position[0] ) {
-						motion_i.position.x -= overlap.x;
-					} else {
-						motion_i.position.x += overlap.x;
 					}
-					motion_i.velocity.x = 0;
-				} else { 
-					if (motion_i.position.y  < env_position[1]) {
-						motion_i.position.y -= overlap.y;
-					} else {
-						motion_i.position.y += overlap.y;
-					} 	
-					motion_i.velocity.y = 0;			
-				
-				}
-			}else if(registry.projectiles.has(entity_i)){
-				registry.remove_all_components_of(entity_i);
+				} else if (registry.projectiles.has(entity_i)) {
+					registry.remove_all_components_of(entity_i);
 
-			// bubble env collision will cause bubble to be deleted
-			} else if (registry.bubbles.has(entity_i)) {
-				registry.remove_all_components_of(entity_i);
+					// bubble env collision will cause bubble to be deleted
+				} else if (registry.bubbles.has(entity_i)) {
+					registry.remove_all_components_of(entity_i);
+				}
 			}
-        }
-	}
+		}
 		for (uint j = i + 1; j < motion_container.components.size(); j++) {
 			Motion& motion_j = motion_container.components[j];
 			Entity entity_j = motion_container.entities[j];
-			vec2 overlap = aabbCollides(motion_i, motion_j);
-			if (overlap.x > 0 && overlap.y > 0) {
-				Entity entity_j = motion_container.entities[j];
 
-				// Add collision event
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+			// Mesh-collision detection
+			if (registry.bosses.has(entity_i)) {
+				if (meshSpriteCollides(*registry.meshPtrs.get(entity_i), motion_i, motion_j)) {
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+				}
+			} else if (registry.bosses.has(entity_j)) {
+				if (meshSpriteCollides(*registry.meshPtrs.get(entity_j), motion_j, motion_i)) {
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+				}
+			} else // aabb collision detection
+			{
+				vec2 overlap = aabbCollides(motion_i, motion_j);
+				if (overlap.x > 0 && overlap.y > 0) {
+					Entity entity_j = motion_container.entities[j];
+
+					// Add collision event
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+				}
 			}
-			// }if (collides(motion_i, motion_j) && ((registry.enemies.has(entity_i)
-			// && (registry.players.has(entity_j))) || (registry.enemies.has(entity_j)
-			// && (registry.players.has(entity_i))))) {   std::cout << "Collided" <<
-			// std::endl; 	Entity entity_j = motion_container.entities[j];
-			// 	// Create a collisions event
-			// 	// We are abusing the ECS system a bit in that we potentially
-			// insert muliple collisions for the same entity
-			// 	// CK: why the duplication, except to allow searching by
-			// entity_id 	registry.collisions.emplace_with_duplicates(entity_i,
-			// entity_j);
-			//     registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-			//     ComponentContainer<Collision> &collision_container =
-			//     registry.collisions; std::cout << "Collisions count: " <<
-			//     collision_container.components.size() << std::endl;
-			//     std::cout << "Collision Event Added: " << entity_i << " <-> " <<
-			//     entity_j << std::endl;
-
-			// 	// registry.collisions.emplace_with_duplicates(entity_j,
-			// entity_i);
-			// }
 		}
 	}
 }
@@ -341,7 +332,6 @@ void PhysicsSystem::handleStaticCollisions()
 		bool B_isEnv = registry.environments.has(entityB);
 		bool A_isEnemy = registry.enemies.has(entityA);
 		bool B_isEnemy = registry.enemies.has(entityB);
-		
 
 		if ((A_isPlayer && B_isEnv) || (B_isPlayer && A_isEnv)) {
 			Entity playerEntity, envEntity;
@@ -412,4 +402,109 @@ void PhysicsSystem::handleStaticCollisions()
 			}
 		}
 	}
+}
+
+// Helper function to compute the cross product of two 2D vectors
+float PhysicsSystem::cross(const vec2& a, const vec2& b) { return a.x * b.y - a.y * b.x; }
+
+// Helper function to project a triangle onto an axis
+void PhysicsSystem::projectTriangle(
+	const std::array<vec2, 3>& triangle, const vec2& axis, float& min, float& max)
+{
+	min = std::numeric_limits<float>::max();
+	max = std::numeric_limits<float>::lowest();
+
+	for (const auto& vertex : triangle) {
+		float projection = vertex.x * axis.x + vertex.y * axis.y; // Dot product
+		min = std::min(min, projection);
+		max = std::max(max, projection);
+	}
+}
+
+// Helper function to project an AABB onto an axis
+void PhysicsSystem::projectAABB(
+	const vec2& aabbMin, const vec2& aabbMax, const vec2& axis, float& min, float& max)
+{
+	std::array<vec2, 4> corners = { vec2 { aabbMin.x, aabbMin.y }, vec2 { aabbMax.x, aabbMin.y },
+		vec2 { aabbMin.x, aabbMax.y }, vec2 { aabbMax.x, aabbMax.y } };
+
+	min = std::numeric_limits<float>::max();
+	max = std::numeric_limits<float>::lowest();
+
+	for (const auto& corner : corners) {
+		float projection = corner.x * axis.x + corner.y * axis.y; // Dot product
+		min = std::min(min, projection);
+		max = std::max(max, projection);
+	}
+}
+
+// Helper function to check if two projections overlap
+bool PhysicsSystem::overlap(float min1, float max1, float min2, float max2)
+{
+	return !(max1 < min2 || max2 < min1);
+}
+
+// Function to check if a triangle intersects an AABB using the Separating Axis Theorem (SAT)
+bool PhysicsSystem::triangleAABBIntersects(
+	const std::array<vec2, 3>& triangle, const vec2& aabbMin, const vec2& aabbMax)
+{
+	std::array<vec2, 3> edges
+		= { vec2 { triangle[1].x - triangle[0].x, triangle[1].y - triangle[0].y },
+			  vec2 { triangle[2].x - triangle[1].x, triangle[2].y - triangle[1].y },
+			  vec2 { triangle[0].x - triangle[2].x, triangle[0].y - triangle[2].y } };
+
+	for (const auto& edge : edges) {
+		vec2 axis = { -edge.y, edge.x };
+		float minTri, maxTri, minAABB, maxAABB;
+		projectTriangle(triangle, axis, minTri, maxTri);
+		projectAABB(aabbMin, aabbMax, axis, minAABB, maxAABB);
+
+		if (!overlap(minTri, maxTri, minAABB, maxAABB)) {
+			return false;
+		}
+	}
+
+	vec2 axes[] = { vec2 { 1, 0 }, vec2 { 0, 1 } };
+	for (const auto& axis : axes) {
+		float minTri, maxTri, minAABB, maxAABB;
+		projectTriangle(triangle, axis, minTri, maxTri);
+		projectAABB(aabbMin, aabbMax, axis, minAABB, maxAABB);
+
+		if (!overlap(minTri, maxTri, minAABB, maxAABB)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+// Helper function to transform a vertex from local space to world space
+vec2 PhysicsSystem::transformVertex(const vec2& vertex, const Motion& motion)
+{
+	float cosA = cos(motion.angle);
+	float sinA = sin(motion.angle);
+	vec2 rotated = { vertex.x * cosA - vertex.y * sinA, vertex.x * sinA + vertex.y * cosA };
+	return rotated * motion.scale + motion.position;
+}
+// Function to check if a mesh intersects a sprite
+bool PhysicsSystem::meshSpriteCollides(
+	const Mesh& mesh, const Motion& meshMotion, const Motion& spriteMotion)
+{
+	vec2 spriteMin = { spriteMotion.position.x - spriteMotion.scale.x / 2,
+		spriteMotion.position.y - spriteMotion.scale.y / 2 };
+	vec2 spriteMax = { spriteMotion.position.x + spriteMotion.scale.x / 2,
+		spriteMotion.position.y + spriteMotion.scale.y / 2 };
+
+	for (size_t i = 0; i < mesh.vertex_indices.size(); i += 3) {
+		std::array<vec2, 3> triangle
+			= { transformVertex(mesh.vertices[mesh.vertex_indices[i]].position, meshMotion),
+				  transformVertex(mesh.vertices[mesh.vertex_indices[i + 1]].position, meshMotion),
+				  transformVertex(mesh.vertices[mesh.vertex_indices[i + 2]].position, meshMotion) };
+
+		if (triangleAABBIntersects(triangle, spriteMin, spriteMax)) {
+			return true;
+		}
+	}
+
+	return false;
 }

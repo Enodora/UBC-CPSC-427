@@ -574,6 +574,7 @@ void WorldSystem::restart_game()
 	createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
 	createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
 	LoadLevel1();
+	// LoadLevel4(100);
 }
 
 // Compute collisions between entities
@@ -1189,10 +1190,12 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				p.ammo--;
 				// Shoot based on player direction
 				if (player_motion.scale.x < 0) {
-					bullet_velocity = vec2(-PLAYER_PROJECTILE_SPEED, 0.0f);
+					bullet_velocity
+						= vec2(-PLAYER_PROJECTILE_SPEED - (p.curr_speed - PLAYER_VELOCITY), 0.0f);
 					offset = vec2(-offsetAmount, 0.0f);
 				} else {
-					bullet_velocity = vec2(PLAYER_PROJECTILE_SPEED, 0.0f);
+					bullet_velocity
+						= vec2(PLAYER_PROJECTILE_SPEED + (p.curr_speed - PLAYER_VELOCITY), 0.0f);
 					offset = vec2(offsetAmount, 0.0f);
 				}
 

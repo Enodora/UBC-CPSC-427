@@ -323,8 +323,24 @@ Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_trac
 	registry.bosses.emplace(entity);
 
 	// Attach the shared sprite mesh.
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+	Mesh& bossMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	std::vector<ColoredVertex> vertices;
+	std::vector<uint16_t> vertex_indices;
+	vec2 mesh_size;
+
+	// Assuming the OBJ file is located at "data/meshes/star.obj"
+	if (Mesh::loadFromOBJFile(mesh_path("boss.obj"), vertices, vertex_indices, mesh_size)) {
+		// Store the loaded mesh data in the starMesh object
+		bossMesh.vertices = vertices;
+		bossMesh.vertex_indices = vertex_indices;
+		bossMesh.original_size = mesh_size;
+	} else {
+		// Handle the error case where the mesh could not be loaded
+		std::cerr << "Failed to load mesh for star obstacle!" << std::endl;
+		// You might want to return an invalid entity or handle this error differently
+		return entity;
+	}
+	registry.meshPtrs.emplace(entity, &bossMesh);
 
 	// Set the render request to use the boss texture
 	registry.renderRequests.insert(entity,

@@ -89,7 +89,12 @@
     "unordered_set": "cpp",
     "variant": "cpp",
     "ranges": "cpp",
-    "span": "cpp"
+    "span": "cpp",
+    "any": "cpp",
+    "filesystem": "cpp",
+    "map": "cpp",
+    "numeric": "cpp",
+    "valarray": "cpp"
   },
   "cmake.sourceDirectory": "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid",
   "[c]": {
