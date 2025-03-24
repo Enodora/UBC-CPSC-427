@@ -3,19 +3,29 @@
 #include "world_init.hpp"
 
 // stlib
-#include <cassert>
-#include <iostream>
-#include <sstream>
-
 #include "physics_system.hpp"
-
+#include <algorithm>
+#include <cassert>
 #include <cstdlib>
 #include <ctime>
+#include <iostream>
+#include <random>
+#include <sstream>
+#include <string>
 
 // create the world
 // Reminder: turn on tutorial for submission
 bool WorldSystem::tutorial = true;
 int WorldSystem::level = 1;
+std::string WorldSystem::biome = "desert";
+std::vector<std::string> WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };
+vec2 WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
+vec2 WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
+vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
+int WorldSystem::fire_count = 0;
+
+Entity extra_help_text;
+
 WorldSystem::WorldSystem()
 	: points(0)
 	, max_towers(MAX_TOWERS_START)
@@ -24,6 +34,9 @@ WorldSystem::WorldSystem()
 	, levelIndex(2)
 	// every 5 seconds spawn bubbles
 	, spawnTimer(5.f)
+	, keyCounter(0)
+	, fireCountTimer(0.f)
+	, fireDamageTimer(0.f)
 	//  CODE for moving Camera
 	// Uncomment when healthbar is fixed
 	, cameraPos(vec2(WINDOW_WIDTH_PX / 2.0f, WINDOW_HEIGHT_PX / 2.0f))
@@ -155,8 +168,6 @@ void WorldSystem::init(RenderSystem* renderer_arg)
 {
 
 	this->renderer = renderer_arg;
-
-	// start playing background music indefinitely
 	std::cout << "Starting music..." << std::endl;
 	Mix_PlayMusic(background_music, -1);
 
@@ -237,10 +248,9 @@ bool WorldSystem::step()
 {
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
-			std::cout << "created textBox" << std::endl;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
-		// return true;
+		// return tru
 	}
 	if (isGameOver) {
 		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
@@ -250,6 +260,27 @@ bool WorldSystem::step()
 			}
 		}
 		return true;
+	}
+
+	if (WorldSystem::biome == "desert") {
+		fireCountTimer += elapsed_ms / 1000.f;
+
+		if (fireCountTimer >= 3.0f) {
+			WorldSystem::fire_count = std::min(WorldSystem::fire_count + 1, 5);
+			fireCountTimer = 0.f;
+		}
+
+		if (WorldSystem::fire_count == 5 && !tutorial) {
+			fireDamageTimer += elapsed_ms / 1000.f;
+
+			if (fireDamageTimer >= 5.0f) {
+				Entity playerEntity = registry.players.entities[0];
+				Player& player = registry.players.get(playerEntity);
+				player.health -= 10;
+
+				fireDamageTimer -= 5.0f;
+			}
+		}
 	}
 
 	// invincibility
@@ -320,6 +351,9 @@ bool WorldSystem::step()
 
 	for (Entity enemyEntity : registry.enemies.entities) {
 		Enemy& enemy = registry.enemies.get(enemyEntity);
+		if (enemy.biome != WorldSystem::biome) {
+			continue;
+		}
 		Motion& enemy_motion = registry.motions.get(enemyEntity);
 
 		if (enemy.is_boss)
@@ -386,7 +420,30 @@ bool WorldSystem::step()
 	// 	}
 	// }
 
-	float fps = 1000.0f / elapsed_ms;
+	// Calculate FPS with protection against division by zero and smoothing
+	float fps = 0.0f;
+	if (elapsed_ms > 0.0f) {
+		static float fps_history[10] = { 0 }; // Keep history for smoothing
+		static int fps_index = 0;
+
+		// Calculate current FPS
+		float current_fps = 1000.0f / elapsed_ms;
+
+		// Store in history array
+		fps_history[fps_index] = current_fps;
+		fps_index = (fps_index + 1) % 10;
+
+		// Calculate average FPS from history
+		float total = 0.0f;
+		for (int i = 0; i < 10; i++) {
+			total += fps_history[i];
+		}
+		fps = total / 10.0f;
+
+		// Cap FPS display at a reasonable value for readability
+		if (fps > 9999.0f)
+			fps = 9999.0f;
+	}
 	int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
 	int minutes = total_seconds / 60;
 	int seconds = total_seconds % 60;
@@ -436,10 +493,22 @@ bool WorldSystem::step()
 		return true;
 	}
 
-	renderer->setCamera(cameraPos, zoom);
+	// reload cooldown
+	if (!registry.players.entities.empty()) {
+		Player& player = registry.players.get(playerEntity);
+		if (player.reloadCooldown > 0.0f) {
+			player.reloadCooldown -= elapsed_ms;
+			if (player.reloadCooldown < 0.0f)
+				player.reloadCooldown = 0.0f;
+		}
+	}
 
-	spawnTimer += elapsed_ms;
-	if (spawnTimer >= 5000.f) {
+	renderer->setCamera(cameraPos, zoom);
+	if (WorldSystem::biome == "ocean") {
+		spawnTimer += elapsed_ms;
+	}
+
+	if (spawnTimer >= 5000.f && WorldSystem::biome == "ocean") {
 		spawnTimer -= 5000.f;
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
@@ -455,6 +524,10 @@ bool WorldSystem::step()
 				createBubble(renderer, spawnPos);
 			}
 		}
+	}
+
+	if (extra_help_text) {
+		registry.remove_all_components_of(extra_help_text);
 	}
 
 	return true;
@@ -474,7 +547,7 @@ float WorldSystem::lerp(float startPos, float endPos, float t)
 // Reset the world state to its initial state
 void WorldSystem::restart_game()
 {
-
+	fire_count = 0;
 	std::cout << "Restarting..." << std::endl;
 	isGameOver = false;
 	// Debugging for memory/component leaks
@@ -491,7 +564,15 @@ void WorldSystem::restart_game()
 	registry.list_all_components();
 
 	levelIndex = 1;
+	WorldSystem::biome = "cyberpunk";
+	WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };
+	WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
+	WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
+	WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 
+	createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+	createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+	createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
 	LoadLevel1();
 }
 
@@ -519,7 +600,7 @@ void WorldSystem::handle_collisions()
 
 			if (enemy.health <= 0) {
 				// If on level 2 and killed the boss then create door for next level
-				if (enemy.is_boss && levelIndex == 2) {
+				if (enemy.is_boss && levelIndex == 4) {
 					createGoalDoor(renderer, vec2 { 1450, 800 }, vec2 { 100, 150 });
 				}
 
@@ -546,7 +627,7 @@ void WorldSystem::handle_collisions()
 
 			if (enemy.health <= 0) {
 				// If on level 2 and killed the boss then create door for next level
-				if (enemy.is_boss && levelIndex == 2) {
+				if (enemy.is_boss && levelIndex == 4) {
 					createGoalDoor(renderer, vec2 { 1450, 800 }, vec2 { 100, 150 });
 				}
 				Enemy& enemy = registry.enemies.get(a);
@@ -612,11 +693,11 @@ void WorldSystem::handle_collisions()
 			case ITEM_EFFECT::HEALTH:
 				// Add health effect to the player
 				std::cout << "Acquired: Health" << std::endl;
-				if (player.health + 50 > PLAYER_HEALTH) {
-					player.health += PLAYER_HEALTH;
-				} else {
-					player.health += 50;
-				}
+
+				player.health = std::min(player.health + 50, PLAYER_HEALTH);
+				break;
+			case ITEM_EFFECT::KEY:
+				keyCounter++;
 				break;
 			}
 			std::cout << "Entity ID: " << b << std::endl;
@@ -654,11 +735,10 @@ void WorldSystem::handle_collisions()
 			case ITEM_EFFECT::HEALTH:
 				// Add health effect to the player
 				std::cout << "Acquired: Health" << std::endl;
-				if (player.health + 50 > PLAYER_HEALTH) {
-					player.health += PLAYER_HEALTH;
-				} else {
-					player.health += 50;
-				}
+				player.health = std::min(player.health + 50, PLAYER_HEALTH);
+				break;
+			case ITEM_EFFECT::KEY:
+				keyCounter++;
 				break;
 			}
 
@@ -718,7 +798,7 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
-			std::cout << "Player Health: " << player.health << std::endl;
+			// std::cout << "Player Health: " << player.health << std::endl;
 		} else if (registry.players.has(b) && registry.enemies.has(a)) {
 			Player& player = registry.players.get(b);
 			if (player.invincibility_timer <= 0.f) {
@@ -726,47 +806,7 @@ void WorldSystem::handle_collisions()
 				player.invincibility_timer = 1.0f;
 			}
 
-			std::cout << "Player Health: " << player.health << std::endl;
-		}
-
-		// player hits door
-		if (registry.players.has(a) && registry.goalDoors.has(b)) {
-			std::cout << "stage clear " << levelIndex << std::endl;
-			Entity playerEntity = registry.players.entities[0];
-			int player_health = registry.players.get(playerEntity).health;
-
-			while (!registry.motions.entities.empty())
-				registry.remove_all_components_of(registry.motions.entities.back());
-			levelIndex++;
-			switch (levelIndex) {
-			case 2:
-				std::cout << "done level 1" << std::endl;
-				WorldSystem::level = 2;
-				LoadLevel2(player_health);
-				break;
-			default:
-				LoadLevel1();
-				break;
-			}
-		} else if (registry.goalDoors.has(a) && registry.players.has(b)) {
-			std::cout << "stage clear " << levelIndex << std::endl;
-			// TODO: Keep player health when moving to next level
-			Entity playerEntity = registry.players.entities[0];
-			int player_health = registry.players.get(playerEntity).health;
-
-			while (!registry.motions.entities.empty())
-				registry.remove_all_components_of(registry.motions.entities.back());
-			levelIndex++;
-			switch (levelIndex) {
-			case 2:
-				std::cout << "done level 1" << std::endl;
-				WorldSystem::level = 2;
-				LoadLevel2(player_health);
-				break;
-			default:
-				LoadLevel1();
-				break;
-			}
+			// std::cout << "Player Health: " << player.health << std::endl;
 		}
 
 		// projectile vs projectile
@@ -786,12 +826,201 @@ void WorldSystem::handle_collisions()
 		} else if (registry.players.has(b)) {
 			Player& player = registry.players.get(b);
 		}
+
+		// player hits door
+		if (registry.players.has(a) && registry.goalDoors.has(b)) {
+			if (isBiomeEmptyOfEnemies()) {
+				WorldSystem::biomes.erase(std::remove(WorldSystem::biomes.begin(),
+											  WorldSystem::biomes.end(), WorldSystem::biome),
+					WorldSystem::biomes.end());
+
+				if (WorldSystem::biomes.size() > 0) {
+					ChangeBiome();
+				} else {
+					// TODO: Keep player health when moving to next level
+					Entity playerEntity = registry.players.entities[0];
+					int player_health = registry.players.get(playerEntity).health;
+
+					if ((levelIndex == 3 && keyCounter == 3) || (levelIndex != 3 && levelIndex != 2)
+						|| (levelIndex == 2 && keyCounter == 3)) {
+						levelIndex++;
+						while (!registry.motions.entities.empty())
+							registry.remove_all_components_of(registry.motions.entities.back());
+
+						registry.remove_all_components_of(extra_help_text);
+
+						fireCountTimer = 0.f;
+						fireDamageTimer = 0.f;
+						WorldSystem::fire_count = 0;
+						switch (levelIndex) {
+						case 2:
+							if (WorldSystem::biomes.empty()) {
+								std::cout << "ran empty" << std::endl;
+								WorldSystem::level = 2;
+								keyCounter = 0;
+								LoadLevel2(player_health);
+							}
+							break;
+						case 3:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 3;
+								keyCounter = 0;
+								LoadLevel3(player_health);
+							}
+							break;
+						case 4:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 4;
+								keyCounter = 0;
+								LoadLevel4(player_health);
+							}
+							break;
+						case 5:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 5;
+								keyCounter = 0;
+								// LoadLevel5(player_health);
+								restart_game();
+							}
+							break;
+						default:
+							// isGameOver = true;
+							break;
+						}
+					} else {
+						Entity e_door = b;
+						if (registry.motions.has(e_door)) {
+							Motion door_motion = registry.motions.get(e_door);
+							if (extra_help_text) {
+								registry.remove_all_components_of(extra_help_text);
+							}
+							extra_help_text = createText(renderer,
+								{ door_motion.position.x - 250, door_motion.position.y },
+								TEXTURE_ASSET_ID::ALL_KEYS, { 300, 100 });
+						}
+					}
+				}
+			} else {
+				Entity e_door = b;
+				if (registry.motions.has(e_door)) {
+					Motion door_motion = registry.motions.get(e_door);
+					if (extra_help_text) {
+						registry.remove_all_components_of(extra_help_text);
+					}
+					extra_help_text = createText(renderer,
+						{ door_motion.position.x - 250, door_motion.position.y },
+						TEXTURE_ASSET_ID::STILL_ENEMY, { 300, 100 });
+				}
+			}
+		} else if (registry.goalDoors.has(a) && registry.players.has(b)) {
+			if (isBiomeEmptyOfEnemies()) {
+
+				WorldSystem::biomes.erase(std::remove(WorldSystem::biomes.begin(),
+											  WorldSystem::biomes.end(), WorldSystem::biome),
+					WorldSystem::biomes.end());
+
+				if (WorldSystem::biomes.size() > 0) {
+					ChangeBiome();
+				} else {
+
+					// TODO: Keep player health when moving to next level
+					Entity playerEntity = registry.players.entities[0];
+					int player_health = registry.players.get(playerEntity).health;
+
+					if ((levelIndex == 3 && keyCounter == 3) || (levelIndex != 3 && levelIndex != 2)
+						|| (levelIndex == 2 && keyCounter == 3)) {
+						while (!registry.motions.entities.empty())
+							registry.remove_all_components_of(registry.motions.entities.back());
+						levelIndex++;
+						registry.remove_all_components_of(extra_help_text);
+
+						fireCountTimer = 0.f;
+						fireDamageTimer = 0.f;
+						WorldSystem::fire_count = 0;
+						switch (levelIndex) {
+						case 2:
+							std::cout << std::endl;
+							if (WorldSystem::biomes.empty()) {
+								std::cout << "ran empty" << std::endl;
+								WorldSystem::level = 2;
+								keyCounter = 0;
+								LoadLevel2(player_health);
+							}
+							break;
+						case 3:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 3;
+								keyCounter = 0;
+								LoadLevel3(player_health);
+							}
+							break;
+						case 4:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 4;
+								keyCounter = 0;
+								LoadLevel4(player_health);
+							}
+							break;
+						case 5:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 5;
+								keyCounter = 0;
+								// LoadLevel5(player_health);
+								restart_game();
+							}
+							break;
+						default:
+							// isGameOver = true;
+							break;
+						}
+					} else {
+						Entity e_door = a;
+						if (registry.motions.has(e_door)) {
+							Motion door_motion = registry.motions.get(e_door);
+							if (extra_help_text) {
+								registry.remove_all_components_of(extra_help_text);
+							}
+							extra_help_text = createText(renderer,
+								{ door_motion.position.x - 250, door_motion.position.y },
+								TEXTURE_ASSET_ID::ALL_KEYS, { 300, 100 });
+						}
+					}
+				}
+			} else {
+				Entity e_door = a;
+				if (registry.motions.has(e_door)) {
+					Motion door_motion = registry.motions.get(e_door);
+					if (extra_help_text) {
+						registry.remove_all_components_of(extra_help_text);
+					}
+					extra_help_text = createText(renderer,
+						{ door_motion.position.x - 250, door_motion.position.y },
+						TEXTURE_ASSET_ID::STILL_ENEMY, { 300, 100 });
+				}
+			}
+		}
 	}
 
 	// remvoe all collision
 	registry.collisions.clear();
 }
 
+bool WorldSystem::isBiomeEmptyOfEnemies()
+{
+
+	for (auto entity : registry.enemies.entities) {
+
+		if (registry.enemies.has(entity)) {
+
+			Enemy& enemy = registry.enemies.get(entity);
+
+			if (enemy.biome == WorldSystem::biome) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
 // Should the game be over ?
 bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); }
 
@@ -821,7 +1050,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 4;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
 		}
 		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = -player.curr_speed;
@@ -838,7 +1067,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 3;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
 		}
 		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = player.curr_speed;
@@ -848,22 +1077,67 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// W Key
-	if (action == GLFW_PRESS && key == GLFW_KEY_W && player.on_ground) {
-		Motion& p_motion = registry.motions.get(playerEntity);
-		if (p_motion.velocity.y > 6) {
-			return;
-		}
+	if (action == GLFW_PRESS && key == GLFW_KEY_W
+		&& (player.on_ground || WorldSystem::biome == "ocean")) {
+
+		playerEntity = registry.players.entities[0];
+		player = registry.players.get(playerEntity);
+		motion = registry.motions.get(playerEntity);
+		// Tutorial text handling (if applicable)
 		if (tutorial && part == 1) {
 			std::cout << "jumped" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 2;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
+
+		if (motion.velocity.y > 6) {
+			return;
+		}
+
+		// if(WorldSystem::level == 1){
+		// 	ChangeBiome();
+		// }
+		// Determine left/right input
 		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
 		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
 		std::cout << "Jump Key Pressed" << std::endl;
-		motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+
+		// Apply vertical jump velocity based on biome
+		if (WorldSystem::biome == "ocean") {
+			motion.velocity.y = -PLAYER_VELOCITY;
+		} else {
+			motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
+			player.on_ground = false;
+		}
+		if (!registry.background.entities.empty()) {
+			Entity backgroundEntity = registry.background.entities[0];
+			Motion& background_motion = registry.motions.get(backgroundEntity);
+			std::cout << "[DEBUG] Background Velocity: (" << background_motion.velocity.x << ", "
+					  << background_motion.velocity.y << ")" << std::endl;
+		}
+
+		// Apply horizontal movement and adjust scale based on directional input
+		if (isRightPressed) {
+			motion.velocity.x = PLAYER_VELOCITY;
+			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+		} else if (isLeftPressed) {
+			// Note: Only the scale is changed when moving left
+			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+		}
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_W && WorldSystem::biome == "ocean") {
+		if (glfwGetKey(window, GLFW_KEY_S) != GLFW_PRESS)
+			motion.velocity.y = 0;
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
+		Motion& p_motion = registry.motions.get(playerEntity);
+		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+		std::cout << "Jump Key Pressed" << std::endl;
+		motion.velocity.y = PLAYER_VELOCITY;
 
 		if (isRightPressed) {
 			motion.velocity.x = PLAYER_VELOCITY;
@@ -876,6 +1150,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 		player.on_ground = false;
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
+		if (glfwGetKey(window, GLFW_KEY_W) != GLFW_PRESS)
+			motion.velocity.y = 0;
 	}
 
 	// Space Key
@@ -924,13 +1201,16 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 7;
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::BIOMES, { 300, 100 });
 		}
 		if (!registry.players.entities.empty()) {
 			Entity playerEntity = registry.players.entities[0];
 			Player& player = registry.players.get(playerEntity);
-			player.ammo = 5;
-			std::cout << "Reloaded!" << std::endl;
+			// 1 second cool on reload
+			if (player.reloadCooldown <= 0.0f) {
+				player.ammo = 5;
+				player.reloadCooldown = 1000.0f;
+			}
 		}
 	}
 
@@ -960,14 +1240,39 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	if (action == GLFW_PRESS) {
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
-		std::cout << "clicked" << std::endl;
 		if (tutorial && part == 5) {
-
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, { 300, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 400, 100 });
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
 		} else if (tutorial && part == 7) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+
+			part = 8;
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
+		} else if (tutorial && part == 8) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 9;
+			ChangeBiome("ocean");
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
+		} else if (tutorial && part == 9) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 10;
+			ChangeBiome("desert");
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
+		} else if (tutorial && part == 10) {
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 11;
+			ChangeBiome("cyberpunk");
+			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+		} else if (tutorial && part == 11) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
@@ -1004,24 +1309,329 @@ constexpr vec2 LEVEL_MAP[][2] = {
 };
 
 constexpr vec2 LEVEL_1_ENEMY_DATA[][3] = { { vec2 { 480, 170 }, vec2 { 30, 40 }, vec2 { 120, 70 } },
-	{ vec2 { 480, 780 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
 	{ vec2 { 700, 800 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
-	{ vec2 { 550, 590 }, vec2 { -30, -20 }, vec2 { 400, 30 } },
 	{ vec2 { 550, 590 }, vec2 { 30, 75 }, vec2 { 400, 30 } },
 	{ vec2 { 480, 400 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
-	{ vec2 { 500, 200 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
-	{ vec2 { 125, 180 }, vec2 { 0, 20 }, vec2 { 0, 70 } },
 	{ vec2 { 900, 350 }, vec2 { 25, 0 }, vec2 { 130, 0 } } };
+
+// constexpr vec2 LEVEL_1_ENEMY_DATA_DESERT[][3] = {
+// };
+constexpr vec2 LEVEL_1_ENEMY_DATA_OCEAN[][3]
+	= { { vec2 { 480, 170 }, vec2 { 30, 40 }, vec2 { 120, 70 } },
+		  { vec2 { 480, 780 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
+		  { vec2 { 700, 800 }, vec2 { 30, 0 }, vec2 { 120, 0 } },
+		  { vec2 { 550, 590 }, vec2 { -30, -20 }, vec2 { 400, 30 } },
+		  { vec2 { 550, 590 }, vec2 { 30, 75 }, vec2 { 400, 30 } },
+		  { vec2 { 480, 400 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
+		  { vec2 { 500, 200 }, vec2 { 25, 0 }, vec2 { 130, 0 } },
+		  { vec2 { 125, 180 }, vec2 { 0, 20 }, vec2 { 0, 70 } },
+		  { vec2 { 900, 350 }, vec2 { 25, 0 }, vec2 { 130, 0 } } };
+
+void WorldSystem::LoadBiome()
+{
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	if (WorldSystem::biome == "desert") {
+
+		float startX = 6.5 * ENV_BLOCK_WIDTH_PX;
+		float startY = ENV_BLOCK_WIDTH_PX * 30.5;
+		int numSteps = 16;
+
+		for (int i = 0; i < numSteps; ++i) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			float xPosition = startX + i * 1 * ENV_BLOCK_WIDTH_PX;
+			float yPosition = startY - i * ENV_BLOCK_WIDTH_PX;
+			env_positions.push_back({ xPosition, yPosition });
+		}
+
+		float lastX = startX + (numSteps - 1) * 1 * ENV_BLOCK_WIDTH_PX;
+		float lastY = startY - (numSteps - 1) * ENV_BLOCK_WIDTH_PX;
+
+		for (int i = 0; i < 10; ++i) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			float xPosition = lastX + i * ENV_BLOCK_WIDTH_PX;
+			float yPosition = lastY + i * ENV_BLOCK_WIDTH_PX;
+			env_positions.push_back({ xPosition, yPosition });
+		}
+
+		float upStartX = lastX + 10 * ENV_BLOCK_WIDTH_PX;
+		float upStartY = lastY + 10 * ENV_BLOCK_WIDTH_PX;
+
+		for (int i = 0; i < 10; ++i) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			float xPosition = upStartX + i * ENV_BLOCK_WIDTH_PX;
+			float yPosition = upStartY - i * ENV_BLOCK_WIDTH_PX;
+			env_positions.push_back({ xPosition, yPosition });
+		}
+
+		float horizontalStartX = upStartX + 10 * ENV_BLOCK_WIDTH_PX;
+		float horizontalY = upStartY - 10 * ENV_BLOCK_WIDTH_PX;
+
+		float targetX = 50 * ENV_BLOCK_WIDTH_PX;
+		while (horizontalStartX < targetX) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ horizontalStartX, horizontalY });
+			horizontalStartX += ENV_BLOCK_WIDTH_PX;
+		}
+
+		horizontalStartX = 44.5 * ENV_BLOCK_WIDTH_PX;
+		horizontalY = ENV_BLOCK_WIDTH_PX * 6.5;
+
+		for (int i = 0; i < 6; ++i) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ horizontalStartX + i * ENV_BLOCK_WIDTH_PX, horizontalY });
+		}
+
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 10.5 });
+
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 46.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 42.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
+	}
+
+	else if (WorldSystem::biome == "cyberpunk") {
+		// first floor ceiling
+		for (float x = startX + 4 * ENV_BLOCK_WIDTH_PX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 21.5 });
+		}
+
+		// first floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX * 21.5; y >= 10 * ENV_BLOCK_WIDTH_PX;
+			y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 39.5, y });
+		}
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 48.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 21.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 25.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 19.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 43.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+
+		// third floor floor
+		for (float x = 34.5 * ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
+		}
+
+		for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
+		}
+
+		// third floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX * 6.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+			y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ 10.5 * ENV_BLOCK_WIDTH_PX, y });
+		}
+
+		for (float y = ENV_BLOCK_WIDTH_PX * 12.5; y >= 3 * ENV_BLOCK_WIDTH_PX;
+			y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, y });
+		}
+		// second floor wall
+		for (float y = ENV_BLOCK_WIDTH_PX * 16.5; y >= 6 * ENV_BLOCK_WIDTH_PX;
+			y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 36.5, y });
+		}
+		// seconf floor ceiling
+		for (float x = 9.5 * ENV_BLOCK_WIDTH_PX; x <= 36 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 16.5 });
+		}
+
+		// third floor jumps
+		for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 13.5 });
+		}
+
+		for (float x = 20.5 * ENV_BLOCK_WIDTH_PX; x <= 24 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 10.5 });
+		}
+
+		for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 4.5 });
+		}
+		// second floor jumps
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 3.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 10.5 });
+		env_positions.push_back({ 4.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 6.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+
+	} else if (WorldSystem::biome == "ocean") {
+		for (float x = 15.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 10.5 });
+		}
+		for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 15 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
+		}
+		for (float x = 15.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 8.5 });
+		}
+		for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 25 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 20.5 });
+		}
+		for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30 * ENV_BLOCK_WIDTH_PX;
+			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 4.5 });
+		}
+		for (float y = ENV_BLOCK_WIDTH_PX * 16.5; y >= 12 * ENV_BLOCK_WIDTH_PX;
+			y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 36.5, y });
+		}
+		for (float y = ENV_BLOCK_WIDTH_PX * 20.5; y >= 15 * ENV_BLOCK_WIDTH_PX;
+			y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 10.5, y });
+		}
+	}
+}
+
+void WorldSystem::ChangeBiome(const std::string& new_biome_override)
+{
+	std::string new_biome = WorldSystem::biome;
+
+	Entity playerEntity = registry.players.entities[0];
+	Motion& playerMotion = registry.motions.get(playerEntity);
+
+	if (!new_biome_override.empty()) {
+		new_biome = new_biome_override;
+	} else if (rand() % 100 < 20) {
+		do {
+			new_biome = WorldSystem::biomes[rand() % WorldSystem::biomes.size()];
+		} while (new_biome == WorldSystem::biome && WorldSystem::biomes.size() > 1);
+	}
+
+	if (WorldSystem::biome == "ocean") {
+		WorldSystem::playerPosOcean.x = playerMotion.position.x;
+		WorldSystem::playerPosOcean.y = playerMotion.position.y;
+
+	} else if (WorldSystem::biome == "cyberpunk") {
+		WorldSystem::playerPosCyberpunk.x = playerMotion.position.x;
+		WorldSystem::playerPosCyberpunk.y = playerMotion.position.y;
+
+	} else {
+		WorldSystem::playerPosDesert.x = playerMotion.position.x;
+		WorldSystem::playerPosDesert.y = playerMotion.position.y;
+	}
+
+	if (new_biome != WorldSystem::biome) {
+
+		// Instead of remove_all_components_of, destroy the background entities.
+		// for (Entity backgroundEntity : registry.background.entities) {
+		// 	std::cout << "Destroying background entity" << std::endl;
+		// 	registry.remove_all_components_of(backgroundEntity);
+		// }
+		// registry.background.entities.clear();
+
+		Entity backgroundEntity;
+		if (new_biome == "ocean") {
+			// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+			playerMotion.position.x = WorldSystem::playerPosOcean.x;
+			playerMotion.position.y = WorldSystem::playerPosOcean.y;
+
+		} else if (new_biome == "cyberpunk") {
+			// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+			playerMotion.position.x = WorldSystem::playerPosCyberpunk.x;
+			playerMotion.position.y = WorldSystem::playerPosCyberpunk.y;
+
+		} else {
+			// backgroundEntity = createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+			playerMotion.position.x = WorldSystem::playerPosDesert.x;
+			playerMotion.position.y = WorldSystem::playerPosDesert.y;
+			// Fix the log message to reflect the desert biome.
+		}
+
+		// Set up the new background's motion component
+		// Motion& motion = registry.motions.get(backgroundEntity);
+		// motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
+		// motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
+		// motion.velocity = vec2(0, 0);
+		// motion.angle = 0.f;
+		// std::cout << "Background Entity Created - "
+		// 		  << "Position: (" << motion.position.x << ", " << motion.position.y << "), "
+		// 		  << "Scale: (" << motion.scale.x << ", " << motion.scale.y << "), "
+		// 		  << "Velocity: (" << motion.velocity.x << ", " << motion.velocity.y << ")"
+		// 		  << std::endl;
+		WorldSystem::biome = new_biome;
+		for (Entity p : registry.projectiles.entities) {
+			registry.remove_all_components_of(p);
+		}
+		playerMotion.velocity.x = 0;
+		playerMotion.velocity.y = 0;
+	}
+	LoadBiome();
+}
 
 void WorldSystem::LoadLevel1()
 {
 	int columns = WINDOW_WIDTH_PX / ENV_BLOCK_WIDTH_PX; // 1200 / 60 = 20
 	int rows = WINDOW_HEIGHT_PX / ENV_BLOCK_HEIGHT_PX; // 720 / 60 = 12
-	createBackground(renderer);
-	// ceiling
-	// for (int x = 0; x < columns; x++) {
-	// 	createEnvironmentCell(vec2(x, 0));
-	// }
+	// createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+	//  ceiling
+	//  for (int x = 0; x < columns; x++) {
+	//  	createEnvironmentCell(vec2(x, 0));
+	//  }
 
 	// // ground
 	// for (int x = 0; x < columns; x++) {
@@ -1033,7 +1643,180 @@ void WorldSystem::LoadLevel1()
 	// 	createEnvironmentCell(vec2(0, y)); // left
 	// 	createEnvironmentCell(vec2(columns - 1, y)); // right
 	// }
+	LoadBiome();
+	// create enemy
+	for (const auto& data : LEVEL_1_ENEMY_DATA) {
+		// Randomness for item effect
+		std::random_device rd;
+		std::mt19937 gen(rd());
+		std::uniform_int_distribution<> distr(0, 1);
+		int randomNum = distr(gen);
+		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum, "cyberpunk");
+	}
 
+	// for (const auto& data : LEVEL_1_ENEMY_DATA_DESERT) {
+	// 	// Randomness for item effect
+	// 	std::random_device rd;
+	// 	std::mt19937 gen(rd());
+	// 	std::uniform_int_distribution<> distr(0, 1);
+	// 	int randomNum = distr(gen);
+	// 	createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)1, "desert");
+	// }
+
+	for (const auto& data : LEVEL_1_ENEMY_DATA_OCEAN) {
+		// Randomness for item effect
+		std::random_device rd;
+		std::mt19937 gen(rd());
+		std::uniform_int_distribution<> distr(0, 1);
+		int randomNum = distr(gen);
+		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum, "ocean");
+	}
+
+	// for (const auto& data : LEVEL_MAP) {
+	// 	std::cout << "MADEEEEE" << std::endl;
+	// 	createEnvironmentCell(data[0], data[1]);
+	// }
+
+	createEnemy(renderer, vec2 { 600, 200 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::Ranged, "cyberpunk");
+
+	createEnemy(renderer, vec2 { 900, 200 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::Melee, "desert");
+
+	createEnemy(renderer, vec2 { 1100, 200 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::Melee, "desert");
+
+	createItem(vec2 { 270, 180 });
+	createItem(vec2 { 270, 870 });
+	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
+
+	// Spawn Player
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+}
+
+void WorldSystem::LoadLevel2(int player_health)
+{
+	WorldSystem::biome = "desert";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	createKey(vec2 { startX + 50, startY - 50 });
+
+	// floor 1
+	for (float x = startX; x <= 10 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	// floor 2
+	for (float x = startX + (15 * ENV_BLOCK_WIDTH_PX);
+		x <= 10 * ENV_BLOCK_WIDTH_PX + (10 * ENV_BLOCK_WIDTH_PX); x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY - 100 });
+	}
+
+	// floor 3
+	for (float x = startX + (25 * ENV_BLOCK_WIDTH_PX);
+		x <= 10 * ENV_BLOCK_WIDTH_PX + (25 * ENV_BLOCK_WIDTH_PX); x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY - 200 });
+	}
+
+	createKey(vec2 { 10 * ENV_BLOCK_WIDTH_PX + (25 * ENV_BLOCK_WIDTH_PX), startY - 250 });
+
+	// floor 4
+	for (float x = startX + (15 * ENV_BLOCK_WIDTH_PX);
+		x <= 10 * ENV_BLOCK_WIDTH_PX + (10 * ENV_BLOCK_WIDTH_PX); x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY - 300 });
+	}
+
+	createKey(vec2 { startX + 50, startY - 500 });
+
+	// floor 5
+	for (float x = startX; x <= 10 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY - 400 });
+	}
+
+	for (float x = startX + (25 * ENV_BLOCK_WIDTH_PX);
+		x <= 10 * ENV_BLOCK_WIDTH_PX + (25 * ENV_BLOCK_WIDTH_PX); x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY - 400 });
+	}
+
+	// floor 2
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ startX + (15 * ENV_BLOCK_WIDTH_PX), startY - 500 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ startX + (18 * ENV_BLOCK_WIDTH_PX), startY - 550 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ startX + (24 * ENV_BLOCK_WIDTH_PX), startY - 570 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ startX + (30 * ENV_BLOCK_WIDTH_PX), startY - 570 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ startX + (37 * ENV_BLOCK_WIDTH_PX), startY - 570 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ startX + (45 * ENV_BLOCK_WIDTH_PX), startY - 570 });
+
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "desert");
+	// TODO: Balance the game and determine the number of enemies
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"desert");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"desert");
+
+	createHealthPack(vec2 { 200, 800 });
+	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
+
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
+}
+
+void WorldSystem::LoadLevel3(int player_health)
+{
+	WorldSystem::biome = "ocean";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
 	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
 
@@ -1059,7 +1842,6 @@ void WorldSystem::LoadLevel1()
 		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
 	}
 
-	// first floor ceiling
 	for (float x = startX; x <= 1200 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 21.5 });
@@ -1069,18 +1851,8 @@ void WorldSystem::LoadLevel1()
 	for (float y = ENV_BLOCK_WIDTH_PX * 21.5; y >= 10 * ENV_BLOCK_WIDTH_PX;
 		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
 		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 39.5, y });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 42, y });
 	}
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 48.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 21.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 25.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 19.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 43.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
 
 	// third floor floor
 	for (float x = 34.5 * ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX;
@@ -1089,7 +1861,7 @@ void WorldSystem::LoadLevel1()
 		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
 	}
 
-	for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+	for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 16 * ENV_BLOCK_WIDTH_PX;
 		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
 		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
@@ -1138,46 +1910,40 @@ void WorldSystem::LoadLevel1()
 		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 4.5 });
 	}
-	// second floor jumps
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 3.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 1.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 10.5 });
-	env_positions.push_back({ 4.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
-	env_positions.push_back({ 6.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5 });
-	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 
-	// create enemy
-	for (const auto& data : LEVEL_1_ENEMY_DATA) {
-		// Randomness for item effect
-		std::random_device rd;
-		std::mt19937 gen(rd());
-		std::uniform_int_distribution<> distr(0, 1);
-		int randomNum = distr(gen);
-		createEnemy(renderer, data[0], data[1], data[2], false, (ENEMY_TYPE)randomNum);
-	}
-	// for (const auto& data : LEVEL_MAP) {
-	// 	std::cout << "MADEEEEE" << std::endl;
-	// 	createEnvironmentCell(data[0], data[1]);
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "ocean");
+	// TODO: Balance the game and determine the number of enemies
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"ocean");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"ocean");
 
-	createEnemy(
-		renderer, vec2 { 600, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::Ranged);
-
-	createItem(vec2 { 270, 180 });
-	createItem(vec2 { 270, 870 });
 	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
 
-	// Spawn Player
-	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+	createKey(vec2 { 1400, 300 });
+
+	createKey(vec2 { 150, 100 });
+
+	createKey(vec2 { 800, 250 });
+
+	createHealthPack(vec2 { 200, 800 });
+
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }
 
-// TODO: Think of a better way of keeping player health onto the next level
-void WorldSystem::LoadLevel2(int player_health)
+void WorldSystem::LoadLevel4(int player_health)
 {
+	WorldSystem::biome = "cyberpunk";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
 	env_positions.clear();
 	env_sizes.clear();
 	float startX = ENV_BLOCK_WIDTH_PX / 2;
@@ -1222,9 +1988,6 @@ void WorldSystem::LoadLevel2(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-
-	createBackground(renderer);
-
 	createEnemy(
 		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
 	// TODO: Balance the game and determine the number of enemies
@@ -1235,6 +1998,70 @@ void WorldSystem::LoadLevel2(int player_health)
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	createHealthPack(vec2 { 200, 800 });
+
+	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
+}
+
+void WorldSystem::LoadLevel5(int player_health)
+{
+	WorldSystem::biome = "cyberpunk";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	// floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 27.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 28.5 });
+
+	for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 26 });
+	}
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	createEnemy(
+		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	// TODO: Balance the game and determine the number of enemies
+	createEnemy(
+		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(
+		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }

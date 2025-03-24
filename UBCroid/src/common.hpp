@@ -60,7 +60,7 @@ const int ENV_BLOCK_HEIGHT_PX = 30; // GRID_CELL_HEIGHT_PX*0.5
 const int TOWER_TIMER_MS = 1000; // number of milliseconds between tower shots
 const int MAX_TOWERS_START = 5;
 
-const int INVADER_HEALTH = 50;
+const int INVADER_HEALTH = 20;
 const int INVADER_SPAWN_RATE_MS = 2 * 1000;
 
 const int PROJECTILE_DAMAGE = 10;
@@ -73,7 +73,7 @@ extern float accumulated_ms;
 const float GRAVITY_ACCELERATION = 9.81f * 40.f;
 const float JUMP_ACCELERATION = GRAVITY_ACCELERATION * 2.f;
 
-const int PLAYER_VELOCITY = 250;
+const int PLAYER_VELOCITY = 175;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
 const vec2 PLAYER_STARTING_POS = vec2 { 100, 700 };
 const float PLAYER_JUMP_VELOCITY = 100.0f;

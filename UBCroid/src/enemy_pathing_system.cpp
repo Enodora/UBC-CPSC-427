@@ -3,6 +3,7 @@
 #include "world_init.hpp" // for gridCellCenter()
 #include <algorithm>
 #include <cmath>
+#include "world_system.hpp"
 #include <functional>
 #include <iostream>
 #include <queue>
@@ -122,6 +123,9 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions, std::vector<v
 
 	for (Entity enemy : registry.enemies.entities) {
 		Enemy& enemyData = registry.enemies.get(enemy);
+		if(enemyData.biome != WorldSystem::biome){
+			continue;
+		}
 		// If not tracking then dont do tracking
 		if (!enemyData.has_tracking)
 			continue;

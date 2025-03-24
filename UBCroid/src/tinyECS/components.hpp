@@ -1,11 +1,19 @@
 #pragma once
 #include "../ext/stb_image/stb_image.h"
 #include "common.hpp"
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 // Had to be defined above Item Struct
-enum class ITEM_EFFECT { STRENGTH = 0, AGILITY = 1, INVISIBILITY = 2, HEALTH = 3, NONE = 4 };
+enum class ITEM_EFFECT {
+	STRENGTH = 0,
+	AGILITY = 1,
+	INVISIBILITY = 2,
+	HEALTH = 3,
+	NONE = 4,
+	KEY = 5
+};
 
 // Player component(blue invader)
 struct Player {
@@ -21,6 +29,7 @@ struct Player {
 	float item_timer = 0.f;
 	float curr_speed = PLAYER_VELOCITY;
 	ITEM_EFFECT curr_effect = ITEM_EFFECT::NONE;
+	int reloadCooldown = 3.0f; // time until player can reload
 };
 
 enum class ENEMY_TYPE { Ranged = 0, Melee = 1, None = 2 };
@@ -33,7 +42,7 @@ struct Enemy {
 	float health;
 	float shoot_timer = 0.0f;
 	bool has_tracking;
-
+	std::string biome;
 	ENEMY_TYPE type;
 	EnemyState state;
 
@@ -220,6 +229,18 @@ enum class TEXTURE_ASSET_ID {
 	BUFF_AGILITY = BUFF_STRENGTH + 1,
 	BUFF_INVISIBILITY = BUFF_AGILITY + 1,
 
+	DESERT_BG = BUFF_INVISIBILITY + 1,
+	FIRE_RED = DESERT_BG + 1,
+	FIRE_BLACK = FIRE_RED + 1,
+	DESERT_WALL = FIRE_BLACK + 1,
+	WATER_WALL = DESERT_WALL + 1,
+	BIOMES = WATER_WALL + 1,
+	CYBERPUNK = BIOMES + 1,
+	OCEAN = CYBERPUNK + 1,
+	DESERT = OCEAN + 1,
+	KEY = DESERT + 1,
+	ALL_KEYS = KEY + 1,
+	STILL_ENEMY = ALL_KEYS + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -310,3 +331,5 @@ struct Bubble {
 	// amount of time it has been alive
 	float lifetime;
 };
+
+struct Background { };

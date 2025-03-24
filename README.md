@@ -27,7 +27,11 @@ https://foozlecc.itch.io/sci-fi-lab-droids \
 https://ansimuz.itch.io/gothicvania-patreon-collection \
 https://slashdashgamesstudio.itch.io/cave-background-assets \ 
 https://frostwindz.itch.io/pixel-art-fantasy-ice-castle-parallax-background \
-https://littlesmith.itch.io/post-apocalyptic-background
+https://littlesmith.itch.io/post-apocalyptic-background \
+https://www.freepik.com/free-vector/red-flames_797089.htm#fromView=search&page=1&position=16&uuid=650f1572-996d-4233-8676-6d75e03afe4b&query=fire
+https://www.flaticon.com/free-icon/invisibility_4061557?term=invisibility&page=1&position=42&origin=search&related_id=4061557
+https://www.flaticon.com/free-icon/attack_8989486?term=attack+up&page=1&position=1&origin=search&related_id=8989486
+https://www.flaticon.com/free-icon/arrows_8145766?term=speed+up&page=1&position=8&origin=search&related_id=8145766
 
 # Bug Report Drive
 https://drive.google.com/drive/folders/1GZBoPLqALKZqfvZbwpKAOo5RyyPOHXu6?usp=drive_link

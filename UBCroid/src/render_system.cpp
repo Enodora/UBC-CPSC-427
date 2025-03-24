@@ -96,7 +96,14 @@ void RenderSystem::drawEnvBlocks(
 	const GLuint program = (GLuint)effects[used_effect_enum];
 	glUseProgram(program);
 	gl_has_errors();
-	GLuint texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::Wall];
+	GLuint texture_id;
+	if (WorldSystem::biome == "cyberpunk") {
+		texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::Wall];
+	} else if (WorldSystem::biome == "ocean") {
+		texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::WATER_WALL];
+	} else {
+		texture_id = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::DESERT_WALL];
+	}
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, texture_id);
 	glUniform1i(glGetUniformLocation(program, "envTexture"), 0);
@@ -349,12 +356,32 @@ void RenderSystem::draw(
 	mat3 projection_2D = createProjectionMatrix();
 
 	// draw all entities with a render request to the frame buffer
+	// std::cout << "biome: " << WorldSystem::biome << std::endl;
+	// std::cout << "background size: " << registry.background.entities.size() << std::endl;
+	if (!registry.background.entities.empty()) {
+		Entity backgroundEntity;
+		if (WorldSystem::biome == "cyberpunk") {
+			backgroundEntity = registry.background.entities[0];
+		} else if (WorldSystem::biome == "ocean") {
+			backgroundEntity = registry.background.entities[1];
+		} else {
+			backgroundEntity = registry.background.entities[2];
+		}
+		if (registry.motions.has(backgroundEntity)) {
+			drawTexturedMesh(backgroundEntity, projection_2D);
+		}
+	}
 	for (Entity entity : registry.renderRequests.entities) {
-		// filter to entities that have a motion component
-		if (registry.motions.has(entity)) {
-			// Note, its not very efficient to access elements indirectly via the entity
-			// albeit iterating through all Sprites in sequence. A good point to optimize
-			drawTexturedMesh(entity, projection_2D);
+		if (registry.motions.has(entity) && !registry.background.has(entity)) {
+			if (registry.enemies.has(entity)) {
+				Enemy& enemy = registry.enemies.get(entity);
+				if (enemy.biome == WorldSystem::biome) {
+					drawTexturedMesh(entity, projection_2D);
+				}
+			} else {
+
+				drawTexturedMesh(entity, projection_2D);
+			}
 		}
 	}
 
@@ -377,7 +404,9 @@ void RenderSystem::draw(
 	drawUIPlayerHealthBar(healthFraction);
 
 	drawUIAmmoCount();
-
+	if (WorldSystem::biome == "desert") {
+		drawFireCount();
+	}
 	// kinda inefficient to loop through all enemies just to find the boss
 	bool is_boss_on_screen = false;
 	float boss_health_fraction = 1.0f;
@@ -768,6 +797,78 @@ void RenderSystem::drawUIAmmoCount()
 	// }
 }
 
+void RenderSystem::drawFireCount()
+{
+	mat3 uiProjection
+		= { { 2.0f / WINDOW_WIDTH_PX, 0, 0 }, { 0, 2.0f / WINDOW_HEIGHT_PX, 0 }, { -1, -1, 1 } };
+
+	float fireWidth = 100.0f;
+	float fireHeight = 100.0f;
+
+	float spacing = 5.0f;
+	float marginRight = 40.0f;
+	float marginBottom = 100.0f;
+
+	float centerX = WINDOW_WIDTH_PX - fireWidth / 2;
+	float baseCenterY = marginBottom + fireHeight;
+
+	int fireCount = WorldSystem::fire_count;
+	int nonFireCount = 5 - fireCount;
+
+	GLuint shader = effects[(GLuint)EFFECT_ASSET_ID::TEXTURED];
+	glUseProgram(shader);
+
+	glUniformMatrix3fv(
+		glGetUniformLocation(shader, "projection"), 1, GL_FALSE, (float*)&uiProjection);
+	glUniform3f(glGetUniformLocation(shader, "fcolor"), 1.0f, 1.0f, 1.0f);
+	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	GLuint fireTextureIdRed = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::FIRE_RED];
+	GLuint fireTextureIdBlack = texture_gl_handles[(GLuint)TEXTURE_ASSET_ID::FIRE_BLACK];
+
+	for (int i = 0; i < 5; i++) {
+		float fireCenterX = centerX;
+		float fireCenterY = baseCenterY + (4 - i) * (fireHeight + spacing);
+
+		if (i < nonFireCount) {
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, fireTextureIdBlack);
+			glUniform1i(glGetUniformLocation(shader, "texture0"), 0);
+		} else {
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, fireTextureIdRed);
+			glUniform1i(glGetUniformLocation(shader, "texture0"), 0);
+		}
+
+		GLuint vbo = vertex_buffers[(GLuint)GEOMETRY_BUFFER_ID::SPRITE];
+		GLuint ibo = index_buffers[(GLuint)GEOMETRY_BUFFER_ID::SPRITE];
+		glBindBuffer(GL_ARRAY_BUFFER, vbo);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+
+		GLint posLoc = glGetAttribLocation(shader, "in_position");
+		GLint texLoc = glGetAttribLocation(shader, "in_texcoord");
+		glEnableVertexAttribArray(posLoc);
+		glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)0);
+		glEnableVertexAttribArray(texLoc);
+		glVertexAttribPointer(
+			texLoc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex), (void*)sizeof(vec3));
+
+		Transform transform;
+		transform.translate(vec2(fireCenterX, fireCenterY));
+		transform.scale(vec2(fireWidth, -fireHeight));
+
+		glUniformMatrix3fv(
+			glGetUniformLocation(shader, "transform"), 1, GL_FALSE, (float*)&transform.mat);
+
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 // TODO - implement freetype text rendering
 void RenderSystem::drawText(const std::string& text, vec2 pos, vec2 charSize) { }
 
@@ -799,6 +900,10 @@ void RenderSystem::drawMiniMap(int levelIndex)
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
 	} else if (levelIndex == 2) {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TWO_MAP];
+	} else if (levelIndex == 4) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TWO_MAP];
+	} else {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
 	}
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, minimapTexture);

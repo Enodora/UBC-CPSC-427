@@ -90,10 +90,21 @@ class RenderSystem {
 		textures_path("maps/level-two-map.png"),
 		textures_path("items/bubble.png"),
 		textures_path("items/health-pack.png"),
-
 		textures_path("buffs/strength.png"),
 		textures_path("buffs/agility.png"),
 		textures_path("buffs/invisibility.png"),
+		textures_path("environment/desert-bg.png"),
+		textures_path("effects/fire-red.png"),
+		textures_path("effects/fire-black.png"),
+		textures_path("environment/brick-desert.png"),
+		textures_path("environment/brick-underwater.png"),
+		textures_path("text/biomes.png"),
+		textures_path("text/cyberpunk.png"),
+		textures_path("text/ocean.png"),
+		textures_path("text/desert.png"),
+		textures_path("items/key.png"),
+		textures_path("text/all-keys.png"),
+		textures_path("text/still-enemies.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -160,6 +171,7 @@ private:
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
 	void drawUIAmmoCount();
+	void drawFireCount();
 	void drawText(const std::string& text, vec2 pos, vec2 charSize);
 	void drawMiniMap(int levelIndex);
 
