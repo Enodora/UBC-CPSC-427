@@ -746,6 +746,39 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(a);
 		}
 
+		// enemy vs door collision
+		if (registry.enemies.has(a) && registry.goalDoors.has(b)) {
+			Enemy& enemy = registry.enemies.get(a);
+			Motion& enemy_motion = registry.motions.get(a);
+
+			// Reverse the enemy's velocity to make them bounce off the door
+			enemy_motion.velocity.x = -enemy_motion.velocity.x;
+			enemy_motion.velocity.y = -enemy_motion.velocity.y;
+
+			// Add a small push back to prevent sticking to the door
+			if (abs(enemy_motion.velocity.x) < 10.0f && abs(enemy_motion.velocity.y) < 10.0f) {
+				// If velocity is very low, give a minimum push back
+				vec2 push_direction
+					= normalize(enemy_motion.position - registry.motions.get(b).position);
+				enemy_motion.position += push_direction * 5.0f;
+			}
+		} else if (registry.enemies.has(b) && registry.goalDoors.has(a)) {
+			Enemy& enemy = registry.enemies.get(b);
+			Motion& enemy_motion = registry.motions.get(b);
+
+			// Reverse the enemy's velocity to make them bounce off the door
+			enemy_motion.velocity.x = -enemy_motion.velocity.x;
+			enemy_motion.velocity.y = -enemy_motion.velocity.y;
+
+			// Add a small push back to prevent sticking to the door
+			if (abs(enemy_motion.velocity.x) < 10.0f && abs(enemy_motion.velocity.y) < 10.0f) {
+				// If velocity is very low, give a minimum push back
+				vec2 push_direction
+					= normalize(enemy_motion.position - registry.motions.get(a).position);
+				enemy_motion.position += push_direction * 5.0f;
+			}
+		}
+
 		// projectile vs player collision
 		if (registry.projectiles.has(a) && registry.players.has(b)) {
 			Projectile& proj = registry.projectiles.get(a);
