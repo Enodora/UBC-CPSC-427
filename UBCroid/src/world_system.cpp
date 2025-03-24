@@ -411,25 +411,26 @@ bool WorldSystem::step()
 	// Calculate FPS with protection against division by zero and smoothing
 	float fps = 0.0f;
 	if (elapsed_ms > 0.0f) {
-		static float fps_history[10] = {0}; // Keep history for smoothing
+		static float fps_history[10] = { 0 }; // Keep history for smoothing
 		static int fps_index = 0;
-		
+
 		// Calculate current FPS
 		float current_fps = 1000.0f / elapsed_ms;
-		
+
 		// Store in history array
 		fps_history[fps_index] = current_fps;
 		fps_index = (fps_index + 1) % 10;
-		
+
 		// Calculate average FPS from history
 		float total = 0.0f;
 		for (int i = 0; i < 10; i++) {
 			total += fps_history[i];
 		}
 		fps = total / 10.0f;
-		
+
 		// Cap FPS display at a reasonable value for readability
-		if (fps > 9999.0f) fps = 9999.0f;
+		if (fps > 9999.0f)
+			fps = 9999.0f;
 	}
 	int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
 	int minutes = total_seconds / 60;
@@ -756,6 +757,11 @@ void WorldSystem::handle_collisions()
 		// player vs enemy collision
 		if (registry.players.has(a) && registry.enemies.has(b)) {
 			Player& player = registry.players.get(a);
+			Enemy& enemy = registry.enemies.get(b);
+
+			if (enemy.biome != WorldSystem::biome) {
+				continue;
+			}
 
 			// if the player is not invincible,
 			if (player.invincibility_timer <= 0.f) {
@@ -766,6 +772,11 @@ void WorldSystem::handle_collisions()
 			// std::cout << "Player Health: " << player.health << std::endl;
 		} else if (registry.players.has(b) && registry.enemies.has(a)) {
 			Player& player = registry.players.get(b);
+			Enemy& enemy = registry.enemies.get(a);
+
+			if (enemy.biome != WorldSystem::biome) {
+				continue;
+			}
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
@@ -1951,13 +1962,13 @@ void WorldSystem::LoadLevel4(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-	createEnemy(
-		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "cyberpunk");
 	// TODO: Balance the game and determine the number of enemies
-	createEnemy(
-		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
-	createEnemy(
-		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	createHealthPack(vec2 { 200, 800 });
@@ -1965,6 +1976,7 @@ void WorldSystem::LoadLevel4(int player_health)
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }
 
+// Placeholder for now
 void WorldSystem::LoadLevel5(int player_health)
 {
 	WorldSystem::biome = "cyberpunk";
@@ -2017,13 +2029,13 @@ void WorldSystem::LoadLevel5(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-	createEnemy(
-		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "cyberpunk");
 	// TODO: Balance the game and determine the number of enemies
-	createEnemy(
-		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
-	createEnemy(
-		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
