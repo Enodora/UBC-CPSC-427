@@ -408,7 +408,29 @@ bool WorldSystem::step()
 	// 	}
 	// }
 
-	float fps = 1000.0f / elapsed_ms;
+	// Calculate FPS with protection against division by zero and smoothing
+	float fps = 0.0f;
+	if (elapsed_ms > 0.0f) {
+		static float fps_history[10] = {0}; // Keep history for smoothing
+		static int fps_index = 0;
+		
+		// Calculate current FPS
+		float current_fps = 1000.0f / elapsed_ms;
+		
+		// Store in history array
+		fps_history[fps_index] = current_fps;
+		fps_index = (fps_index + 1) % 10;
+		
+		// Calculate average FPS from history
+		float total = 0.0f;
+		for (int i = 0; i < 10; i++) {
+			total += fps_history[i];
+		}
+		fps = total / 10.0f;
+		
+		// Cap FPS display at a reasonable value for readability
+		if (fps > 9999.0f) fps = 9999.0f;
+	}
 	int total_seconds = static_cast<int>(accumulated_ms / 1000.0f);
 	int minutes = total_seconds / 60;
 	int seconds = total_seconds % 60;
