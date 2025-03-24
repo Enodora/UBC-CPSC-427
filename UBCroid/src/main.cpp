@@ -72,7 +72,7 @@ int main()
 		enemy_pathing_system.step(world_system.env_positions, world_system.env_sizes);
 		animation_system.step(elapsed_ms);
 		renderer_system.draw(world_system.env_positions, world_system.env_sizes,
-			world_system.levelIndex, world_system.biome);
+			world_system.levelIndex, world_system.biome, elapsed_ms);
 	}
 
 	return EXIT_SUCCESS;

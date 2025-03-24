@@ -148,7 +148,7 @@ public:
 
 	// Draw all entities
 	void draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes, int levelIndex,
-		std::string biomeType);
+		std::string biomeType, int elapsed_ms);
 
 	// TODO: uncomment when healthbar is fixed
 	// This is for camera tracking
@@ -168,6 +168,8 @@ public:
 
 	void drawUIPlayerBuffSprite(ITEM_EFFECT effect);
 
+	int render_minimap_counter = 1000;
+
 private:
 	// Internal drawing functions for each entity type
 	void drawGridLine(Entity entity, const mat3& projection);
@@ -178,7 +180,7 @@ private:
 	void drawUIAmmoCount();
 	void drawFireCount();
 	void drawText(const std::string& text, vec2 pos, vec2 charSize);
-	void drawMiniMap(int levelIndex, std::string biome);
+	void drawMiniMap(int levelIndex, std::string biome, int elapsed_ms);
 
 	// Window handle
 	GLFWwindow* window;

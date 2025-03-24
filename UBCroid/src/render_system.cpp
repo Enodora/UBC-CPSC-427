@@ -325,7 +325,7 @@ void RenderSystem::drawToScreen()
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes,
-	int levelIndex, std::string biomeType)
+	int levelIndex, std::string biomeType, int elapsed_ms)
 {
 
 	// Getting size of window
@@ -430,7 +430,7 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 		drawUIPlayerBuffSprite(player.curr_effect);
 	}
 
-	drawMiniMap(levelIndex, biomeType);
+	drawMiniMap(levelIndex, biomeType, elapsed_ms);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -872,7 +872,7 @@ void RenderSystem::drawFireCount()
 // TODO - implement freetype text rendering
 void RenderSystem::drawText(const std::string& text, vec2 pos, vec2 charSize) { }
 
-void RenderSystem::drawMiniMap(int levelIndex, std::string biome)
+void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms)
 {
 	// 0,0 at bottom left
 	mat3 uiProjection
@@ -953,6 +953,14 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome)
 	std::vector<UIVertex> enemyDots;
 	std::vector<uint16_t> enemyDotIndices;
 	int dotIndex = 0;
+
+	render_minimap_counter += elapsed_ms;
+	// std::cout << "render_minimap_counter: " << render_minimap_counter << std::endl;
+	// render enemies every 2.5 sec to save performance
+	if (render_minimap_counter >= 2500) {
+		render_minimap_counter = 0;
+		return;
+	}
 
 	// Loop through all enemies
 	for (Entity enemy : registry.enemies.entities) {
