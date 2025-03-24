@@ -1962,13 +1962,13 @@ void WorldSystem::LoadLevel4(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-	createEnemy(
-		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "cyberpunk");
 	// TODO: Balance the game and determine the number of enemies
-	createEnemy(
-		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
-	createEnemy(
-		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	createHealthPack(vec2 { 200, 800 });
@@ -1976,6 +1976,7 @@ void WorldSystem::LoadLevel4(int player_health)
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
 }
 
+// Placeholder for now
 void WorldSystem::LoadLevel5(int player_health)
 {
 	WorldSystem::biome = "cyberpunk";
@@ -2028,13 +2029,13 @@ void WorldSystem::LoadLevel5(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-	createEnemy(
-		renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "cyberpunk");
 	// TODO: Balance the game and determine the number of enemies
-	createEnemy(
-		renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
-	createEnemy(
-		renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None);
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"cyberpunk");
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
