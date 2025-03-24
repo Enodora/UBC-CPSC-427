@@ -946,10 +946,6 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 	glUniform3f(glGetUniformLocation(uiProgram, "fcolor"), 1.0f, 1.0f, 1.0f);
 
 	float dotSize = 5.0f;
-	struct UIVertex {
-		vec3 position;
-		vec3 color;
-	};
 	std::vector<UIVertex> enemyDots;
 	std::vector<uint16_t> enemyDotIndices;
 	int dotIndex = 0;
