@@ -324,8 +324,8 @@ void RenderSystem::drawToScreen()
 
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
-void RenderSystem::draw(
-	std::vector<vec2> env_positions, std::vector<vec2> env_sizes, int levelIndex)
+void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes,
+	int levelIndex, std::string biomeType)
 {
 
 	// Getting size of window
@@ -430,7 +430,7 @@ void RenderSystem::draw(
 		drawUIPlayerBuffSprite(player.curr_effect);
 	}
 
-	// drawMiniMap(levelIndex);
+	drawMiniMap(levelIndex, biomeType);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -872,14 +872,14 @@ void RenderSystem::drawFireCount()
 // TODO - implement freetype text rendering
 void RenderSystem::drawText(const std::string& text, vec2 pos, vec2 charSize) { }
 
-void RenderSystem::drawMiniMap(int levelIndex)
+void RenderSystem::drawMiniMap(int levelIndex, std::string biome)
 {
 	// 0,0 at bottom left
 	mat3 uiProjection
 		= { { 2.0f / WINDOW_WIDTH_PX, 0, 0 }, { 0, 2.0f / WINDOW_HEIGHT_PX, 0 }, { -1, -1, 1 } };
 
-	float miniMapWidth = 300.0f;
-	float miniMapHeight = 180.0f;
+	float miniMapWidth = WINDOW_WIDTH_PX / 5;
+	float miniMapHeight = WINDOW_HEIGHT_PX / 5;
 
 	float posX = 0 + 150 + 20;
 	float posY = WINDOW_HEIGHT_PX;
@@ -896,12 +896,20 @@ void RenderSystem::drawMiniMap(int levelIndex)
 	glUniformMatrix3fv(
 		glGetUniformLocation(shader, "transform"), 1, GL_FALSE, (float*)&transform.mat);
 	GLuint minimapTexture;
-	if (levelIndex == 1) {
+	// std::cout << "biome: " << biome << std::endl;
+	// std::cout << "levelIndex: " << levelIndex << std::endl;
+	if (levelIndex == 1 && biome == "cyberpunk") {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
+	} else if (levelIndex == 1 && biome == "desert") {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_DESERT_MAP];
+	} else if (levelIndex == 1 && biome == "ocean") {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_UNDERWATER_MAP];
 	} else if (levelIndex == 2) {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TWO_MAP];
+	} else if (levelIndex == 3) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_THREE_MAP];
 	} else if (levelIndex == 4) {
-		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TWO_MAP];
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_FOUR_MAP];
 	} else {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
 	}
@@ -927,4 +935,75 @@ void RenderSystem::drawMiniMap(int levelIndex)
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 	glBindTexture(GL_TEXTURE_2D, 0);
+
+	GLuint uiProgram = effects[(int)EFFECT_ASSET_ID::EGG];
+	glUseProgram(uiProgram);
+	glUniformMatrix3fv(
+		glGetUniformLocation(uiProgram, "projection"), 1, GL_FALSE, (float*)&uiProjection);
+	mat3 identity = { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f } };
+	glUniformMatrix3fv(
+		glGetUniformLocation(uiProgram, "transform"), 1, GL_FALSE, (float*)&identity);
+	glUniform3f(glGetUniformLocation(uiProgram, "fcolor"), 1.0f, 1.0f, 1.0f);
+
+	float dotSize = 5.0f;
+	struct UIVertex {
+		vec3 position;
+		vec3 color;
+	};
+	std::vector<UIVertex> enemyDots;
+	std::vector<uint16_t> enemyDotIndices;
+	int dotIndex = 0;
+
+	// Loop through all enemies
+	for (Entity enemy : registry.enemies.entities) {
+		Motion& enemyMotion = registry.motions.get(enemy);
+		vec2 enemyPos = enemyMotion.position;
+		Enemy& enemyData = registry.enemies.get(enemy);
+		if (enemyData.biome != biome) {
+			continue;
+		}
+
+		float dotX = (posX - 150) + (enemyPos.x / (float)WINDOW_WIDTH_PX) * miniMapWidth;
+		float dotY
+			= (posY - miniMapHeight + 90) + (enemyPos.y / (float)WINDOW_HEIGHT_PX) * -miniMapHeight;
+
+		enemyDots.push_back({ vec3(dotX - dotSize / 2, dotY - dotSize / 2, 0), vec3(1, 0, 0) });
+		enemyDots.push_back({ vec3(dotX + dotSize / 2, dotY - dotSize / 2, 0), vec3(1, 0, 0) });
+		enemyDots.push_back({ vec3(dotX + dotSize / 2, dotY + dotSize / 2, 0), vec3(1, 0, 0) });
+		enemyDots.push_back({ vec3(dotX - dotSize / 2, dotY + dotSize / 2, 0), vec3(1, 0, 0) });
+
+		enemyDotIndices.push_back(dotIndex + 0);
+		enemyDotIndices.push_back(dotIndex + 1);
+		enemyDotIndices.push_back(dotIndex + 2);
+		enemyDotIndices.push_back(dotIndex + 2);
+		enemyDotIndices.push_back(dotIndex + 3);
+		enemyDotIndices.push_back(dotIndex + 0);
+		dotIndex += 4;
+	}
+
+	if (!enemyDots.empty()) {
+		GLuint dotVBO, dotIBO;
+		glGenBuffers(1, &dotVBO);
+		glBindBuffer(GL_ARRAY_BUFFER, dotVBO);
+		glBufferData(
+			GL_ARRAY_BUFFER, enemyDots.size() * sizeof(UIVertex), enemyDots.data(), GL_STATIC_DRAW);
+
+		glGenBuffers(1, &dotIBO);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, dotIBO);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, enemyDotIndices.size() * sizeof(uint16_t),
+			enemyDotIndices.data(), GL_STATIC_DRAW);
+
+		GLint posLoc2 = glGetAttribLocation(uiProgram, "in_position");
+		GLint colLoc2 = glGetAttribLocation(uiProgram, "in_color");
+		glEnableVertexAttribArray(posLoc2);
+		glVertexAttribPointer(posLoc2, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+		glEnableVertexAttribArray(colLoc2);
+		glVertexAttribPointer(
+			colLoc2, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+		glDrawElements(GL_TRIANGLES, enemyDotIndices.size(), GL_UNSIGNED_SHORT, 0);
+
+		glDeleteBuffers(1, &dotVBO);
+		glDeleteBuffers(1, &dotIBO);
+	}
 }

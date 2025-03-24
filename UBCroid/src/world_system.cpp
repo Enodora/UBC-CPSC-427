@@ -574,7 +574,6 @@ void WorldSystem::restart_game()
 	createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
 	createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
 	LoadLevel1();
-	// LoadLevel4(100);
 }
 
 // Compute collisions between entities
@@ -1700,7 +1699,7 @@ void WorldSystem::LoadLevel1()
 		ENEMY_TYPE::Melee, "desert");
 
 	createItem(vec2 { 270, 180 });
-	// createItem(vec2 { 270, 870 });
+	createItem(vec2 { 600, 800 });
 	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
 
 	// Spawn Player
