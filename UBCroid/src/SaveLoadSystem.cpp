@@ -5,8 +5,8 @@
 #include <json.hpp>
 #include <string>
 #ifdef _WIN32
-#include <io.h>
 #include <direct.h>
+#include <io.h>
 #else
 #include <sys/stat.h>
 #endif
@@ -50,6 +50,11 @@ bool SaveLoadSystem::saveState(const std::string& /*filename*/, const WorldSyste
 		= { WorldSystem::playerPosCyberpunk.x, WorldSystem::playerPosCyberpunk.y };
 	j["playerPosOcean"] = { WorldSystem::playerPosOcean.x, WorldSystem::playerPosOcean.y };
 	j["playerPosDesert"] = { WorldSystem::playerPosDesert.x, WorldSystem::playerPosDesert.y };
+	j["loadedSave"] = world.loadedSave;
+	j["isGameOver"] = world.isGameOver;
+	j["biomes"] = WorldSystem::biomes;
+	j["spawnTimer"] = world.spawnTimer;
+	j["accumulated_ms"] = world.accumulated_ms; // Save accumulated_ms for FPS
 
 	j["env_positions"] = json::array();
 	for (const auto& pos : world.env_positions)
@@ -93,6 +98,11 @@ bool SaveLoadSystem::saveState(const std::string& /*filename*/, const WorldSyste
 		p["invincibility_timer"] = player.invincibility_timer;
 		p["visible"] = player.visible;
 		p["ammo"] = player.ammo;
+		p["item_timer"] = player.item_timer;
+		p["curr_effect"] = static_cast<int>(player.curr_effect);
+		p["attackDamage"] = player.attackDamage;
+		p["curr_speed"] = player.curr_speed;
+		p["reloadCooldown"] = player.reloadCooldown;
 		j["players"].push_back(p);
 	}
 
@@ -110,6 +120,7 @@ bool SaveLoadSystem::saveState(const std::string& /*filename*/, const WorldSyste
 		e["type"] = static_cast<int>(enemy.type);
 		e["state"] = static_cast<int>(enemy.state);
 		e["is_boss"] = enemy.is_boss;
+		e["biome"] = enemy.biome; // Save the enemy's biome
 		j["enemies"].push_back(e);
 	}
 
@@ -178,6 +189,40 @@ bool SaveLoadSystem::saveState(const std::string& /*filename*/, const WorldSyste
 		j["bosses"].push_back(b);
 	}
 
+	// Environment component
+	j["environments"] = json::array();
+	for (size_t i = 0; i < registry.environments.entities.size(); i++) {
+		json env;
+		env["entity"] = (unsigned int)registry.environments.entities[i];
+		j["environments"].push_back(env);
+	}
+
+	// GoalDoor component
+	j["goalDoors"] = json::array();
+	for (size_t i = 0; i < registry.goalDoors.entities.size(); i++) {
+		json door;
+		door["entity"] = (unsigned int)registry.goalDoors.entities[i];
+		j["goalDoors"].push_back(door);
+	}
+
+	// Bubble component
+	j["bubbles"] = json::array();
+	for (size_t i = 0; i < registry.bubbles.entities.size(); i++) {
+		json bubble;
+		bubble["entity"] = (unsigned int)registry.bubbles.entities[i];
+		const Bubble& b = registry.bubbles.components[i];
+		bubble["lifetime"] = b.lifetime;
+		j["bubbles"].push_back(bubble);
+	}
+
+	// Background component
+	j["backgrounds"] = json::array();
+	for (size_t i = 0; i < registry.background.entities.size(); i++) {
+		json bg;
+		bg["entity"] = (unsigned int)registry.background.entities[i];
+		j["backgrounds"].push_back(bg);
+	}
+
 	// Saving RenderRequest component
 	j["renderRequests"] = json::array();
 	for (size_t i = 0; i < registry.renderRequests.entities.size(); i++) {
@@ -219,6 +264,14 @@ bool SaveLoadSystem::loadState(const std::string& /*filename*/, WorldSystem& wor
 	WorldSystem::level = j["level"].get<int>();
 	WorldSystem::biome = j["biome"].get<std::string>();
 	WorldSystem::fire_count = j["fire_count"].get<int>();
+	world.isGameOver = j["isGameOver"].get<bool>();
+	world.spawnTimer = j["spawnTimer"].get<float>();
+	world.accumulated_ms = j["accumulated_ms"].get<float>(); // Load accumulated_ms for FPS
+
+	// Restore biomes array
+	WorldSystem::biomes.clear();
+	for (const auto& biome : j["biomes"])
+		WorldSystem::biomes.push_back(biome.get<std::string>());
 
 	{
 		auto pos = j["playerPosCyberpunk"];
@@ -279,6 +332,11 @@ bool SaveLoadSystem::loadState(const std::string& /*filename*/, WorldSystem& wor
 		player.invincibility_timer = p["invincibility_timer"].get<float>();
 		player.visible = p["visible"].get<bool>();
 		player.ammo = p["ammo"].get<int>();
+		player.item_timer = p["item_timer"].get<float>();
+		player.curr_effect = static_cast<ITEM_EFFECT>(p["curr_effect"].get<int>());
+		player.attackDamage = p["attackDamage"].get<int>();
+		player.curr_speed = p["curr_speed"].get<float>();
+		player.reloadCooldown = p["reloadCooldown"].get<float>();
 		registry.players.insert(e, player);
 	}
 
@@ -295,6 +353,7 @@ bool SaveLoadSystem::loadState(const std::string& /*filename*/, WorldSystem& wor
 		enemy.type = static_cast<ENEMY_TYPE>(e_json["type"].get<int>());
 		enemy.state = static_cast<EnemyState>(e_json["state"].get<int>());
 		enemy.is_boss = e_json["is_boss"].get<bool>();
+		enemy.biome = e_json["biome"].get<std::string>(); // Load the enemy's biome
 		registry.enemies.insert(e, enemy);
 	}
 
@@ -357,6 +416,39 @@ bool SaveLoadSystem::loadState(const std::string& /*filename*/, WorldSystem& wor
 		e.m_id = b_json["entity"].get<unsigned int>();
 		Boss boss;
 		registry.bosses.insert(e, boss);
+	}
+
+	// Restore Environment component
+	for (auto& env_json : j["environments"]) {
+		Entity e;
+		e.m_id = env_json["entity"].get<unsigned int>();
+		Environment env;
+		registry.environments.insert(e, env);
+	}
+
+	// Restore GoalDoor component
+	for (auto& door_json : j["goalDoors"]) {
+		Entity e;
+		e.m_id = door_json["entity"].get<unsigned int>();
+		GoalDoor door;
+		registry.goalDoors.insert(e, door);
+	}
+
+	// Restore Bubble component
+	for (auto& bubble_json : j["bubbles"]) {
+		Entity e;
+		e.m_id = bubble_json["entity"].get<unsigned int>();
+		Bubble bubble;
+		bubble.lifetime = bubble_json["lifetime"].get<float>();
+		registry.bubbles.insert(e, bubble);
+	}
+
+	// Restore Background component
+	for (auto& bg_json : j["backgrounds"]) {
+		Entity e;
+		e.m_id = bg_json["entity"].get<unsigned int>();
+		Background bg;
+		registry.background.insert(e, bg);
 	}
 
 	// Restore RenderRequest component

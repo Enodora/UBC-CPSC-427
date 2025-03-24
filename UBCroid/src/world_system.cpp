@@ -531,6 +531,8 @@ bool WorldSystem::step()
 		registry.remove_all_components_of(extra_help_text);
 	}
 
+	accumulated_ms += elapsed_ms; // Make sure this is updating the class member
+
 	return true;
 }
 
@@ -555,7 +557,7 @@ void WorldSystem::restart_game()
 	registry.list_all_components();
 
 	points = 0;
-	accumulated_ms = 0.f;
+	accumulated_ms = 0.f; // Reset accumulated time
 
 	// Remove all entities that we created
 	while (registry.motions.entities.size() > 0)

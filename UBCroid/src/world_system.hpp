@@ -97,6 +97,7 @@ private:
 
 	// Number of invaders stopped by the enemies, displayed in the window title
 	unsigned int points;
+	float accumulated_ms = 0.f; // Make this a class member so it can be saved
 
 	bool isGameOver = false;
 	int part = 1;
