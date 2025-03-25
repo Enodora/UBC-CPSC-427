@@ -302,8 +302,9 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 					// 	static_cast<float>(WINDOW_HEIGHT_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y));
 				
 					// std::cout << "Clamped Position: (" << motion_i.position.x << ", " << motion_i.position.y << ")\n";
+				} else if (registry.projectiles.has(entity_i)) {
+					registry.remove_all_components_of(entity_i);
 				}
-				
 
 					// bubble env collision will cause bubble to be deleted
 				 else if (registry.bubbles.has(entity_i)) {
