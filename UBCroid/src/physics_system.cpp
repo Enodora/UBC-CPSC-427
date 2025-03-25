@@ -155,6 +155,13 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 				}
 				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
 				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
+				motion.position.x = std::clamp(motion.position.x, 
+					static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.x), 
+					static_cast<float>(WINDOW_WIDTH_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*0.5 +  motion.scale.x));
+			
+				motion.position.y = std::clamp(motion.position.y, 
+					static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.y), 
+					static_cast<float>(WINDOW_HEIGHT_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.y));
 			}
 		} else if (registry.players.has(currentEntity)) {
 			if (WorldSystem::tutorial) {
@@ -268,24 +275,38 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 					Enemy enemies = registry.enemies.get(entity_i);
 					if (overlap.x < overlap.y) {
 						if (motion_i.position.x < env_position[0]) {
-							// motion_i.position.x += overlap.x;
+						
+							motion_i.position.x -= overlap.x;
 						} else {
-							// motion_i.position.x -= overlap.x;
+							motion_i.position.x += overlap.x;
+						
 						}
 						motion_i.velocity.x = 0;
 					} else {
 						if (motion_i.position.y < env_position[1]) {
 							motion_i.position.y -= overlap.y;
+							
 						} else {
 							motion_i.position.y += overlap.y;
+							
 						}
 						motion_i.velocity.y = 0;
 					}
-				} else if (registry.projectiles.has(entity_i)) {
-					registry.remove_all_components_of(entity_i);
+				
+					// motion_i.position.x = std::clamp(motion_i.position.x, 
+					// 	static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.x), 
+					// 	static_cast<float>(WINDOW_WIDTH_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*2 +  motion_i.scale.x));
+				
+					// motion_i.position.y = std::clamp(motion_i.position.y, 
+					// 	static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y), 
+					// 	static_cast<float>(WINDOW_HEIGHT_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y));
+				
+					// std::cout << "Clamped Position: (" << motion_i.position.x << ", " << motion_i.position.y << ")\n";
+				}
+				
 
 					// bubble env collision will cause bubble to be deleted
-				} else if (registry.bubbles.has(entity_i)) {
+				 else if (registry.bubbles.has(entity_i)) {
 					registry.remove_all_components_of(entity_i);
 				}
 			}
