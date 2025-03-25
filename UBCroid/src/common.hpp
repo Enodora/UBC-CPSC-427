@@ -77,7 +77,7 @@ const int PLAYER_VELOCITY = 175;
 const float PLAYER_JUMP_TIMER_SEC = 0.2f;
 const vec2 PLAYER_STARTING_POS = vec2 { 100, 700 };
 const float PLAYER_JUMP_VELOCITY = 100.0f;
-const float PLAYER_HEALTH = 200.0f;
+const float PLAYER_HEALTH = 300.0f;
 
 const float ITEM_MOVEMENT_RANGE = 10.f;
 
