@@ -348,7 +348,7 @@ bool WorldSystem::step()
 	// decision tree
 	const float SHOOTING_COOLDOWN = 1.0f;
 	const float ENEMY_SHOOT_RANGE = 300.0f;
-	const float ENEMY_BULLET_SPEED = 400.0f;
+	const float ENEMY_BULLET_SPEED = 250.0f;
 
 	for (Entity enemyEntity : registry.enemies.entities) {
 		Enemy& enemy = registry.enemies.get(enemyEntity);
