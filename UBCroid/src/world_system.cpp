@@ -451,8 +451,7 @@ bool WorldSystem::step()
 
 	// Updating window title with points
 	std::stringstream title_ss;
-	title_ss << "Points: " << points << " - Time: " << minutes << "m " << seconds << "s"
-			 << " - FPS: " << static_cast<int>(fps);
+	title_ss << "Points: " << points << " - FPS: " << static_cast<int>(fps);
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
