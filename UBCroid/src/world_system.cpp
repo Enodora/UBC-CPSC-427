@@ -249,7 +249,7 @@ bool WorldSystem::step()
 {
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
 		// return tru
 	}
@@ -1096,7 +1096,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 4;
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
 		}
 		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = -player.curr_speed;
@@ -1123,7 +1123,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 3;
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
 		}
 		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 		motion.velocity.x = player.curr_speed;
@@ -1145,7 +1145,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 2;
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
 		}
 
 		if (motion.velocity.y > 6) {
@@ -1259,7 +1259,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 7;
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::BIOMES, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::BIOMES, { 300, 100 });
 		}
 		if (!registry.players.entities.empty()) {
 			Entity playerEntity = registry.players.entities[0];
@@ -1302,21 +1302,21 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 6;
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
 		} else if (tutorial && part == 7) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 
 			part = 8;
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
 		} else if (tutorial && part == 8) {
 
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 9;
 			ChangeBiome("ocean");
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
 		} else if (tutorial && part == 9) {
 
 			Entity textbox = registry.textBox.entities[0];
@@ -1329,7 +1329,7 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 			registry.remove_all_components_of(textbox);
 			part = 11;
 			ChangeBiome("cyberpunk");
-			createText(renderer, { 450, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
 		} else if (tutorial && part == 11) {
 
 			Entity textbox = registry.textBox.entities[0];
