@@ -268,9 +268,9 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 					Enemy enemies = registry.enemies.get(entity_i);
 					if (overlap.x < overlap.y) {
 						if (motion_i.position.x < env_position[0]) {
-							motion_i.position.x -= overlap.x;
+							// motion_i.position.x += overlap.x;
 						} else {
-							motion_i.position.x += overlap.x;
+							// motion_i.position.x -= overlap.x;
 						}
 						motion_i.velocity.x = 0;
 					} else {
