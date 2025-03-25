@@ -1077,7 +1077,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		close_window();
 	}
 
-	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
+	if (action == GLFW_RELEASE && key == GLFW_KEY_P) {
 		int w, h;
 		glfwGetWindowSize(window, &w, &h);
 		restart_game();
@@ -1252,8 +1252,8 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 	}
 
-	// E key
-	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
+	// R key Reload
+	if (action == GLFW_PRESS && key == GLFW_KEY_R) {
 		if (tutorial && part == 6) {
 			std::cout << "reloaded" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
