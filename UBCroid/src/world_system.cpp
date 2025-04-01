@@ -251,7 +251,11 @@ bool WorldSystem::step()
 		if (registry.textBox.size() == 0 && part == 1) {
 			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
-		// return tru
+		if (registry.textBox.size() == 0 && part == 13 ) {
+
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::KEYS, { 300, 100 });
+			part = 14;
+		}
 	}
 	if (isGameOver) {
 		if (!registry.screenStates.components.empty()) { // Ensure there's a screen state
@@ -266,7 +270,7 @@ bool WorldSystem::step()
 	if (WorldSystem::biome == "desert") {
 		fireCountTimer += elapsed_ms / 1000.f;
 
-		if (fireCountTimer >= 3.0f) {
+		if (fireCountTimer >= 3.0f && !( tutorial&& WorldSystem::level == 2) ) {
 			WorldSystem::fire_count = std::min(WorldSystem::fire_count + 1, 5);
 			fireCountTimer = 0.f;
 		}
@@ -488,10 +492,17 @@ bool WorldSystem::step()
 		cameraPos = vec2(camX, camY);
 	}
 
-	if (tutorial && part == 5) {
+	if (tutorial && part == 11) {
 		renderer->setCamera({ 1200, 200 }, zoom);
 		return true;
+	}if (tutorial && part == 10) {
+		renderer->setCamera({ 700, 700 }, zoom);
+		return true;
 	}
+	// if (tutorial && part == 6) {
+	// 	renderer->setCamera({ 1200, 200 }, zoom);
+	// 	return true;
+	// }
 
 	// reload cooldown
 	if (!registry.players.entities.empty()) {
@@ -901,6 +912,7 @@ void WorldSystem::handle_collisions()
 						case 2:
 							if (WorldSystem::biomes.empty()) {
 								std::cout << "ran empty" << std::endl;
+								WorldSystem::tutorial = true;
 								WorldSystem::level = 2;
 								keyCounter = 0;
 								LoadLevel2(player_health);
@@ -987,6 +999,7 @@ void WorldSystem::handle_collisions()
 							std::cout << std::endl;
 							if (WorldSystem::biomes.empty()) {
 								std::cout << "ran empty" << std::endl;
+								WorldSystem::tutorial = true;
 								WorldSystem::level = 2;
 								keyCounter = 0;
 								LoadLevel2(player_health);
@@ -1088,6 +1101,19 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	if (isGameOver) {
 		return;
 	}
+
+		// k key for saving game state
+		if (action == GLFW_PRESS && key == GLFW_KEY_K) {
+			SaveLoadSystem saveLoad;
+			if (saveLoad.saveState("savegame.json", *this)) {
+				std::cout << "save" << std::endl;
+			} else {
+				std::cerr << "failed to save" << std::endl;
+			}
+		}
+
+
+if(!(tutorial && WorldSystem::level == 2)){
 	// A Key
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A) {
 		if (tutorial && part == 3) {
@@ -1103,16 +1129,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
 			motion.velocity.x = 0;
-	}
-
-	// k key for saving game state
-	if (action == GLFW_PRESS && key == GLFW_KEY_K) {
-		SaveLoadSystem saveLoad;
-		if (saveLoad.saveState("savegame.json", *this)) {
-			std::cout << "save" << std::endl;
-		} else {
-			std::cerr << "failed to save" << std::endl;
-		}
 	}
 
 	// D Key
@@ -1209,17 +1225,71 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (glfwGetKey(window, GLFW_KEY_W) != GLFW_PRESS)
 			motion.velocity.y = 0;
 	}
-
+}
 	// Space Key
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		std::cout << "[DEBUG] Space key pressed" << std::endl;
-		if (tutorial && part == 4) {
-			std::cout << "left" << std::endl;
+		if(tutorial){
+		if (part == 11) {
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 12;
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+		}else if (part == 4) {
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
 			part = 5;
-			createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 50 });
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
+		} else if (part == 6) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+
+			part = 7;
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
+		} else if (part == 7) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 8;
+			ChangeBiome("ocean");
+			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
+		} else if ( part == 8) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 9;
+			ChangeBiome("desert");
+			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
+		} else if (part == 9) {
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 10;
+			ChangeBiome("cyberpunk");
+			createText(renderer, { 800, 770 }, TEXTURE_ASSET_ID::BUFF, { 300, 100 });
+		} else if (part == 10) {
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 11;
+			createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 100 });
 		}
+		else if (part == 12) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 13;
+			tutorial = false;
+			restart_game();
+		}
+		else if (part == 14 ) {
+
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			tutorial = false;
+			part = 15;
+		}
+		return;
+	}
 
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];
@@ -1253,11 +1323,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	// R key Reload
 	if (action == GLFW_PRESS && key == GLFW_KEY_R) {
-		if (tutorial && part == 6) {
+		if (tutorial && part == 5) {
 			std::cout << "reloaded" << std::endl;
 			Entity textbox = registry.textBox.entities[0];
 			registry.remove_all_components_of(textbox);
-			part = 7;
+			part = 6;
 			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::BIOMES, { 300, 100 });
 		}
 		if (!registry.players.entities.empty()) {
@@ -1297,46 +1367,6 @@ void WorldSystem::on_mouse_button_pressed(int button, int action, int mods)
 	if (action == GLFW_PRESS) {
 		int tile_x = (int)(mouse_pos_x / GRID_CELL_WIDTH_PX);
 		int tile_y = (int)(mouse_pos_y / GRID_CELL_HEIGHT_PX);
-		if (tutorial && part == 5) {
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 6;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
-		} else if (tutorial && part == 7) {
-
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-
-			part = 8;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
-		} else if (tutorial && part == 8) {
-
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 9;
-			ChangeBiome("ocean");
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
-		} else if (tutorial && part == 9) {
-
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 10;
-			ChangeBiome("desert");
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
-		} else if (tutorial && part == 10) {
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 11;
-			ChangeBiome("cyberpunk");
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
-		} else if (tutorial && part == 11) {
-
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 0;
-			tutorial = false;
-			restart_game();
-		}
 	}
 }
 
