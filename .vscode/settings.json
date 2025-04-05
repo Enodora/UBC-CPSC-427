@@ -96,7 +96,7 @@
     "numeric": "cpp",
     "valarray": "cpp"
   },
-  "cmake.sourceDirectory": "/Users/jasonzhao/Code/cpsc427/team-10/UBCroid/ext/glm/test",
+  "cmake.sourceDirectory": "C:/Users/atsus/Desktop/CPSC 427/Project/team-10/UBCroid",
   "[c]": {
     "editor.defaultFormatter": "ms-vscode.cpptools",
     "editor.formatOnSave": true
