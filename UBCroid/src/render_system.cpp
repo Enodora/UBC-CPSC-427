@@ -1100,12 +1100,36 @@ void RenderSystem::drawIntroScreen()
 void RenderSystem::drawUIText(const std::string& text, float x, float y, float scale)
 {
 
-	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(WINDOW_WIDTH_PX), 
-									0.0f, static_cast<float>(WINDOW_HEIGHT_PX));
-	
-	glm::vec3 textColor(1.0f, 1.0f, 1.0f);
-	
-	glm::mat4 trans = glm::mat4(1.0f);
-	
-	renderText(text, x, y, scale, textColor, trans);
+    glBindVertexArray(m_font_VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    
+
+    glUseProgram(m_font_shaderProgram);
+    
+
+    glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(WINDOW_WIDTH_PX), 
+                                    0.0f, static_cast<float>(WINDOW_HEIGHT_PX));
+    
+
+    glm::mat4 trans = glm::mat4(1.0f);
+    
+    GLint projLoc = glGetUniformLocation(m_font_shaderProgram, "projection");
+    glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    
+    GLint transformLoc = glGetUniformLocation(m_font_shaderProgram, "transform");
+    glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(trans));
+    
+
+    glm::vec3 textColor(1.0f, 1.0f, 1.0f);
+    
+
+    renderText(text, x, y, scale, textColor, trans);
+    
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+    glUseProgram(0);
 }
