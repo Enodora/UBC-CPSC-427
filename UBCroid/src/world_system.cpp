@@ -1,7 +1,7 @@
 // Header
 #include "world_system.hpp"
-#include "world_init.hpp"
 #include "SaveLoadSystem.hpp"
+#include "world_init.hpp"
 
 // stlib
 #include "physics_system.hpp"
@@ -25,6 +25,7 @@ vec2 WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 int WorldSystem::fire_count = 0;
 bool WorldSystem::showIntroScreen = true;
+bool WorldSystem::showCharacterSelectScreen = false;
 
 Entity extra_help_text;
 
@@ -106,8 +107,7 @@ GLFWwindow* WorldSystem::create_window()
 	glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE); // GLFW 3.3+
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(
-		WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Intro Screen", nullptr, nullptr);
+	window = glfwCreateWindow(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Intro Screen", nullptr, nullptr);
 	if (window == nullptr) {
 		std::cerr << "ERROR: Failed to glfwCreateWindow in world_system.cpp" << std::endl;
 		return nullptr;
@@ -248,16 +248,16 @@ float randomFloat(float min, float max)
 // Update our game world
 bool WorldSystem::step()
 {
-	// Check if we're on the intro screen
-	if (showIntroScreen) {
+	// Check if we're on the intro or character selection screen
+	if (showIntroScreen || showCharacterSelectScreen) {
 		return true;
 	}
-	
+
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
 			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
 		}
-		if (registry.textBox.size() == 0 && part == 13 ) {
+		if (registry.textBox.size() == 0 && part == 13) {
 
 			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::KEYS, { 300, 100 });
 			part = 14;
@@ -276,7 +276,7 @@ bool WorldSystem::step()
 	if (WorldSystem::biome == "desert") {
 		fireCountTimer += elapsed_ms / 1000.f;
 
-		if (fireCountTimer >= 3.0f && !( tutorial&& WorldSystem::level == 2) ) {
+		if (fireCountTimer >= 3.0f && !(tutorial && WorldSystem::level == 2)) {
 			WorldSystem::fire_count = std::min(WorldSystem::fire_count + 1, 5);
 			fireCountTimer = 0.f;
 		}
@@ -501,7 +501,8 @@ bool WorldSystem::step()
 	if (tutorial && part == 11) {
 		renderer->setCamera({ 1200, 200 }, zoom);
 		return true;
-	}if (tutorial && part == 10) {
+	}
+	if (tutorial && part == 10) {
 		renderer->setCamera({ 700, 700 }, zoom);
 		return true;
 	}
@@ -569,6 +570,11 @@ void WorldSystem::restart_game()
 	fire_count = 0;
 	std::cout << "Restarting..." << std::endl;
 	isGameOver = false;
+
+	// Reset screen states
+	showIntroScreen = true;
+	showCharacterSelectScreen = false;
+
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
@@ -1092,11 +1098,34 @@ bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); 
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
 
-    if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
-        showIntroScreen = false;
-        restart_game();
-        return;
-    }
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		showIntroScreen = false;
+		showCharacterSelectScreen = true; // Go to character selection
+		return;
+	}
+
+	// Handle character selection
+	if (showCharacterSelectScreen && action == GLFW_PRESS) {
+		if (key == GLFW_KEY_0 || key == GLFW_KEY_KP_0) {
+			showCharacterSelectScreen = false;
+			while (!registry.players.entities.empty()) {
+				registry.remove_all_components_of(registry.players.entities.back());
+			}
+			Entity playerEntity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+			Player& player = registry.players.get(playerEntity);
+			player.gender = 0; // Male
+			return;
+		} else if (key == GLFW_KEY_1 || key == GLFW_KEY_KP_1) {
+			showCharacterSelectScreen = false;
+			while (!registry.players.entities.empty()) {
+				registry.remove_all_components_of(registry.players.entities.back());
+			}
+			Entity playerEntity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+			Player& player = registry.players.get(playerEntity);
+			player.gender = 1; // female
+			return;
+		}
+	}
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		close_window();
@@ -1104,7 +1133,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		showIntroScreen = false;
-		restart_game(); 
+		restart_game();
 		return;
 	}
 
@@ -1121,194 +1150,191 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		return;
 	}
 
-		// k key for saving game state
-		if (action == GLFW_PRESS && key == GLFW_KEY_K) {
-			SaveLoadSystem saveLoad;
-			if (saveLoad.saveState("savegame.json", *this)) {
-				std::cout << "save" << std::endl;
-			} else {
-				std::cerr << "failed to save" << std::endl;
-			}
-		}
-
-
-if(!(tutorial && WorldSystem::level == 2)){
-	// A Key
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A) {
-		if (tutorial && part == 3) {
-			std::cout << "left" << std::endl;
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 4;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
-		}
-		motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		motion.velocity.x = -player.curr_speed;
-	} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
-
-		if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
-			motion.velocity.x = 0;
-	}
-
-	// D Key
-	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D) {
-		if (tutorial && part == 2) {
-			std::cout << "right" << std::endl;
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 3;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
-		}
-		motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		motion.velocity.x = player.curr_speed;
-	} else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
-		if (glfwGetKey(window, GLFW_KEY_A) != GLFW_PRESS)
-			motion.velocity.x = 0;
-	}
-
-	// W Key
-	if (action == GLFW_PRESS && key == GLFW_KEY_W
-		&& (player.on_ground || WorldSystem::biome == "ocean")) {
-
-		playerEntity = registry.players.entities[0];
-		player = registry.players.get(playerEntity);
-		motion = registry.motions.get(playerEntity);
-		// Tutorial text handling (if applicable)
-		if (tutorial && part == 1) {
-			std::cout << "jumped" << std::endl;
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 2;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
-		}
-
-		if (motion.velocity.y > 6) {
-			return;
-		}
-
-		// if(WorldSystem::level == 1){
-		// 	ChangeBiome();
-		// }
-		// Determine left/right input
-		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
-		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
-		std::cout << "Jump Key Pressed" << std::endl;
-
-		// Apply vertical jump velocity based on biome
-		if (WorldSystem::biome == "ocean") {
-			motion.velocity.y = -PLAYER_VELOCITY;
+	// k key for saving game state
+	if (action == GLFW_PRESS && key == GLFW_KEY_K) {
+		SaveLoadSystem saveLoad;
+		if (saveLoad.saveState("savegame.json", *this)) {
+			std::cout << "save" << std::endl;
 		} else {
-			motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+			std::cerr << "failed to save" << std::endl;
+		}
+	}
+
+	if (!(tutorial && WorldSystem::level == 2)) {
+		// A Key
+		if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A) {
+			if (tutorial && part == 3) {
+				std::cout << "left" << std::endl;
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 4;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX4, { 300, 100 });
+			}
+			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+			motion.velocity.x = -player.curr_speed;
+		} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
+
+			if (glfwGetKey(window, GLFW_KEY_D) != GLFW_PRESS)
+				motion.velocity.x = 0;
+		}
+
+		// D Key
+		if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_D) {
+			if (tutorial && part == 2) {
+				std::cout << "right" << std::endl;
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 3;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX3, { 300, 100 });
+			}
+			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+			motion.velocity.x = player.curr_speed;
+		} else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
+			if (glfwGetKey(window, GLFW_KEY_A) != GLFW_PRESS)
+				motion.velocity.x = 0;
+		}
+
+		// W Key
+		if (action == GLFW_PRESS && key == GLFW_KEY_W
+			&& (player.on_ground || WorldSystem::biome == "ocean")) {
+
+			playerEntity = registry.players.entities[0];
+			player = registry.players.get(playerEntity);
+			motion = registry.motions.get(playerEntity);
+			// Tutorial text handling (if applicable)
+			if (tutorial && part == 1) {
+				std::cout << "jumped" << std::endl;
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 2;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX2, { 300, 100 });
+			}
+
+			if (motion.velocity.y > 6) {
+				return;
+			}
+
+			// if(WorldSystem::level == 1){
+			// 	ChangeBiome();
+			// }
+			// Determine left/right input
+			bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+			bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+			std::cout << "Jump Key Pressed" << std::endl;
+
+			// Apply vertical jump velocity based on biome
+			if (WorldSystem::biome == "ocean") {
+				motion.velocity.y = -PLAYER_VELOCITY;
+			} else {
+				motion.velocity.y = -PLAYER_JUMP_VELOCITY;
+				player.jump_timer = PLAYER_JUMP_TIMER_SEC;
+				player.on_ground = false;
+			}
+			if (!registry.background.entities.empty()) {
+				Entity backgroundEntity = registry.background.entities[0];
+				Motion& background_motion = registry.motions.get(backgroundEntity);
+				std::cout << "[DEBUG] Background Velocity: (" << background_motion.velocity.x
+						  << ", " << background_motion.velocity.y << ")" << std::endl;
+			}
+
+			// Apply horizontal movement and adjust scale based on directional input
+			if (isRightPressed) {
+				motion.velocity.x = PLAYER_VELOCITY;
+				motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+			} else if (isLeftPressed) {
+				// Note: Only the scale is changed when moving left
+				motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+			}
+		} else if (action == GLFW_RELEASE && key == GLFW_KEY_W && WorldSystem::biome == "ocean") {
+			if (glfwGetKey(window, GLFW_KEY_S) != GLFW_PRESS)
+				motion.velocity.y = 0;
+		}
+
+		if (action == GLFW_PRESS && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
+			Motion& p_motion = registry.motions.get(playerEntity);
+			bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+			bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
+			std::cout << "Jump Key Pressed" << std::endl;
+			motion.velocity.y = PLAYER_VELOCITY;
+
+			if (isRightPressed) {
+				motion.velocity.x = PLAYER_VELOCITY;
+				// motion.velocity.y = PLAYER_JUMP_VELOCITY;
+				motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+			} else if (isLeftPressed) {
+				// motion.velocity.y = PLAYER_JUMP_VELOCITY;
+				motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+			}
+
 			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 			player.on_ground = false;
+		} else if (action == GLFW_RELEASE && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
+			if (glfwGetKey(window, GLFW_KEY_W) != GLFW_PRESS)
+				motion.velocity.y = 0;
 		}
-		if (!registry.background.entities.empty()) {
-			Entity backgroundEntity = registry.background.entities[0];
-			Motion& background_motion = registry.motions.get(backgroundEntity);
-			std::cout << "[DEBUG] Background Velocity: (" << background_motion.velocity.x << ", "
-					  << background_motion.velocity.y << ")" << std::endl;
-		}
-
-		// Apply horizontal movement and adjust scale based on directional input
-		if (isRightPressed) {
-			motion.velocity.x = PLAYER_VELOCITY;
-			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		} else if (isLeftPressed) {
-			// Note: Only the scale is changed when moving left
-			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		}
-	} else if (action == GLFW_RELEASE && key == GLFW_KEY_W && WorldSystem::biome == "ocean") {
-		if (glfwGetKey(window, GLFW_KEY_S) != GLFW_PRESS)
-			motion.velocity.y = 0;
 	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
-		Motion& p_motion = registry.motions.get(playerEntity);
-		bool isRightPressed = (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
-		bool isLeftPressed = (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS);
-		std::cout << "Jump Key Pressed" << std::endl;
-		motion.velocity.y = PLAYER_VELOCITY;
-
-		if (isRightPressed) {
-			motion.velocity.x = PLAYER_VELOCITY;
-			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
-			motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		} else if (isLeftPressed) {
-			// motion.velocity.y = PLAYER_JUMP_VELOCITY;
-			motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-		}
-
-		player.jump_timer = PLAYER_JUMP_TIMER_SEC;
-		player.on_ground = false;
-	} else if (action == GLFW_RELEASE && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
-		if (glfwGetKey(window, GLFW_KEY_W) != GLFW_PRESS)
-			motion.velocity.y = 0;
-	}
-}
 	// Space Key
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		std::cout << "[DEBUG] Space key pressed" << std::endl;
-		if(tutorial){
-		if (part == 11) {
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 12;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
-		}else if (part == 4) {
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 5;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
-		} else if (part == 6) {
+		if (tutorial) {
+			if (part == 11) {
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 12;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX6, { 300, 100 });
+			} else if (part == 4) {
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 5;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
+			} else if (part == 6) {
 
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
 
-			part = 7;
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
-		} else if (part == 7) {
+				part = 7;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::CYBERPUNK, { 300, 100 });
+			} else if (part == 7) {
 
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 8;
-			ChangeBiome("ocean");
-			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
-		} else if ( part == 8) {
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 8;
+				ChangeBiome("ocean");
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::OCEAN, { 300, 100 });
+			} else if (part == 8) {
 
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 9;
-			ChangeBiome("desert");
-			createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
-		} else if (part == 9) {
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 10;
-			ChangeBiome("cyberpunk");
-			createText(renderer, { 800, 770 }, TEXTURE_ASSET_ID::BUFF, { 300, 100 });
-		} else if (part == 10) {
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 11;
-			createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 100 });
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 9;
+				ChangeBiome("desert");
+				createText(renderer, { 200, 700 }, TEXTURE_ASSET_ID::DESERT, { 300, 100 });
+			} else if (part == 9) {
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 10;
+				ChangeBiome("cyberpunk");
+				createText(renderer, { 800, 770 }, TEXTURE_ASSET_ID::BUFF, { 300, 100 });
+			} else if (part == 10) {
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 11;
+				createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 100 });
+			} else if (part == 12) {
+
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				part = 13;
+				tutorial = false;
+				restart_game();
+			} else if (part == 14) {
+
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
+				tutorial = false;
+				part = 15;
+			}
+			return;
 		}
-		else if (part == 12) {
-
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			part = 13;
-			tutorial = false;
-			restart_game();
-		}
-		else if (part == 14 ) {
-
-			Entity textbox = registry.textBox.entities[0];
-			registry.remove_all_components_of(textbox);
-			tutorial = false;
-			part = 15;
-		}
-		return;
-	}
 
 		if (!registry.players.entities.empty()) {
 			Entity player = registry.players.entities[0];

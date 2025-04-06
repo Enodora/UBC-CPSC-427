@@ -87,7 +87,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position, int player_health)
     player.on_ground = false;
     player.jump_timer = 0.f;
     player.reloadCooldown = 3.0f;
-    player.gender = 0; // default to male (0: Male, 1: Female), we can make a function for this later once we make a character setting screen
+    // player.gender = 0; // default to male (0: Male, 1: Female), we can make a function for this later once we make a character setting screen
 
     // Store a reference to the potentially re-used mesh object (the value is
     // stored in the resource cache)

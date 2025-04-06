@@ -45,6 +45,7 @@ public:
 	bool is_over() const;
 	static bool tutorial ; // Declare as static
 	static bool showIntroScreen;
+	static bool showCharacterSelectScreen;
 	static int level;
     static std::string biome;
     static std::vector<std::string> biomes;

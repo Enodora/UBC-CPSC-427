@@ -331,6 +331,11 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 		return;
 	}
 
+	if (WorldSystem::showCharacterSelectScreen) {
+        drawCharacterSelectScreen();
+        return;
+    }
+
 	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
 	gl_has_errors();
 
@@ -1101,6 +1106,46 @@ void RenderSystem::drawIntroScreen()
     
     glfwSwapBuffers(window);
     gl_has_errors();
+}
+
+void RenderSystem::drawCharacterSelectScreen()
+{
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+    glBindVertexArray(m_font_VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+    
+    glm::mat4 trans = glm::mat4(1.0f);
+    
+    // // Character Selection title - larger and centered
+    // renderText("Character Selection", 
+    //            WINDOW_WIDTH_PX/2 - 230.0f, 
+    //            WINDOW_HEIGHT_PX/2 - 150.0f, 
+    //            1.2f, 
+    //            glm::vec3(1.0f, 1.0f, 1.0f), 
+    //            trans);
+    
+    renderText("Press 0 : male character", 
+               WINDOW_WIDTH_PX/2 - 200.0f, 
+               WINDOW_HEIGHT_PX/2, 
+               0.7f, 
+               glm::vec3(1.0f, 1.0f, 1.0f), 
+               trans);
+    
+    renderText("Press 1 : female character", 
+               WINDOW_WIDTH_PX/2 - 200.0f, 
+               WINDOW_HEIGHT_PX/2 + 80.0f, 
+               0.7f, 
+               glm::vec3(1.0f, 1.0f, 1.0f), 
+               trans);
+    
+    glfwSwapBuffers(window);
 }
 
 
