@@ -79,39 +79,42 @@ Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 tr
 
 Entity createPlayer(RenderSystem* renderer, vec2 position, int player_health)
 {
-	auto entity = Entity();
+    auto entity = Entity();
 
-	// new player
-	Player& player = registry.players.emplace(entity);
-	player.health = player_health;
-	player.on_ground = false;
-	player.jump_timer = 0.f;
-	player.reloadCooldown = 3.0f;
+    // new player
+    Player& player = registry.players.emplace(entity);
+    player.health = player_health;
+    player.on_ground = false;
+    player.jump_timer = 0.f;
+    player.reloadCooldown = 3.0f;
+    player.gender = 0; // default to male (0: Male, 1: Female), we can make a function for this later once we make a character setting screen
 
-	// Store a reference to the potentially re-used mesh object (the value is
-	// stored in the resource cache)
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
+    // Store a reference to the potentially re-used mesh object (the value is
+    // stored in the resource cache)
+    Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+    registry.meshPtrs.emplace(entity, &mesh);
 
-	// Initialize the motion
-	auto& motion = registry.motions.emplace(entity);
-	motion.velocity = { 0.f, 0.f };
-	motion.position = position;
-	motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-	motion.angle = 0;
+    // Initialize the motion
+    auto& motion = registry.motions.emplace(entity);
+    motion.velocity = { 0.f, 0.f };
+    motion.position = position;
+    motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+    motion.angle = 0;
 
-	// Initialize the animation
-	auto& animation = registry.animations.emplace(entity);
+    // Initialize the animation
+    auto& animation = registry.animations.emplace(entity);
+    animation.frame = 0;
+    animation.acc = 0.0f;
+    
+    // set the initial animation type based on gender
+    animation.type = player.gender == 0 ? TEXTURE_ASSET_ID::MALE_RUN_1 : TEXTURE_ASSET_ID::PLAYER_RUN_1;
 
-	animation.frame = 0;
-	animation.acc = 0.0f;
-	// set the type of animation based on the invader type
-	animation.type = TEXTURE_ASSET_ID::PLAYER_RUN_1;
+    // set the initial texture based on gender
+    TEXTURE_ASSET_ID initialTexture = player.gender == 0 ? TEXTURE_ASSET_ID::MALE_RUN_1 : TEXTURE_ASSET_ID::PLAYER_RUN_1;
+    registry.renderRequests.insert(entity,
+        { initialTexture, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
 
-	registry.renderRequests.insert(entity,
-		{ TEXTURE_ASSET_ID::PLAYER_RUN_1, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
-
-	return entity;
+    return entity;
 }
 
 void removeTower(vec2 position)

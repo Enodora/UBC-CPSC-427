@@ -117,6 +117,20 @@ class RenderSystem {
 		textures_path("maps/level-water-map.png"),
 		textures_path("text/buffs.png"),
 		textures_path("text/keys.png"),
+		textures_path("player/men/Run1.png"),
+		textures_path("player/men/Run2.png"),
+		textures_path("player/men/Run3.png"),
+		textures_path("player/men/Run4.png"),
+		textures_path("player/men/Run5.png"),
+		textures_path("player/men/Run6.png"),
+		textures_path("player/men/Run7.png"),
+		textures_path("player/men/Idle1.png"),
+		textures_path("player/men/Idle2.png"),
+		textures_path("player/men/Idle3.png"),
+		textures_path("player/men/Jump1.png"),
+		textures_path("player/men/Jump2.png"),
+		textures_path("player/men/Jump3.png"),
+		textures_path("player/men/Shoot1.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
