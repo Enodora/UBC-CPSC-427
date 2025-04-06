@@ -247,7 +247,7 @@ enum class TEXTURE_ASSET_ID {
 	LEVEL_DESERT_MAP = LEVEL_THREE_MAP + 1,
 	LEVEL_UNDERWATER_MAP = LEVEL_DESERT_MAP + 1,
 	BUFF = LEVEL_UNDERWATER_MAP + 1,
-	KEYS = BUFF + 1, 
+	KEYS = BUFF + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -340,3 +340,11 @@ struct Bubble {
 };
 
 struct Background { };
+
+struct Character {
+	unsigned int TextureID;
+	glm::ivec2 Size;
+	glm::ivec2 Bearing;
+	unsigned int Advance;
+	char character;
+};
