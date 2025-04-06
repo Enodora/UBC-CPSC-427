@@ -1055,15 +1055,9 @@ void RenderSystem::drawIntroScreen()
     glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
     gl_has_errors();
     
-
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     gl_has_errors();
-
-
-    Entity titleEntity = Entity();
-    Entity instructionEntity = Entity();
-    
 
     Entity bgEntity = Entity();
     registry.renderRequests.insert(
@@ -1071,32 +1065,42 @@ void RenderSystem::drawIntroScreen()
         {TEXTURE_ASSET_ID::BACKGROUND, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE}
     );
     
-
     Motion& bgMotion = registry.motions.emplace(bgEntity);
     bgMotion.position = {WINDOW_WIDTH_PX/2, WINDOW_HEIGHT_PX/2};
     bgMotion.scale = {WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX};
     
     mat3 projection = createProjectionMatrix();
     
-
     drawTexturedMesh(bgEntity, projection);
     
-
     registry.remove_all_components_of(bgEntity);
-    registry.remove_all_components_of(titleEntity);
-    registry.remove_all_components_of(instructionEntity);
     
+    glUseProgram(m_font_shaderProgram);
+    gl_has_errors();
 
-	drawUIText("UBC Roid", WINDOW_WIDTH_PX/2 - 150, WINDOW_HEIGHT_PX/2 - 50, 3.0f);
-        
-    drawUIText("press space bar to start", WINDOW_WIDTH_PX/2 - 200, WINDOW_HEIGHT_PX/2 + 50, 1.5f);
+    glBindVertexArray(m_font_VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+    
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    // Draw to screen
+    std::cout << "Drawing intro screen text with font shader: " << m_font_shaderProgram << std::endl;
+    
+    drawUIText("UBC Roid", WINDOW_WIDTH_PX/2 - 150, WINDOW_HEIGHT_PX - (WINDOW_HEIGHT_PX/2 - 50), 3.0f);
+    drawUIText("press space bar to start", WINDOW_WIDTH_PX/2 - 200, WINDOW_HEIGHT_PX - (WINDOW_HEIGHT_PX/2 + 50), 1.5f);
+
     drawToScreen();
+    
+    glfwSwapBuffers(window);
     gl_has_errors();
 }
 
-// Helper method to safely draw UI text
+
 void RenderSystem::drawUIText(const std::string& text, float x, float y, float scale)
 {
 	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(WINDOW_WIDTH_PX), 
