@@ -1058,22 +1058,6 @@ void RenderSystem::drawIntroScreen()
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     gl_has_errors();
-
-    Entity bgEntity = Entity();
-    registry.renderRequests.insert(
-        bgEntity,
-        {TEXTURE_ASSET_ID::BACKGROUND, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE}
-    );
-    
-    Motion& bgMotion = registry.motions.emplace(bgEntity);
-    bgMotion.position = {WINDOW_WIDTH_PX/2, WINDOW_HEIGHT_PX/2};
-    bgMotion.scale = {WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX};
-    
-    mat3 projection = createProjectionMatrix();
-    
-    drawTexturedMesh(bgEntity, projection);
-    
-    registry.remove_all_components_of(bgEntity);
     
     glUseProgram(m_font_shaderProgram);
     gl_has_errors();
@@ -1086,13 +1070,32 @@ void RenderSystem::drawIntroScreen()
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
     
+
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-    std::cout << "Drawing intro screen text with font shader: " << m_font_shaderProgram << std::endl;
     
-    drawUIText("UBC Roid", WINDOW_WIDTH_PX/2 - 150, WINDOW_HEIGHT_PX - (WINDOW_HEIGHT_PX/2 - 50), 3.0f);
-    drawUIText("press space bar to start", WINDOW_WIDTH_PX/2 - 200, WINDOW_HEIGHT_PX - (WINDOW_HEIGHT_PX/2 + 50), 1.5f);
+    std::string titleText = "UBC Roid";
+
+    std::string promptText = "press space bar to start";
+    
+    float titleScale = 3.0f;
+
+    float promptScale = 1.5f;
+    
+    float charWidthTitle = 20.0f * titleScale;
+    float charWidthPrompt = 20.0f * promptScale;
+    
+    float titleWidth = titleText.length() * charWidthTitle;
+    float promptWidth = promptText.length() * charWidthPrompt;
+    
+    float titleX = (WINDOW_WIDTH_PX - titleWidth) / 2.0f;
+    float promptX = (WINDOW_WIDTH_PX - promptWidth) / 2.0f;
+    
+    float titleY = WINDOW_HEIGHT_PX * 0.6f;
+    float promptY = WINDOW_HEIGHT_PX * 0.4f;
+    
+    drawUIText(titleText, titleX, titleY, titleScale);
+    drawUIText(promptText, promptX, promptY, promptScale);
 
     drawToScreen();
     
