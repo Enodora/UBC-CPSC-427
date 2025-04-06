@@ -250,19 +250,19 @@ enum class TEXTURE_ASSET_ID {
 	KEYS = BUFF + 1, 
 
 	MALE_RUN_1 = KEYS + 1,
-    MALE_RUN_2 = MALE_RUN_1 + 1,
-    MALE_RUN_3 = MALE_RUN_2 + 1,
-    MALE_RUN_4 = MALE_RUN_3 + 1,
-    MALE_RUN_5 = MALE_RUN_4 + 1,
-    MALE_RUN_6 = MALE_RUN_5 + 1,
-    MALE_RUN_7 = MALE_RUN_6 + 1,
-    MALE_IDLE_1 = MALE_RUN_7 + 1,
-    MALE_IDLE_2 = MALE_IDLE_1 + 1,
-    MALE_IDLE_3 = MALE_IDLE_2 + 1,
-    MALE_JUMP_1 = MALE_IDLE_3 + 1,
-    MALE_JUMP_2 = MALE_JUMP_1 + 1,
-    MALE_JUMP_3 = MALE_JUMP_2 + 1,
-    MALE_SHOOT = MALE_JUMP_3 + 1,
+  MALE_RUN_2 = MALE_RUN_1 + 1,
+  MALE_RUN_3 = MALE_RUN_2 + 1,
+  MALE_RUN_4 = MALE_RUN_3 + 1,
+  MALE_RUN_5 = MALE_RUN_4 + 1,
+  MALE_RUN_6 = MALE_RUN_5 + 1,
+  MALE_RUN_7 = MALE_RUN_6 + 1,
+  MALE_IDLE_1 = MALE_RUN_7 + 1,
+  MALE_IDLE_2 = MALE_IDLE_1 + 1,
+  MALE_IDLE_3 = MALE_IDLE_2 + 1,
+  MALE_JUMP_1 = MALE_IDLE_3 + 1,
+  MALE_JUMP_2 = MALE_JUMP_1 + 1,
+  MALE_JUMP_3 = MALE_JUMP_2 + 1,
+  MALE_SHOOT = MALE_JUMP_3 + 1,
     
 	TEXTURE_COUNT
 };
@@ -356,3 +356,11 @@ struct Bubble {
 };
 
 struct Background { };
+
+struct Character {
+	unsigned int TextureID;
+	glm::ivec2 Size;
+	glm::ivec2 Bearing;
+	unsigned int Advance;
+	char character;
+};
