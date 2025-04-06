@@ -24,6 +24,7 @@ vec2 WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 int WorldSystem::fire_count = 0;
+bool WorldSystem::showIntroScreen = true;
 
 Entity extra_help_text;
 
@@ -106,7 +107,7 @@ GLFWwindow* WorldSystem::create_window()
 
 	// Create the main window (for rendering, keyboard, and mouse input)
 	window = glfwCreateWindow(
-		WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Towers vs Invaders Assignment", nullptr, nullptr);
+		WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Intro Screen", nullptr, nullptr);
 	if (window == nullptr) {
 		std::cerr << "ERROR: Failed to glfwCreateWindow in world_system.cpp" << std::endl;
 		return nullptr;
@@ -247,6 +248,11 @@ float randomFloat(float min, float max)
 // Update our game world
 bool WorldSystem::step()
 {
+	// Check if we're on the intro screen
+	if (showIntroScreen) {
+		return true;
+	}
+	
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
 			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
@@ -1085,8 +1091,21 @@ bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); 
 // on key callback
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
+
+    if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+        showIntroScreen = false;
+        restart_game();
+        return;
+    }
+
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		close_window();
+	}
+
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		showIntroScreen = false;
+		restart_game(); 
+		return;
 	}
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_P) {

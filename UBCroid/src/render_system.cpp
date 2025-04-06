@@ -1,4 +1,3 @@
-
 #include "world_system.hpp"
 #include <SDL.h>
 #include <glm/trigonometric.hpp>
@@ -327,6 +326,16 @@ void RenderSystem::drawToScreen()
 void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes,
 	int levelIndex, std::string biomeType, int elapsed_ms)
 {
+	if (WorldSystem::showIntroScreen) {
+		drawIntroScreen();
+		return;
+	}
+
+	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+	gl_has_errors();
+
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	// Getting size of window
 	int w, h;
@@ -354,6 +363,18 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 	gl_has_errors();
 
 	mat3 projection_2D = createProjectionMatrix();
+
+	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+	gl_has_errors();
+	
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	
+	if (WorldSystem::showIntroScreen) {
+		drawIntroScreen();
+		drawToScreen();
+		return;
+	}
 
 	// draw all entities with a render request to the frame buffer
 	// std::cout << "biome: " << WorldSystem::biome << std::endl;
@@ -478,7 +499,7 @@ mat3 RenderSystem::createProjectionMatrix()
 	float tx = 0;
 	float ty = 0;
 
-	mat3 proj = { { sx, 0.f, 0.f }, { 0.f, sy, 0.f }, { tx, ty, 1.f } };
+	mat3 proj = { { sx, 0.f, 0.f }, { 0, sy, 0.f }, { tx, ty, 1.f } };
 
 	// view
 	mat3 view
@@ -1027,4 +1048,64 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 		glDeleteBuffers(1, &dotVBO);
 		glDeleteBuffers(1, &dotIBO);
 	}
+}
+
+void RenderSystem::drawIntroScreen()
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+    gl_has_errors();
+    
+
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    gl_has_errors();
+
+
+    Entity titleEntity = Entity();
+    Entity instructionEntity = Entity();
+    
+
+    Entity bgEntity = Entity();
+    registry.renderRequests.insert(
+        bgEntity,
+        {TEXTURE_ASSET_ID::BACKGROUND, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE}
+    );
+    
+
+    Motion& bgMotion = registry.motions.emplace(bgEntity);
+    bgMotion.position = {WINDOW_WIDTH_PX/2, WINDOW_HEIGHT_PX/2};
+    bgMotion.scale = {WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX};
+    
+    mat3 projection = createProjectionMatrix();
+    
+
+    drawTexturedMesh(bgEntity, projection);
+    
+
+    registry.remove_all_components_of(bgEntity);
+    registry.remove_all_components_of(titleEntity);
+    registry.remove_all_components_of(instructionEntity);
+    
+
+	drawUIText("UBC Roid", WINDOW_WIDTH_PX/2 - 150, WINDOW_HEIGHT_PX/2 - 50, 3.0f);
+        
+    drawUIText("press space bar to start", WINDOW_WIDTH_PX/2 - 200, WINDOW_HEIGHT_PX/2 + 50, 1.5f);
+
+    // Draw to screen
+    drawToScreen();
+    gl_has_errors();
+}
+
+// Helper method to safely draw UI text
+void RenderSystem::drawUIText(const std::string& text, float x, float y, float scale)
+{
+
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(WINDOW_WIDTH_PX), 
+									0.0f, static_cast<float>(WINDOW_HEIGHT_PX));
+	
+	glm::vec3 textColor(1.0f, 1.0f, 1.0f);
+	
+	glm::mat4 trans = glm::mat4(1.0f);
+	
+	renderText(text, x, y, scale, textColor, trans);
 }
