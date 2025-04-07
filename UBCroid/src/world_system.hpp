@@ -86,7 +86,12 @@ private:
 	void LoadLevel3(int player_health);
 	void LoadLevel4(int player_health);
 	void LoadLevel5(int player_health);
-
+	void LoadLevel6(int player_health);
+	void LoadLevel7(int player_health);
+	void LoadLevel8(int player_health);
+	void LoadLevel9(int player_health);
+	void LoadLevel10(int player_health);
+	void LoadLevel11(int player_health);
 	// OpenGL window handle
 	GLFWwindow* window;
 

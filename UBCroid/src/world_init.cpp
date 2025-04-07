@@ -63,10 +63,13 @@ Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 tr
 
 	// Change appearance depending on ranged or melee type
 	TEXTURE_ASSET_ID sprite;
-	if (type == ENEMY_TYPE::Ranged) {
+	if(has_tracking == true){
+		sprite = TEXTURE_ASSET_ID::GHOST;
+	} 
+	else if (type == ENEMY_TYPE::Ranged) {
 		sprite = TEXTURE_ASSET_ID::Enemy;
 	} else {
-		sprite = TEXTURE_ASSET_ID::Enemy2;
+		sprite = TEXTURE_ASSET_ID::MELEE;
 	}
 
 	// create an (empty) Bug component to be able to refer to all bug
@@ -266,7 +269,7 @@ Entity createEnvironmentCell(vec2 gridPos, vec2 size)
 	return createEnvironment(centerPos, cellSize);
 }
 
-Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size)
+Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size, float angle)
 {
 	auto entity = Entity();
 
@@ -276,7 +279,7 @@ Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size)
 	motion.position = position;
 	motion.scale = size;
 	motion.velocity = vec2(0, 0);
-	motion.angle = 0.f;
+	motion.angle = angle;
 
 	registry.renderRequests.insert(entity,
 		{ TEXTURE_ASSET_ID::CYBERPUNK_DOOR, EFFECT_ASSET_ID::TEXTURED,

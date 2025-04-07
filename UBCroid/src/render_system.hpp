@@ -117,6 +117,8 @@ class RenderSystem {
 		textures_path("maps/level-water-map.png"),
 		textures_path("text/buffs.png"),
 		textures_path("text/keys.png"),
+		textures_path("enemy/alien-enemy-flying1.png"),
+		textures_path("enemy/ghost-halo-1.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

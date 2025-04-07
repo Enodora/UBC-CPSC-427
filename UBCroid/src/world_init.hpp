@@ -36,7 +36,7 @@ vec2 gridCellCenter(vec2 gridPos);
 ivec2 gridCoordFromPosition(const vec2& pos);
 Entity createEnvironment(vec2 pos, vec2 size);
 
-Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size);
+Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size, float angle= 0.f);
 
 Entity createBackground(RenderSystem* renderer, TEXTURE_ASSET_ID textureID);
 

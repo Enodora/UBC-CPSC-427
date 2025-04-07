@@ -936,7 +936,54 @@ void WorldSystem::handle_collisions()
 							if (WorldSystem::biomes.empty()) {
 								WorldSystem::level = 5;
 								keyCounter = 0;
-								// LoadLevel5(player_health);
+								LoadLevel6(player_health);
+								//restart_game();
+							}
+							break;
+						case 6:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 6;
+								keyCounter = 0;
+								LoadLevel7(player_health);
+								//restart_game();
+							}
+							break;
+						case 7:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 7;
+								keyCounter = 0;
+								LoadLevel8(player_health);
+								//restart_game();
+							}
+						case 8:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 8;
+								keyCounter = 0;
+								LoadLevel9(player_health);
+								//restart_game();
+							}
+							break;
+						case 9:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 9;
+								keyCounter = 0;
+								LoadLevel10(player_health);
+								//restart_game();
+							}
+							break;
+						case 10:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 10;
+								keyCounter = 0;
+								LoadLevel11(player_health);
+								//restart_game();
+							}
+							break;
+						case 11:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 1;
+								keyCounter = 0;
+								// LoadLevel11(player_health);
 								restart_game();
 							}
 							break;
@@ -994,6 +1041,8 @@ void WorldSystem::handle_collisions()
 						fireCountTimer = 0.f;
 						fireDamageTimer = 0.f;
 						WorldSystem::fire_count = 0;
+						while (!registry.goalDoors.entities.empty())
+							registry.remove_all_components_of(registry.goalDoors.entities.back());
 						switch (levelIndex) {
 						case 2:
 							std::cout << std::endl;
@@ -1023,8 +1072,8 @@ void WorldSystem::handle_collisions()
 							if (WorldSystem::biomes.empty()) {
 								WorldSystem::level = 5;
 								keyCounter = 0;
-								// LoadLevel5(player_health);
-								restart_game();
+								LoadLevel6(player_health);
+								
 							}
 							break;
 						default:
@@ -2152,4 +2201,851 @@ void WorldSystem::LoadLevel5(int player_health)
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
+}
+
+
+
+void WorldSystem::LoadLevel6(int player_health)
+{
+	WorldSystem::biome = "cyberpunk";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	// floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+	for (float x = startX; x <= 1300 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 21.5 });
+	}
+
+	// first floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX * 21.5; y >= 10 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 42, y });
+	}
+
+	// third floor floor
+	for (float x = 34.5 * ENV_BLOCK_WIDTH_PX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
+	}
+
+	for (float x = 10.5 * ENV_BLOCK_WIDTH_PX; x <= 16 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
+	}
+
+	// third floor wall
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 17.5; y >= 3 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 7.5 * ENV_BLOCK_WIDTH_PX, y });
+	}
+	// second floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX * 16.5; y >= 6 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 36.5, y });
+	}
+	// seconf floor ceiling
+	for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 36 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 16.5 });
+	}
+
+	// third floor jumps
+	for (float x = 11.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 13.5 });
+	}
+
+	for (float x = 17.5 * ENV_BLOCK_WIDTH_PX; x <= 24 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 10.5 });
+	}
+
+	for (float x = 24.5 * ENV_BLOCK_WIDTH_PX; x <= 30 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 4.5 });
+	}
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 48.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 21.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 25.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 19.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 15.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 43.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+
+		// second floor jumps
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 6.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 3.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 10.5 });
+		env_positions.push_back({ 4.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 6.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 38.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 15.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "cyberpunk");
+	
+
+
+
+	createHealthPack(vec2 { 200, 800 });
+	createGoalDoor(renderer, vec2 { 100, 750 }, vec2 { 100, 150 }, 180);
+	Entity player_entity = createPlayer(renderer, {1450, 100}, player_health);
+}
+
+
+
+
+void WorldSystem::LoadLevel7(int player_health)
+{
+	WorldSystem::biome = "desert";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 5.5f;
+	for (float x = startX; x <= 5.5 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+
+	startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+
+	
+	startY = ENV_BLOCK_WIDTH_PX * 10.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 6.5;
+	for (float x = startX; x <= 8.5 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	startY = ENV_BLOCK_WIDTH_PX * 15.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 1.5;
+	for (float x = startX; x <= 2.5 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	startY = ENV_BLOCK_WIDTH_PX * 18.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 3.5;
+	for (float x = startX; x <= 4.5 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	startY = ENV_BLOCK_WIDTH_PX * 18.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 8.5;
+	for (float x = startX; x <= 9 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	startY = ENV_BLOCK_WIDTH_PX * 20.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 13.5;
+	for (float x = startX; x <= 14 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+
+	startY = ENV_BLOCK_WIDTH_PX * 17.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 19.5;
+	for (float x = startX; x <= 20 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	
+	startY = ENV_BLOCK_WIDTH_PX * 20.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 23.5;
+	for (float x = startX; x <= 24 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+
+	startY = ENV_BLOCK_WIDTH_PX * 24.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 26.5;
+	for (float x = startX; x <= 27 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	startY = ENV_BLOCK_WIDTH_PX * 24.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 29.5;
+	for (float x = startX; x <= 30 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	startY = ENV_BLOCK_WIDTH_PX * 24.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 32.5;
+	for (float x = startX; x <= 33 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	startY = ENV_BLOCK_WIDTH_PX * 24.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 35.5;
+	for (float x = startX; x <= 36 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	startY = ENV_BLOCK_WIDTH_PX * 24.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 39.5;
+	for (float x = startX; x <= 40 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+	startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+	startX = ENV_BLOCK_WIDTH_PX * 46.5;
+	for (float x = startX; x <= 52 * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	// createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+	// 	ENEMY_TYPE::None, "desert");
+	// // TODO: Balance the game and determine the number of enemies
+	// createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 	"desert");
+	// createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 	"desert");
+
+	// 	createEnemy(renderer, vec2 { 1000, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+	// 		ENEMY_TYPE::None, "desert");
+	// 	// TODO: Balance the game and determine the number of enemies
+	// 	createEnemy(renderer, vec2 { 200, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 		"desert");
+	// 	createEnemy(renderer, vec2 { 300, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 		"desert");
+
+	createGoalDoor(renderer, vec2 { 1450, 750 }, vec2 { 100, 150 });
+
+	// createKey(vec2 { 1400, 300 });
+
+	// createKey(vec2 { 150, 100 });
+
+	// createKey(vec2 { 800, 250 });
+
+	// createHealthPack(vec2 { 200, 800 });
+
+	Entity player_entity = createPlayer(renderer, { 100, 100 }, player_health);
+
+}
+
+
+void WorldSystem::LoadLevel8(int player_health)
+{
+	WorldSystem::biome = "ocean";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	// floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+
+
+	// second floor wall
+	for (float y = ENV_BLOCK_WIDTH_PX * 26.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 36.5, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 29.5; y >= 3 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 26.5, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 26.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 16.5, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 29.5; y >= 3 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 10.5, y });
+	}
+
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 26.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 6.5, y });
+	}
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "ocean");
+	// TODO: Balance the game and determine the number of enemies
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"ocean");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"ocean");
+
+	createGoalDoor(renderer, vec2 { 100, 100 }, vec2 { 150, 100 }, 90);
+
+	createHealthPack(vec2 { 200, 800 });
+
+	Entity player_entity = createPlayer(renderer, {1450, 100}, player_health);
+}
+
+
+void WorldSystem::LoadLevel9(int player_health)
+{
+	WorldSystem::biome = "cyberpunk";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	// floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 29.5; y >= 5 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 36.5, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 26.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 29.5, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 29.5; y >= 6 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 16.5, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 26.5; y >= 0 * ENV_BLOCK_WIDTH_PX;
+		y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 10.5, y });
+	}
+
+	
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 48.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 21.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 25.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 19.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 15.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 43.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 48.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 11.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 45.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 9.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 44.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 7.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 40.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5 });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 28.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 21.5f });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 24.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5f });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 26.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 24.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 25.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 19.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 23.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 22.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 15.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 20.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 13.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 19.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 11.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 17.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 9.5f });
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 16.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 6.5f });
+	
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 36.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5f });
+	
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 35.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 23.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 34.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 20.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 33.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 32.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 14.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 31.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 11.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 30.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 29.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 33.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 28.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 9.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 8.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 23.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 7.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 20.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 6.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 5.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 14.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 4.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 11.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 3.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 2.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 15.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 14.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 23.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 15.0f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 20.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 13.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 17.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 14.0f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 14.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 12.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 11.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 13.0f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5f });
+
+env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+env_positions.push_back({ 11.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5f });
+
+
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "cyberpunk");
+	
+
+
+
+	createHealthPack(vec2 { 200, 800 });
+	createGoalDoor(renderer, vec2 { 100, 100 }, vec2 { 150, 100 }, 270);
+	Entity player_entity = createPlayer(renderer, {1450, 700}, player_health);
+}
+
+
+
+
+void WorldSystem::LoadLevel10(int player_health)
+{
+	WorldSystem::biome = "desert";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 3.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 26.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 9.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 24.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 15.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 22.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 21.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 20.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 27.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 18.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 33.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 16.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 39.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 14.5 });
+
+
+
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 21.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 27.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 10.5 });
+	env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+	env_positions.push_back({ 33.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 12.5 });
+
+	for (float x = 27.5 * ENV_BLOCK_WIDTH_PX; x <= 50 * ENV_BLOCK_WIDTH_PX;
+		x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 6.5 });
+	}
+
+	
+	
+	
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	// createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+	// 	ENEMY_TYPE::None, "desert");
+	// // TODO: Balance the game and determine the number of enemies
+	// createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 	"desert");
+	// createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 	"desert");
+
+	// 	createEnemy(renderer, vec2 { 1000, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+	// 		ENEMY_TYPE::None, "desert");
+	// 	// TODO: Balance the game and determine the number of enemies
+	// 	createEnemy(renderer, vec2 { 200, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 		"desert");
+	// 	createEnemy(renderer, vec2 { 300, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+	// 		"desert");
+
+	createGoalDoor(renderer, vec2 { 1455, 100 }, vec2 { 100, 150 });
+
+	// createKey(vec2 { 1400, 300 });
+
+	// createKey(vec2 { 150, 100 });
+
+	// createKey(vec2 { 800, 250 });
+
+	// createHealthPack(vec2 { 200, 800 });
+
+	Entity player_entity = createPlayer(renderer, { 100, 700 }, player_health);
+
+}
+
+
+void WorldSystem::LoadLevel11(int player_health)
+{
+	WorldSystem::biome = "ocean";
+	if (registry.background.entities.size() == 0) {
+		createBackground(renderer, TEXTURE_ASSET_ID::CYBERPUNK_BG2);
+		createBackground(renderer, TEXTURE_ASSET_ID::UNDERWATER_BG);
+		createBackground(renderer, TEXTURE_ASSET_ID::DESERT_BG);
+	}
+	env_positions.clear();
+	env_sizes.clear();
+	float startX = ENV_BLOCK_WIDTH_PX / 2;
+	float startY = ENV_BLOCK_WIDTH_PX * 29.5f;
+
+	// floor
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, startY });
+	}
+	// left wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ startX, y });
+	}
+
+	// ceiling
+	for (float x = startX; x <= 1500 / 30.0f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 0.5 });
+	}
+	// right wall
+	for (float y = startY; y >= 0 * ENV_BLOCK_WIDTH_PX; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 1500 / 30.0f * ENV_BLOCK_WIDTH_PX, y });
+	}
+
+	for (float y = ENV_BLOCK_WIDTH_PX * 29.5f; y >= ENV_BLOCK_WIDTH_PX * 20.5f; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 47.5f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+	for (float x = 47.5f * ENV_BLOCK_WIDTH_PX; x >= 40.5f * ENV_BLOCK_WIDTH_PX; x -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 20.5f });
+	}
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 20.5f; y >= ENV_BLOCK_WIDTH_PX * 14.5f; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 40.5f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+	for (float x = 40.5f * ENV_BLOCK_WIDTH_PX; x >= 35.5f * ENV_BLOCK_WIDTH_PX; x -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 14.5f });
+	}
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 14.5f; y >= ENV_BLOCK_WIDTH_PX * 8.5f; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 35.5f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+	for (float x = 35.5f * ENV_BLOCK_WIDTH_PX; x >= 30.5f * ENV_BLOCK_WIDTH_PX; x -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 8.5f });
+	}
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 8.5f; y >= ENV_BLOCK_WIDTH_PX * 5.5f; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 30.5f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+	for (float x = 30.5f * ENV_BLOCK_WIDTH_PX; x >= 3.5f * ENV_BLOCK_WIDTH_PX; x -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 5.5f });
+	}
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 5.5f; y <= ENV_BLOCK_WIDTH_PX * 14.5f; y += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 6.5f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+	for (float x = 6.5f * ENV_BLOCK_WIDTH_PX; x <= 15.5f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		if (x != 10.5f * ENV_BLOCK_WIDTH_PX && x != 11.5f * ENV_BLOCK_WIDTH_PX) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 14.5f });
+		}
+	}
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 14.5f; y <= ENV_BLOCK_WIDTH_PX * 23.5f; y += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		if (y != ENV_BLOCK_WIDTH_PX * 18.5f && y != ENV_BLOCK_WIDTH_PX * 19.5f) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ 15.5f * ENV_BLOCK_WIDTH_PX, y });
+		}
+	}
+	
+	for (float x = 15.5f * ENV_BLOCK_WIDTH_PX; x <= 24.5f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		if (x != 20.5f * ENV_BLOCK_WIDTH_PX && x != 21.5f * ENV_BLOCK_WIDTH_PX) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 23.5f });
+		}
+	}
+	
+	for (float y = ENV_BLOCK_WIDTH_PX * 29.5f; y >= ENV_BLOCK_WIDTH_PX * 8.5f; y -= ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ 24.5f * ENV_BLOCK_WIDTH_PX, y });
+	}
+	
+	for (float x = 18.5f * ENV_BLOCK_WIDTH_PX; x <= 24.5f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		if (x != 21.5f * ENV_BLOCK_WIDTH_PX && x != 22.5f * ENV_BLOCK_WIDTH_PX) {
+			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+			env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 14.5f });
+		}
+	}
+	
+	for (float x = 24.5f * ENV_BLOCK_WIDTH_PX; x <= 47.5f * ENV_BLOCK_WIDTH_PX; x += ENV_BLOCK_WIDTH_PX * 1.0f) {
+		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
+		env_positions.push_back({ x, ENV_BLOCK_WIDTH_PX * 26.5f });
+	}
+	
+
+
+	// for (float x = 7.5 * ENV_BLOCK_WIDTH_PX; x <= 10 * ENV_BLOCK_WIDTH_PX; x +=
+	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
+	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
+	// }
+	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
+		ENEMY_TYPE::None, "ocean");
+	// TODO: Balance the game and determine the number of enemies
+	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"ocean");
+	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
+		"ocean");
+
+	createGoalDoor(renderer, vec2 { 1300, 700 }, vec2 { 100, 150 });
+
+	createHealthPack(vec2 { 200, 800 });
+
+	Entity player_entity = createPlayer(renderer, {1450, 750}, player_health);
 }
