@@ -576,7 +576,7 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-	levelIndex = 5;
+	levelIndex = 1;
 	WorldSystem::biome = "cyberpunk";
 	WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };
 	WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
