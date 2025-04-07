@@ -21,7 +21,7 @@ uint manhattanDistance(const ivec2& a, const ivec2& b) { return abs(a.x - b.x) +
 int inflationCellsX = (int)ceil((INVADER_BB_WIDTH / 2.0f) / ENV_BLOCK_WIDTH_PX);
 int inflationCellsY = (int)ceil((INVADER_BB_HEIGHT / 2.0f) / ENV_BLOCK_HEIGHT_PX);
 
-int wallOffset = 12;
+int wallOffset = 14;
 
 // A* search routine that returns a path from start to goal.
 bool aStarSearch(const vector<vector<bool>>& walkable, const ivec2& start, const ivec2& goal,
