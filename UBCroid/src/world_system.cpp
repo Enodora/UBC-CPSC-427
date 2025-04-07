@@ -572,8 +572,8 @@ void WorldSystem::restart_game()
 	isGameOver = false;
 
 	// Reset screen states
-	showIntroScreen = true;
-	showCharacterSelectScreen = false;
+	// showIntroScreen = true;
+	// showCharacterSelectScreen = false;
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
