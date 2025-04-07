@@ -385,7 +385,6 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 		}
 	}
 
-	
 
 	drawEnvBlocks(env_positions, env_sizes, projection_2D);
 	// draw framebuffer to screen
@@ -443,6 +442,7 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 	glm::mat4 trans = glm::mat4(1.0f);
 	renderText("MiniMap", 75.0f, 600.0f, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), trans);
 	renderText("Health Bar", 75.0f, 830.0f, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), trans);
+
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
