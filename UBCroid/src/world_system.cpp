@@ -18,7 +18,7 @@
 
 // create the world
 // Reminder: turn on tutorial for submission
-bool WorldSystem::tutorial = false;
+bool WorldSystem::tutorial = true;
 int WorldSystem::level = 1;
 std::string WorldSystem::biome = "desert";
 std::vector<std::string> WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };

@@ -158,7 +158,7 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions, std::vector<v
 
 		if (!enemyData.cachedPath.empty() && enemyData.cachedPath.size() > 1) {
 			ivec2 nextCell = enemyData.cachedPath[1];
-			std::cout << "Next cell: " << nextCell.x << ", " << nextCell.y << std::endl;
+			// std::cout << "Next cell: " << nextCell.x << ", " << nextCell.y << std::endl;
 			vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
 			vec2 direction = targetPos - enemyMotion.position;
 			float dist = glm::length(direction);
