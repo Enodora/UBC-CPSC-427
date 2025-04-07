@@ -44,6 +44,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 tr
 	enemy.has_tracking = has_tracking;
 	enemy.type = type;
 	enemy.biome = biome;
+	enemy.lastPathUpdate = -1000.f;
 
 	// store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -63,10 +64,9 @@ Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 tr
 
 	// Change appearance depending on ranged or melee type
 	TEXTURE_ASSET_ID sprite;
-	if(has_tracking == true){
+	if (has_tracking == true) {
 		sprite = TEXTURE_ASSET_ID::GHOST;
-	} 
-	else if (type == ENEMY_TYPE::Ranged) {
+	} else if (type == ENEMY_TYPE::Ranged) {
 		sprite = TEXTURE_ASSET_ID::Enemy;
 	} else {
 		sprite = TEXTURE_ASSET_ID::MELEE;
@@ -82,42 +82,45 @@ Entity createEnemy(RenderSystem* renderer, vec2 position, vec2 velocity, vec2 tr
 
 Entity createPlayer(RenderSystem* renderer, vec2 position, int player_health)
 {
-    auto entity = Entity();
+	auto entity = Entity();
 
-    // new player
-    Player& player = registry.players.emplace(entity);
-    player.health = player_health;
-    player.on_ground = false;
-    player.jump_timer = 0.f;
-    player.reloadCooldown = 3.0f;
-    player.gender = 0; // default to male (0: Male, 1: Female), we can make a function for this later once we make a character setting screen
+	// new player
+	Player& player = registry.players.emplace(entity);
+	player.health = player_health;
+	player.on_ground = false;
+	player.jump_timer = 0.f;
+	player.reloadCooldown = 3.0f;
+	player.gender = 0; // default to male (0: Male, 1: Female), we can make a function for this
+					   // later once we make a character setting screen
 
-    // Store a reference to the potentially re-used mesh object (the value is
-    // stored in the resource cache)
-    Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-    registry.meshPtrs.emplace(entity, &mesh);
+	// Store a reference to the potentially re-used mesh object (the value is
+	// stored in the resource cache)
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
 
-    // Initialize the motion
-    auto& motion = registry.motions.emplace(entity);
-    motion.velocity = { 0.f, 0.f };
-    motion.position = position;
-    motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
-    motion.angle = 0;
+	// Initialize the motion
+	auto& motion = registry.motions.emplace(entity);
+	motion.velocity = { 0.f, 0.f };
+	motion.position = position;
+	motion.scale = vec2({ INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
+	motion.angle = 0;
 
-    // Initialize the animation
-    auto& animation = registry.animations.emplace(entity);
-    animation.frame = 0;
-    animation.acc = 0.0f;
-    
-    // set the initial animation type based on gender
-    animation.type = player.gender == 0 ? TEXTURE_ASSET_ID::MALE_RUN_1 : TEXTURE_ASSET_ID::PLAYER_RUN_1;
+	// Initialize the animation
+	auto& animation = registry.animations.emplace(entity);
+	animation.frame = 0;
+	animation.acc = 0.0f;
 
-    // set the initial texture based on gender
-    TEXTURE_ASSET_ID initialTexture = player.gender == 0 ? TEXTURE_ASSET_ID::MALE_RUN_1 : TEXTURE_ASSET_ID::PLAYER_RUN_1;
-    registry.renderRequests.insert(entity,
-        { initialTexture, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+	// set the initial animation type based on gender
+	animation.type
+		= player.gender == 0 ? TEXTURE_ASSET_ID::MALE_RUN_1 : TEXTURE_ASSET_ID::PLAYER_RUN_1;
 
-    return entity;
+	// set the initial texture based on gender
+	TEXTURE_ASSET_ID initialTexture
+		= player.gender == 0 ? TEXTURE_ASSET_ID::MALE_RUN_1 : TEXTURE_ASSET_ID::PLAYER_RUN_1;
+	registry.renderRequests.insert(
+		entity, { initialTexture, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
 }
 
 void removeTower(vec2 position)
