@@ -16,7 +16,7 @@
 
 // create the world
 // Reminder: turn on tutorial for submission
-bool WorldSystem::tutorial = true;
+bool WorldSystem::tutorial = false;
 int WorldSystem::level = 1;
 std::string WorldSystem::biome = "desert";
 std::vector<std::string> WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };
@@ -576,7 +576,7 @@ void WorldSystem::restart_game()
 	// debugging for memory/component leaks
 	registry.list_all_components();
 
-	levelIndex = 1;
+	levelIndex = 5;
 	WorldSystem::biome = "cyberpunk";
 	WorldSystem::biomes = { "ocean", "cyberpunk", "desert" };
 	WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
@@ -622,9 +622,26 @@ void WorldSystem::handle_collisions()
 				registry.remove_all_components_of(a);
 
 				if (enemy.health <= 0) {
-					registry.remove_all_components_of(b);
+					Entity deadEnemy = b;
+					registry.remove_all_components_of(deadEnemy);
 					points++;
+					if(WorldSystem::level > 4){
+					for (Entity other_enemy_entity : registry.enemies.entities) {
+						if (!registry.enemies.has(other_enemy_entity))
+							continue;
+						if (other_enemy_entity == deadEnemy)
+							continue;
+						Enemy& other_enemy = registry.enemies.get(other_enemy_entity);
+						if (!other_enemy.has_tracking) {
+							other_enemy.has_tracking = true;
+							registry.renderRequests.remove(other_enemy_entity);
+							registry.renderRequests.insert(
+								other_enemy_entity, { TEXTURE_ASSET_ID::GHOST, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+						}
+					}
 				}
+			}
+				
 			}
 		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
 
@@ -648,9 +665,27 @@ void WorldSystem::handle_collisions()
 				registry.remove_all_components_of(b);
 
 				if (enemy.health <= 0) {
-					registry.remove_all_components_of(a);
+					Entity deadEnemy = a;
+					registry.remove_all_components_of(deadEnemy);
 					points++;
+					if(WorldSystem::level > 4){
+					for (Entity other_enemy_entity : registry.enemies.entities) {
+						if (!registry.enemies.has(other_enemy_entity))
+							continue;
+						if (other_enemy_entity == deadEnemy)
+							continue;
+						Enemy& other_enemy = registry.enemies.get(other_enemy_entity);
+						if (!other_enemy.has_tracking) {
+							other_enemy.has_tracking = true;
+							registry.renderRequests.remove(other_enemy_entity);
+							registry.renderRequests.insert(
+								other_enemy_entity, { TEXTURE_ASSET_ID::GHOST, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+						}
+					}
 				}
+			}
+				
+				
 			}
 		}
 
@@ -904,7 +939,8 @@ void WorldSystem::handle_collisions()
 							registry.remove_all_components_of(registry.motions.entities.back());
 
 						registry.remove_all_components_of(extra_help_text);
-
+						while (!registry.goalDoors.entities.empty())
+							registry.remove_all_components_of(registry.goalDoors.entities.back());
 						fireCountTimer = 0.f;
 						fireDamageTimer = 0.f;
 						WorldSystem::fire_count = 0;
@@ -912,7 +948,9 @@ void WorldSystem::handle_collisions()
 						case 2:
 							if (WorldSystem::biomes.empty()) {
 								std::cout << "ran empty" << std::endl;
-								WorldSystem::tutorial = true;
+								if(part == 13){
+									WorldSystem::tutorial = true;
+								}
 								WorldSystem::level = 2;
 								keyCounter = 0;
 								LoadLevel2(player_health);
@@ -933,12 +971,10 @@ void WorldSystem::handle_collisions()
 							}
 							break;
 						case 5:
-							if (WorldSystem::biomes.empty()) {
 								WorldSystem::level = 5;
 								keyCounter = 0;
 								LoadLevel6(player_health);
 								//restart_game();
-							}
 							break;
 						case 6:
 							if (WorldSystem::biomes.empty()) {
@@ -949,12 +985,14 @@ void WorldSystem::handle_collisions()
 							}
 							break;
 						case 7:
-							if (WorldSystem::biomes.empty()) {
-								WorldSystem::level = 7;
-								keyCounter = 0;
-								LoadLevel8(player_health);
-								//restart_game();
-							}
+						if (WorldSystem::biomes.empty()) {
+							WorldSystem::level = 7;
+							keyCounter = 0;
+							LoadLevel8(player_health);
+							//restart_game();
+					}
+						break;
+							
 						case 8:
 							if (WorldSystem::biomes.empty()) {
 								WorldSystem::level = 8;
@@ -1048,7 +1086,9 @@ void WorldSystem::handle_collisions()
 							std::cout << std::endl;
 							if (WorldSystem::biomes.empty()) {
 								std::cout << "ran empty" << std::endl;
-								WorldSystem::tutorial = true;
+								if(part == 13){
+									WorldSystem::tutorial = true;
+								}
 								WorldSystem::level = 2;
 								keyCounter = 0;
 								LoadLevel2(player_health);
@@ -1069,13 +1109,57 @@ void WorldSystem::handle_collisions()
 							}
 							break;
 						case 5:
-							if (WorldSystem::biomes.empty()) {
 								WorldSystem::level = 5;
 								keyCounter = 0;
 								LoadLevel6(player_health);
-								
+								//restart_game();
+							break;
+						case 6:
+								WorldSystem::level = 6;
+								keyCounter = 0;
+								LoadLevel7(player_health);
+								//restart_game();
+							break;
+						case 7:
+						if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 7;
+								keyCounter = 0;
+								LoadLevel8(player_health);
+								//restart_game();
+						}
+							break;
+						case 8:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 8;
+								keyCounter = 0;
+								LoadLevel9(player_health);
+								//restart_game();
 							}
 							break;
+						case 9:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 9;
+								keyCounter = 0;
+								LoadLevel10(player_health);
+								//restart_game();
+							}
+							break;
+						case 10:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 10;
+								keyCounter = 0;
+								LoadLevel11(player_health);
+								//restart_game();
+							}
+							break;
+						case 11:
+							if (WorldSystem::biomes.empty()) {
+								WorldSystem::level = 1;
+								keyCounter = 0;
+								// LoadLevel11(player_health);
+								restart_game();
+							}
+						break;
 						default:
 							// isGameOver = true;
 							break;
@@ -2337,7 +2421,37 @@ void WorldSystem::LoadLevel6(int player_health)
 	// }
 	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
 		ENEMY_TYPE::None, "cyberpunk");
-	
+		float minX = ENV_BLOCK_WIDTH_PX;
+		float maxX = 1500 - ENV_BLOCK_WIDTH_PX;
+		float minY = ENV_BLOCK_WIDTH_PX;
+		float maxY = 900 - ENV_BLOCK_WIDTH_PX;
+		
+		for (int i = 0; i < 5; i++) {
+			vec2 spawn_pos;
+			bool valid_position = false;
+		
+			while (!valid_position) {
+				spawn_pos.x = minX + static_cast<float>(rand() % static_cast<int>(maxX - minX));
+				spawn_pos.y = minY + static_cast<float>(rand() % static_cast<int>(maxY - minY));
+		
+				valid_position = true;
+				for (size_t j = 0; j < env_positions.size(); j++) {
+					vec2 block_pos = env_positions[j];
+					vec2 block_size = env_sizes[j];
+					if (abs(spawn_pos.x - block_pos.x) < block_size.x &&
+						abs(spawn_pos.y - block_pos.y) < block_size.y) {
+						valid_position = false;
+						break;
+					}
+				}
+			}
+		
+			bool ranged = rand() % 2 == 0;
+			ENEMY_TYPE type = ranged ? ENEMY_TYPE::Ranged : ENEMY_TYPE::Melee;
+		
+			createEnemy(renderer, spawn_pos, vec2 {30, 40}, vec2 {0, 0}, false, type, WorldSystem::biome);
+		}
+		
 
 
 
@@ -2587,13 +2701,37 @@ void WorldSystem::LoadLevel8(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
-		ENEMY_TYPE::None, "ocean");
-	// TODO: Balance the game and determine the number of enemies
-	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
-		"ocean");
-	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
-		"ocean");
+	float minX = ENV_BLOCK_WIDTH_PX;
+	float maxX = 1500 - ENV_BLOCK_WIDTH_PX;
+	float minY = ENV_BLOCK_WIDTH_PX;
+	float maxY = 900 - ENV_BLOCK_WIDTH_PX;
+
+	for (int i = 0; i < 5; i++) {
+		vec2 spawn_pos;
+		bool valid_position = false;
+
+		while (!valid_position) {
+			spawn_pos.x = minX + static_cast<float>(rand() % static_cast<int>(maxX - minX));
+			spawn_pos.y = minY + static_cast<float>(rand() % static_cast<int>(maxY - minY));
+
+			valid_position = true;
+			for (size_t j = 0; j < env_positions.size(); j++) {
+				vec2 block_pos = env_positions[j];
+				vec2 block_size = env_sizes[j];
+				if (abs(spawn_pos.x - block_pos.x) < block_size.x &&
+					abs(spawn_pos.y - block_pos.y) < block_size.y) {
+					valid_position = false;
+					break;
+				}
+			}
+		}
+
+		bool ranged = rand() % 2 == 0;
+		ENEMY_TYPE type = ranged ? ENEMY_TYPE::Ranged : ENEMY_TYPE::Melee;
+
+		createEnemy(renderer, spawn_pos, vec2 {30, 40}, vec2 {0, 0}, false, type, WorldSystem::biome);
+	}
+
 
 	createGoalDoor(renderer, vec2 { 100, 100 }, vec2 { 150, 100 }, 90);
 
@@ -2804,6 +2942,37 @@ env_positions.push_back({ 11.5f * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5f 
 	createHealthPack(vec2 { 200, 800 });
 	createGoalDoor(renderer, vec2 { 100, 100 }, vec2 { 150, 100 }, 270);
 	Entity player_entity = createPlayer(renderer, {1450, 700}, player_health);
+	float minX = ENV_BLOCK_WIDTH_PX;
+	float maxX = 1500 - ENV_BLOCK_WIDTH_PX;
+	float minY = ENV_BLOCK_WIDTH_PX;
+	float maxY = 900 - ENV_BLOCK_WIDTH_PX;
+
+	for (int i = 0; i < 5; i++) {
+		vec2 spawn_pos;
+		bool valid_position = false;
+
+		while (!valid_position) {
+			spawn_pos.x = minX + static_cast<float>(rand() % static_cast<int>(maxX - minX));
+			spawn_pos.y = minY + static_cast<float>(rand() % static_cast<int>(maxY - minY));
+
+			valid_position = true;
+			for (size_t j = 0; j < env_positions.size(); j++) {
+				vec2 block_pos = env_positions[j];
+				vec2 block_size = env_sizes[j];
+				if (abs(spawn_pos.x - block_pos.x) < block_size.x &&
+					abs(spawn_pos.y - block_pos.y) < block_size.y) {
+					valid_position = false;
+					break;
+				}
+			}
+		}
+
+		bool ranged = rand() % 2 == 0;
+		ENEMY_TYPE type = ranged ? ENEMY_TYPE::Ranged : ENEMY_TYPE::Melee;
+
+		createEnemy(renderer, spawn_pos, vec2 {30, 40}, vec2 {0, 0}, false, type, WorldSystem::biome);
+}
+
 }
 
 
@@ -3035,13 +3204,36 @@ void WorldSystem::LoadLevel11(int player_health)
 	// ENV_BLOCK_WIDTH_PX * 1.0f) { 	env_sizes.push_back({ENV_BLOCK_WIDTH_PX,
 	// ENV_BLOCK_WIDTH_PX}); 	env_positions.push_back({x, ENV_BLOCK_WIDTH_PX * 26});
 	// }
-	createEnemy(renderer, vec2 { 1200, 700 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true,
-		ENEMY_TYPE::None, "ocean");
-	// TODO: Balance the game and determine the number of enemies
-	createEnemy(renderer, vec2 { 300, 400 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
-		"ocean");
-	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
-		"ocean");
+	float minX = ENV_BLOCK_WIDTH_PX;
+float maxX = 1500 - ENV_BLOCK_WIDTH_PX;
+float minY = ENV_BLOCK_WIDTH_PX;
+float maxY = 900 - ENV_BLOCK_WIDTH_PX;
+
+for (int i = 0; i < 5; i++) {
+    vec2 spawn_pos;
+    bool valid_position = false;
+
+    while (!valid_position) {
+        spawn_pos.x = minX + static_cast<float>(rand() % static_cast<int>(maxX - minX));
+        spawn_pos.y = minY + static_cast<float>(rand() % static_cast<int>(maxY - minY));
+
+        valid_position = true;
+        for (size_t j = 0; j < env_positions.size(); j++) {
+            vec2 block_pos = env_positions[j];
+            vec2 block_size = env_sizes[j];
+            if (abs(spawn_pos.x - block_pos.x) < block_size.x &&
+                abs(spawn_pos.y - block_pos.y) < block_size.y) {
+                valid_position = false;
+                break;
+            }
+        }
+    }
+
+    bool ranged = rand() % 2 == 0;
+    ENEMY_TYPE type = ranged ? ENEMY_TYPE::Ranged : ENEMY_TYPE::Melee;
+
+    createEnemy(renderer, spawn_pos, vec2 {30, 40}, vec2 {0, 0}, false, type, WorldSystem::biome);
+}
 
 	createGoalDoor(renderer, vec2 { 1300, 700 }, vec2 { 100, 150 });
 
