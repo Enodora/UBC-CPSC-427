@@ -8,15 +8,16 @@
 #include <vector>
 
 #define SDL_MAIN_HANDLED
+#include "render_system.hpp"
 #include <SDL.h>
 #include <SDL_mixer.h>
 #include <string>
-#include "render_system.hpp"
 
 // Container for all our entities and game logic.
 // Individual rendering / updates are deferred to the update() methods.
 class WorldSystem {
-    friend class SaveLoadSystem;
+	friend class SaveLoadSystem;
+
 public:
 	WorldSystem();
 
@@ -43,10 +44,10 @@ public:
 
 	// should the game be over ?
 	bool is_over() const;
-	static bool tutorial ; // Declare as static
+	static bool tutorial; // Declare as static
 	static int level;
-    static std::string biome;
-    static std::vector<std::string> biomes;
+	static std::string biome;
+	static std::vector<std::string> biomes;
 	static vec2 playerPosCyberpunk;
 	static vec2 playerPosOcean;
 	static vec2 playerPosDesert;
@@ -66,7 +67,7 @@ public:
 	float fireCountTimer;
 	float fireDamageTimer;
 
-    bool loadedSave = false;
+	bool loadedSave = false;
 
 private:
 	float mouse_pos_x = 0.0f;
@@ -79,9 +80,9 @@ private:
 	// restart level
 	void restart_game();
 	void LoadLevel1();
-    void ChangeBiome(const std::string& new_biome_override = "");
+	void ChangeBiome(const std::string& new_biome_override = "");
 	bool isBiomeEmptyOfEnemies();
-    void LoadBiome();
+	void LoadBiome();
 	void LoadLevel2(int player_health);
 	void LoadLevel3(int player_health);
 	void LoadLevel4(int player_health);
@@ -114,9 +115,25 @@ private:
 	std::vector<Entity> grid_lines;
 
 	// music references
-	Mix_Music* background_music;
-	Mix_Chunk* chicken_dead_sound;
-	Mix_Chunk* chicken_eat_sound;
+	// Mix_Music* background_music;
+	// Mix_Chunk* chicken_dead_sound;
+	// Mix_Chunk* chicken_eat_sound;
+
+	Mix_Music* boss_music;
+	Mix_Music* cyberpunk_music;
+	Mix_Music* desert_music;
+	Mix_Music* underwater_music;
+
+	Mix_Chunk* jump_sound;
+	Mix_Chunk* shoot_sound;
+	Mix_Chunk* enemy_death_sound;
+	Mix_Chunk* item_sound;
+	Mix_Chunk* buff_sound;
+	Mix_Chunk* damage_sound;
+	Mix_Chunk* game_over_sound;
+	Mix_Chunk* game_clear_sound;
+	Mix_Chunk* select_sound;
+	Mix_Chunk* reload_sound;
 
 	// C++ random number generator
 	std::default_random_engine rng;

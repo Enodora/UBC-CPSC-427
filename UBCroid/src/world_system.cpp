@@ -1,9 +1,9 @@
 // Header
 // clang-format off
 #include "world_system.hpp"
-#include "world_init.hpp"
 #include "SaveLoadSystem.hpp"
 // clang-format on
+#include "world_init.hpp"
 
 // stlib
 #include "physics_system.hpp"
@@ -54,12 +54,35 @@ WorldSystem::WorldSystem()
 WorldSystem::~WorldSystem()
 {
 	// Destroy music components
-	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
-	if (chicken_dead_sound != nullptr)
-		Mix_FreeChunk(chicken_dead_sound);
-	if (chicken_eat_sound != nullptr)
-		Mix_FreeChunk(chicken_eat_sound);
+	if (boss_music != nullptr)
+		Mix_FreeMusic(boss_music);
+	if (cyberpunk_music != nullptr)
+		Mix_FreeMusic(cyberpunk_music);
+	if (desert_music != nullptr)
+		Mix_FreeMusic(desert_music);
+	if (underwater_music != nullptr)
+		Mix_FreeMusic(underwater_music);
+
+	if (jump_sound != nullptr)
+		Mix_FreeChunk(jump_sound);
+	if (shoot_sound != nullptr)
+		Mix_FreeChunk(shoot_sound);
+	if (enemy_death_sound != nullptr)
+		Mix_FreeChunk(enemy_death_sound);
+	if (item_sound != nullptr)
+		Mix_FreeChunk(item_sound);
+	if (buff_sound != nullptr)
+		Mix_FreeChunk(buff_sound);
+	if (damage_sound != nullptr)
+		Mix_FreeChunk(damage_sound);
+	if (game_over_sound != nullptr)
+		Mix_FreeChunk(game_over_sound);
+	if (game_clear_sound != nullptr)
+		Mix_FreeChunk(game_clear_sound);
+	if (select_sound != nullptr)
+		Mix_FreeChunk(select_sound);
+	if (reload_sound != nullptr)
+		Mix_FreeChunk(reload_sound);
 	Mix_CloseAudio();
 
 	// Destroy all created components
@@ -151,16 +174,38 @@ bool WorldSystem::start_and_load_sounds()
 		return false;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
-	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
-	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
+	boss_music = Mix_LoadMUS(audio_path("boss_bgm.wav").c_str());
+	cyberpunk_music = Mix_LoadMUS(audio_path("cyberpunk_bgm.wav").c_str());
+	desert_music = Mix_LoadMUS(audio_path("desert_bgm.wav").c_str());
+	underwater_music = Mix_LoadMUS(audio_path("underwater_bgm.wav").c_str());
 
-	if (background_music == nullptr || chicken_dead_sound == nullptr
-		|| chicken_eat_sound == nullptr) {
-		fprintf(stderr,
-			"Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
-			audio_path("music.wav").c_str(), audio_path("chicken_dead.wav").c_str(),
-			audio_path("chicken_eat.wav").c_str());
+	if (boss_music == nullptr || cyberpunk_music == nullptr || desert_music == nullptr
+		|| underwater_music == nullptr) {
+		// fprintf(stderr,
+		// 	"Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
+		// 	audio_path("music.wav").c_str(), audio_path("chicken_dead.wav").c_str(),
+		// 	audio_path("chicken_eat.wav").c_str());
+		fprintf(stderr, "Failed to load bgms!\n");
+		return false;
+	}
+
+	jump_sound = Mix_LoadWAV(audio_path("jump.wav").c_str());
+	shoot_sound = Mix_LoadWAV(audio_path("shoot.wav").c_str());
+	enemy_death_sound = Mix_LoadWAV(audio_path("enemy_death.wav").c_str());
+	item_sound = Mix_LoadWAV(audio_path("item.wav").c_str());
+	buff_sound = Mix_LoadWAV(audio_path("buff.wav").c_str());
+
+	damage_sound = Mix_LoadWAV(audio_path("damage.wav").c_str());
+	game_over_sound = Mix_LoadWAV(audio_path("game_over.wav").c_str());
+	game_clear_sound = Mix_LoadWAV(audio_path("game_clear.wav").c_str());
+	select_sound = Mix_LoadWAV(audio_path("select.wav").c_str());
+	reload_sound = Mix_LoadWAV(audio_path("reload.wav").c_str());
+
+	if (jump_sound == nullptr || shoot_sound == nullptr || enemy_death_sound == nullptr
+		|| item_sound == nullptr || buff_sound == nullptr || damage_sound == nullptr
+		|| game_over_sound == nullptr || game_clear_sound == nullptr || select_sound == nullptr
+		|| reload_sound == nullptr) {
+		fprintf(stderr, "Failed to load sound effects!\n");
 		return false;
 	}
 
@@ -172,7 +217,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, bool loadSaved)
 
 	this->renderer = renderer_arg;
 	std::cout << "Starting music..." << std::endl;
-	Mix_PlayMusic(background_music, -1);
+	Mix_PlayMusic(cyberpunk_music, -1);
 
 	// Set all states to default
 	restart_game();
@@ -644,6 +689,7 @@ void WorldSystem::handle_collisions()
 							}
 						}
 					}
+					Mix_PlayChannel(-1, enemy_death_sound, 0);
 				}
 			}
 		} else if (registry.projectiles.has(b) && registry.enemies.has(a)) {
@@ -687,6 +733,7 @@ void WorldSystem::handle_collisions()
 							}
 						}
 					}
+					Mix_PlayChannel(-1, enemy_death_sound, 0);
 				}
 			}
 		}
@@ -750,7 +797,12 @@ void WorldSystem::handle_collisions()
 				keyCounter++;
 				break;
 			}
-			std::cout << "Entity ID: " << b << std::endl;
+			// std::cout << "Entity ID: " << b << std::endl;
+			if (item.effect == ITEM_EFFECT::KEY || item.effect == ITEM_EFFECT::HEALTH) {
+				Mix_PlayChannel(-1, item_sound, 0);
+			} else {
+				Mix_PlayChannel(-1, buff_sound, 0);
+			}
 
 			registry.remove_all_components_of(b);
 		} else if (registry.players.has(b) && registry.items.has(a)) {
@@ -792,6 +844,11 @@ void WorldSystem::handle_collisions()
 				break;
 			}
 
+			if (item.effect == ITEM_EFFECT::KEY || item.effect == ITEM_EFFECT::HEALTH) {
+				Mix_PlayChannel(-1, item_sound, 0);
+			} else {
+				Mix_PlayChannel(-1, buff_sound, 0);
+			}
 			registry.remove_all_components_of(a);
 		}
 
@@ -843,12 +900,15 @@ void WorldSystem::handle_collisions()
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
+				Mix_PlayChannel(-1, damage_sound, 0);
 			}
 
 			registry.remove_all_components_of(a);
 
 			if (player.health <= 0) {
 				registry.remove_all_components_of(a);
+
+				Mix_PlayChannel(-1, game_over_sound, 0);
 			}
 		} else if (registry.projectiles.has(b) && registry.players.has(a)) {
 			Projectile& proj = registry.projectiles.get(b);
@@ -862,12 +922,15 @@ void WorldSystem::handle_collisions()
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
+				Mix_PlayChannel(-1, damage_sound, 0);
 			}
 
 			registry.remove_all_components_of(b);
 
 			if (player.health <= 0) {
 				registry.remove_all_components_of(b);
+
+				Mix_PlayChannel(-1, game_over_sound, 0);
 			}
 		}
 
@@ -884,6 +947,8 @@ void WorldSystem::handle_collisions()
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
+
+				Mix_PlayChannel(-1, damage_sound, 0);
 			}
 
 			// std::cout << "Player Health: " << player.health << std::endl;
@@ -897,6 +962,8 @@ void WorldSystem::handle_collisions()
 			if (player.invincibility_timer <= 0.f) {
 				player.health -= 10;
 				player.invincibility_timer = 1.0f;
+
+				Mix_PlayChannel(-1, damage_sound, 0);
 			}
 
 			// std::cout << "Player Health: " << player.health << std::endl;
@@ -928,6 +995,7 @@ void WorldSystem::handle_collisions()
 					WorldSystem::biomes.end());
 
 				if (WorldSystem::biomes.size() > 0) {
+					Mix_PlayChannel(-1, game_clear_sound, 0);
 					ChangeBiome();
 				} else {
 					// TODO: Keep player health when moving to next level
@@ -936,6 +1004,7 @@ void WorldSystem::handle_collisions()
 
 					if ((levelIndex == 3 && keyCounter == 3) || (levelIndex != 3 && levelIndex != 2)
 						|| (levelIndex == 2 && keyCounter == 3)) {
+						Mix_PlayChannel(-1, game_clear_sound, 0);
 						levelIndex++;
 						while (!registry.motions.entities.empty())
 							registry.remove_all_components_of(registry.motions.entities.back());
@@ -1065,6 +1134,7 @@ void WorldSystem::handle_collisions()
 
 				if (WorldSystem::biomes.size() > 0) {
 					ChangeBiome();
+					Mix_PlayChannel(-1, game_clear_sound, 0);
 				} else {
 
 					// TODO: Keep player health when moving to next level
@@ -1073,6 +1143,8 @@ void WorldSystem::handle_collisions()
 
 					if ((levelIndex == 3 && keyCounter == 3) || (levelIndex != 3 && levelIndex != 2)
 						|| (levelIndex == 2 && keyCounter == 3)) {
+						Mix_PlayChannel(-1, game_clear_sound, 0);
+
 						while (!registry.motions.entities.empty())
 							registry.remove_all_components_of(registry.motions.entities.back());
 						levelIndex++;
@@ -1353,6 +1425,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 			}
 
+
 			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 			player.on_ground = false;
 		} else if (action == GLFW_RELEASE && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
@@ -1449,6 +1522,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				std::cout << "Attack damage: " << p.attackDamage << std::endl;
 				createProjectile(player_motion.position + offset, bullet_size, bullet_velocity, 0,
 					false, p.attackDamage);
+				Mix_PlayChannel(-1, shoot_sound, 0);
 			}
 		}
 	}
@@ -1469,6 +1543,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			if (player.reloadCooldown <= 0.0f) {
 				player.ammo = 5;
 				player.reloadCooldown = 1000.0f;
+				Mix_PlayChannel(-1, reload_sound, 0);
 			}
 		}
 	}
@@ -1632,6 +1707,8 @@ void WorldSystem::LoadBiome()
 
 		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 		env_positions.push_back({ 42.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 8.5 });
+
+		Mix_PlayMusic(desert_music, -1);
 	}
 
 	else if (WorldSystem::biome == "cyberpunk") {
@@ -1727,6 +1804,8 @@ void WorldSystem::LoadBiome()
 		env_positions.push_back({ 6.5 * ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX * 5.5 });
 		env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 
+		Mix_PlayMusic(cyberpunk_music, -1);
+
 	} else if (WorldSystem::biome == "ocean") {
 		for (float x = 15.5 * ENV_BLOCK_WIDTH_PX; x <= 20 * ENV_BLOCK_WIDTH_PX;
 			x += ENV_BLOCK_WIDTH_PX * 1.0f) {
@@ -1763,6 +1842,8 @@ void WorldSystem::LoadBiome()
 			env_sizes.push_back({ ENV_BLOCK_WIDTH_PX, ENV_BLOCK_WIDTH_PX });
 			env_positions.push_back({ ENV_BLOCK_WIDTH_PX * 10.5, y });
 		}
+
+		Mix_PlayMusic(underwater_music, -1);
 	}
 }
 
@@ -1911,6 +1992,8 @@ void WorldSystem::LoadLevel1()
 
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+
+	Mix_PlayMusic(desert_music, -1);
 }
 
 void WorldSystem::LoadLevel2(int player_health)
@@ -2024,6 +2107,8 @@ void WorldSystem::LoadLevel2(int player_health)
 	createGoalDoor(renderer, vec2 { 1450, 105 }, vec2 { 100, 150 });
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
+
+	Mix_PlayMusic(desert_music, -1);
 }
 
 void WorldSystem::LoadLevel3(int player_health)
@@ -2153,6 +2238,8 @@ void WorldSystem::LoadLevel3(int player_health)
 	createHealthPack(vec2 { 200, 800 });
 
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, player_health);
+
+	Mix_PlayMusic(underwater_music, -1);
 }
 
 void WorldSystem::LoadLevel4(int player_health)
@@ -2215,6 +2302,7 @@ void WorldSystem::LoadLevel4(int player_health)
 	createEnemy(renderer, vec2 { 800, 500 }, vec2 { 30, 40 }, vec2 { 0, 0 }, true, ENEMY_TYPE::None,
 		"cyberpunk");
 	createBoss(renderer, vec2 { 1000, 840 }, vec2 { 30, 40 }, true);
+	Mix_PlayMusic(boss_music, -1);
 
 	createHealthPack(vec2 { 200, 800 });
 
