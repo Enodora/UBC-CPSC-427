@@ -385,6 +385,7 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 		}
 	}
 
+	drawEnvBlocks(env_positions, env_sizes, projection_2D);
 	glBindVertexArray(m_font_VAO);
 	glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
@@ -395,8 +396,6 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 	glm::mat4 trans = glm::mat4(1.0f);
 	renderText("MiniMap", 75.0f, 600.0f, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), trans);
 	renderText("Health Bar", 75.0f, 830.0f, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), trans);
-
-	drawEnvBlocks(env_positions, env_sizes, projection_2D);
 	// draw framebuffer to screen
 	// adding "vignette" effect when applied
 	drawToScreen();
@@ -921,6 +920,18 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_THREE_MAP];
 	} else if (levelIndex == 4) {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_FOUR_MAP];
+	} else if (levelIndex == 5) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_SIX_MAP];
+	} else if (levelIndex == 6) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_SEVEN_MAP];
+	} else if (levelIndex == 7) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_EIGHT_MAP];
+	} else if (levelIndex == 8) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_NINE_MAP];
+	} else if (levelIndex == 9) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TEN_MAP];
+	} else if (levelIndex == 10) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ELEVEN_MAP];
 	} else {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
 	}

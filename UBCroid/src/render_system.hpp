@@ -117,6 +117,8 @@ class RenderSystem {
 		textures_path("maps/level-water-map.png"),
 		textures_path("text/buffs.png"),
 		textures_path("text/keys.png"),
+		textures_path("enemy/alien-enemy-flying1.png"),
+		textures_path("enemy/ghost-halo-1.png"),
 		textures_path("player/men/Run1.png"),
 		textures_path("player/men/Run2.png"),
 		textures_path("player/men/Run3.png"),
@@ -131,6 +133,12 @@ class RenderSystem {
 		textures_path("player/men/Jump2.png"),
 		textures_path("player/men/Jump3.png"),
 		textures_path("player/men/Shoot1.png"),
+		textures_path("maps/level-six-map.png"),
+		textures_path("maps/level-seven-map.png"),
+		textures_path("maps/level-eight-map.png"),
+		textures_path("maps/level-nine-map.png"),
+		textures_path("maps/level-ten-map.png"),
+		textures_path("maps/level-eleven-map.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
