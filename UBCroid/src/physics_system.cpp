@@ -274,23 +274,27 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 				} else if (registry.enemies.has(entity_i)) {
 					Enemy enemies = registry.enemies.get(entity_i);
 					if (overlap.x < overlap.y) {
-						if (motion_i.position.x < env_position[0]) {
-						
-							motion_i.position.x -= overlap.x;
+						// horizontal collision
+						if (motion_i.position.x < env_positions[j].x) {
+							// enemy hit wall from left side
+							motion_i.position.x = env_positions[j].x - (env_sizes[j].x/2) - (motion_i.scale.x/2) - 1.0f;
+							motion_i.velocity.x = -motion_i.velocity.x; 
 						} else {
-							motion_i.position.x += overlap.x;
-						
+							// hit wall from right side
+							motion_i.position.x = env_positions[j].x + (env_sizes[j].x/2) + (motion_i.scale.x/2) + 1.0f;
+							motion_i.velocity.x = -motion_i.velocity.x; 
 						}
-						motion_i.velocity.x = 0;
 					} else {
-						if (motion_i.position.y < env_position[1]) {
-							motion_i.position.y -= overlap.y;
-							
+						// vertical collision
+						if (motion_i.position.y < env_positions[j].y) {
+							// hit wall from top
+							motion_i.position.y = env_positions[j].y - (env_sizes[j].y/2) - (motion_i.scale.y/2) - 1.0f;
+							motion_i.velocity.y = -motion_i.velocity.y; 
 						} else {
-							motion_i.position.y += overlap.y;
-							
+							//  hit wall from bottom
+							motion_i.position.y = env_positions[j].y + (env_sizes[j].y/2) + (motion_i.scale.y/2) + 1.0f;
+							motion_i.velocity.y = -motion_i.velocity.y; 
 						}
-						motion_i.velocity.y = 0;
 					}
 				
 					// motion_i.position.x = std::clamp(motion_i.position.x, 
