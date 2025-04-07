@@ -68,6 +68,8 @@ public:
 	float fireDamageTimer;
 
 	bool loadedSave = false;
+	static bool showIntroScreen;
+	static bool showCharacterSelectScreen;
 
 private:
 	float mouse_pos_x = 0.0f;

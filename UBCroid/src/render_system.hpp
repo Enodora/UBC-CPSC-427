@@ -441,6 +441,10 @@ private:
 	// This is for camera tracking
 	vec2 cameraPos = vec2(0, 0);
 	float zoom = 2.0f;
+
+	void drawIntroScreen();
+	void drawCharacterSelectScreen();
+	void drawUIText(const std::string& text, float x, float y, float scale);
 };
 
 bool loadEffectFromFile(

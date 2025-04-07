@@ -26,6 +26,8 @@ vec2 WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 int WorldSystem::fire_count = 0;
+bool WorldSystem::showIntroScreen = true;
+bool WorldSystem::showCharacterSelectScreen = false;
 
 Entity extra_help_text;
 
@@ -1425,12 +1427,38 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 			}
 
-
 			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 			player.on_ground = false;
 		} else if (action == GLFW_RELEASE && key == GLFW_KEY_S && WorldSystem::biome == "ocean") {
 			if (glfwGetKey(window, GLFW_KEY_W) != GLFW_PRESS)
 				motion.velocity.y = 0;
+		}
+	}
+
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		showIntroScreen = false;
+		showCharacterSelectScreen = true; // Go to character selection
+		return;
+	}
+	if (showCharacterSelectScreen && action == GLFW_PRESS) {
+		if (key == GLFW_KEY_0 || key == GLFW_KEY_KP_0) {
+			showCharacterSelectScreen = false;
+			while (!registry.players.entities.empty()) {
+				registry.remove_all_components_of(registry.players.entities.back());
+			}
+			Entity playerEntity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+			Player& player = registry.players.get(playerEntity);
+			player.gender = 0; // Male
+			return;
+		} else if (key == GLFW_KEY_1 || key == GLFW_KEY_KP_1) {
+			showCharacterSelectScreen = false;
+			while (!registry.players.entities.empty()) {
+				registry.remove_all_components_of(registry.players.entities.back());
+			}
+			Entity playerEntity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+			Player& player = registry.players.get(playerEntity);
+			player.gender = 1; // female
+			return;
 		}
 	}
 	// Space Key
