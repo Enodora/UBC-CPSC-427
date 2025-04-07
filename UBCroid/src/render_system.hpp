@@ -133,6 +133,12 @@ class RenderSystem {
 		textures_path("player/men/Jump2.png"),
 		textures_path("player/men/Jump3.png"),
 		textures_path("player/men/Shoot1.png"),
+		textures_path("maps/level-six-map.png"),
+		textures_path("maps/level-seven-map.png"),
+		textures_path("maps/level-eight-map.png"),
+		textures_path("maps/level-nine-map.png"),
+		textures_path("maps/level-ten-map.png"),
+		textures_path("maps/level-eleven-map.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -921,6 +921,18 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_THREE_MAP];
 	} else if (levelIndex == 4) {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_FOUR_MAP];
+	} else if (levelIndex == 5) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_SIX_MAP];
+	} else if (levelIndex == 6) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_SEVEN_MAP];
+	} else if (levelIndex == 7) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_EIGHT_MAP];
+	} else if (levelIndex == 8) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_NINE_MAP];
+	} else if (levelIndex == 9) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_TEN_MAP];
+	} else if (levelIndex == 10) {
+		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ELEVEN_MAP];
 	} else {
 		minimapTexture = texture_gl_handles[(int)TEXTURE_ASSET_ID::LEVEL_ONE_MAP];
 	}

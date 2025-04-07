@@ -1,9 +1,9 @@
 #include "enemy_pathing_system.hpp"
 #include "common.hpp"
-#include "world_init.hpp" // for gridCellCenter()
+#include "world_init.hpp"
+#include "world_system.hpp"
 #include <algorithm>
 #include <cmath>
-#include "world_system.hpp"
 #include <functional>
 #include <iostream>
 #include <queue>
@@ -21,7 +21,7 @@ uint manhattanDistance(const ivec2& a, const ivec2& b) { return abs(a.x - b.x) +
 int inflationCellsX = (int)ceil((INVADER_BB_WIDTH / 2.0f) / ENV_BLOCK_WIDTH_PX);
 int inflationCellsY = (int)ceil((INVADER_BB_HEIGHT / 2.0f) / ENV_BLOCK_HEIGHT_PX);
 
-int wallOffset = 14;
+int wallOffset = 12;
 
 // A* search routine that returns a path from start to goal.
 bool aStarSearch(const vector<vector<bool>>& walkable, const ivec2& start, const ivec2& goal,
@@ -123,7 +123,7 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions, std::vector<v
 
 	for (Entity enemy : registry.enemies.entities) {
 		Enemy& enemyData = registry.enemies.get(enemy);
-		if(enemyData.biome != WorldSystem::biome){
+		if (enemyData.biome != WorldSystem::biome) {
 			continue;
 		}
 		// If not tracking then dont do tracking
@@ -138,17 +138,30 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions, std::vector<v
 		enemyWalkable[startCell.y][startCell.x] = true;
 		enemyWalkable[goalCell.y][goalCell.x] = true;
 
-		vector<ivec2> path;
+		// basically this checks if theres already a path
+		// if there is a path and time has not ended then use it
+		// else recalc with a*
+		float currentTime = accumulated_ms;
+		if (currentTime - enemyData.lastPathUpdate >= 1000.f || enemyData.cachedPath.empty()) {
+			vector<ivec2> path;
+			auto enemyHeuristic
+				= [goalCell](const ivec2& pos) -> uint { return manhattanDistance(pos, goalCell); };
+			bool foundPath
+				= aStarSearch(enemyWalkable, startCell, goalCell, cols, rows, path, enemyHeuristic);
+			if (foundPath && path.size() > 1) {
+				enemyData.cachedPath = path;
+				enemyData.lastPathUpdate = currentTime;
+			} else {
+				enemyData.cachedPath.clear();
+			}
+		}
 
-		auto enemyHeuristic
-			= [goalCell](const ivec2& pos) -> uint { return manhattanDistance(pos, goalCell); };
-
-		bool foundPath
-			= aStarSearch(enemyWalkable, startCell, goalCell, cols, rows, path, enemyHeuristic);
-
-		if (foundPath && path.size() > 1) {
-			ivec2 nextCell = path[1];
+		if (!enemyData.cachedPath.empty() && enemyData.cachedPath.size() > 1) {
+			ivec2 nextCell = enemyData.cachedPath[1];
+			std::cout << "Next cell: " << nextCell.x << ", " << nextCell.y << std::endl;
 			vec2 targetPos = gridCellCenter(vec2(nextCell.x, nextCell.y));
+			vec2 direction = targetPos - enemyMotion.position;
+			float dist = glm::length(direction);
 			vec2 adjustment(0.0f, 0.0f);
 
 			// If the next cell is near a cell then add some off set to avoid clipping issues
@@ -163,13 +176,18 @@ void EnemyPathFindingSystem::step(std::vector<vec2> env_positions, std::vector<v
 				adjustment.y -= wallOffset;
 
 			targetPos += adjustment;
-			vec2 direction = targetPos - enemyMotion.position;
-			float dist = glm::length(direction);
+
 			if (dist > 0.1f) {
-				enemyMotion.velocity = glm::normalize(direction) * 100.0f; // enemy speed
+				enemyMotion.velocity = glm::normalize(direction) * 100.0f;
 			} else {
 				enemyMotion.velocity = vec2(0, 0);
 			}
+
+			// only go to next step if prev step is done
+			if (dist < 5.0f) {
+				enemyData.cachedPath.erase(enemyData.cachedPath.begin());
+			}
+
 		} else {
 			enemyMotion.velocity = vec2(0, 0);
 		}
