@@ -59,6 +59,11 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 
+	std::string font_filename
+		= PROJECT_SOURCE_DIR + std::string("data/fonts/PixelifySans-Medium.ttf");
+	unsigned int font_default_size = 48;
+	fontInit(*window, font_filename, font_default_size);
+
 	return true;
 }
 
