@@ -26,6 +26,8 @@ vec2 WorldSystem::playerPosCyberpunk = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosOcean = PLAYER_STARTING_POS;
 vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 int WorldSystem::fire_count = 0;
+bool WorldSystem::showIntroScreen = true;
+bool WorldSystem::showCharacterSelectScreen = false;
 
 Entity extra_help_text;
 
@@ -130,8 +132,7 @@ GLFWwindow* WorldSystem::create_window()
 	glfwWindowHint(GLFW_SCALE_TO_MONITOR, GL_FALSE); // GLFW 3.3+
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(
-		WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Towers vs Invaders Assignment", nullptr, nullptr);
+	window = glfwCreateWindow(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX, "Intro Screen", nullptr, nullptr);
 	if (window == nullptr) {
 		std::cerr << "ERROR: Failed to glfwCreateWindow in world_system.cpp" << std::endl;
 		return nullptr;
@@ -294,6 +295,10 @@ float randomFloat(float min, float max)
 // Update our game world
 bool WorldSystem::step()
 {
+	if (showIntroScreen || showCharacterSelectScreen) {
+		return true;
+	}
+
 	if (tutorial) {
 		if (registry.textBox.size() == 0 && part == 1) {
 			createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TEXTBOX1, { 300, 100 });
@@ -1335,6 +1340,56 @@ bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); 
 // on key callback
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
+
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_T) {
+		showIntroScreen = false;
+		showCharacterSelectScreen = true;
+		tutorial = false;
+		return;
+	}
+
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		showIntroScreen = false;
+		showCharacterSelectScreen = true; // Go to character selection
+		// tutorial = false;
+		return;
+	}
+
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_L) {
+		SaveLoadSystem saveLoad;
+		if (saveLoad.loadState("savegame.json", *this)) {
+			std::cout << "Game loaded successfully." << std::endl;
+			showIntroScreen = false;
+			showCharacterSelectScreen = false;
+		} else {
+			std::cout << "Failed to load saved game." << std::endl;
+		}
+		return;
+	}
+
+	// Handle character selection
+	if (showCharacterSelectScreen && action == GLFW_PRESS) {
+		if (key == GLFW_KEY_0 || key == GLFW_KEY_KP_0) {
+			showCharacterSelectScreen = false;
+			while (!registry.players.entities.empty()) {
+				registry.remove_all_components_of(registry.players.entities.back());
+			}
+			Entity playerEntity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+			Player& player = registry.players.get(playerEntity);
+			player.gender = 0; // Male
+			return;
+		} else if (key == GLFW_KEY_1 || key == GLFW_KEY_KP_1) {
+			showCharacterSelectScreen = false;
+			while (!registry.players.entities.empty()) {
+				registry.remove_all_components_of(registry.players.entities.back());
+			}
+			Entity playerEntity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
+			Player& player = registry.players.get(playerEntity);
+			player.gender = 1; // female
+			return;
+		}
+	}
+
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		close_window();
 	}
@@ -1503,7 +1558,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				part = 5;
 				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
 			}
-			
+
 			else if (part == 6) {
 
 				Entity textbox = registry.textBox.entities[0];
@@ -1550,7 +1605,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				tutorial = false;
 				part = 15;
 			}
-			//return;
+			// return;
 		}
 
 		if (!registry.players.entities.empty()) {

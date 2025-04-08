@@ -327,6 +327,15 @@ void RenderSystem::drawToScreen()
 void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_sizes,
 	int levelIndex, std::string biomeType, int elapsed_ms)
 {
+	if (WorldSystem::showIntroScreen) {
+		drawIntroScreen();
+		return;
+	}
+
+	if (WorldSystem::showCharacterSelectScreen) {
+        drawCharacterSelectScreen();
+        return;
+    }
 
 	// Getting size of window
 	int w, h;
@@ -1038,8 +1047,7 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 		glDeleteBuffers(1, &dotVBO);
 		glDeleteBuffers(1, &dotIBO);
 	}
-
-	if (!registry.players.entities.empty()) {
+  if (!registry.players.entities.empty()) {
 		Entity playerEntity = registry.players.entities[0];
 		Motion& playerMotion = registry.motions.get(playerEntity);
 		vec2 playerPos = playerMotion.position;
@@ -1080,4 +1088,111 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 		glDeleteBuffers(1, &playerDotVBO);
 		glDeleteBuffers(1, &playerDotIBO);
 	}
+}
+
+void RenderSystem::drawIntroScreen()
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+    gl_has_errors();
+
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    gl_has_errors();
+
+    glUseProgram(m_font_shaderProgram);
+    gl_has_errors();
+
+    glBindVertexArray(m_font_VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    std::string titleText = "UBC Roid";
+    std::string promptText = "press space bar to start";
+    std::string skipText = "press T to skip tutorial";
+    std::string loadText = "press L to load saved file";
+
+    float titleScale = 3.0f;
+    float promptScale = 1.5f;
+
+    float charWidthTitle = 20.0f * titleScale;
+    float titleWidth = titleText.length() * charWidthTitle  + 70.0f;
+
+    float titleX = (WINDOW_WIDTH_PX - titleWidth) / 2.0f;
+
+    float menuStartX = WINDOW_WIDTH_PX / 2.0f - 400.0f;
+
+    float titleY = WINDOW_HEIGHT_PX * 0.6f;
+    float promptY = WINDOW_HEIGHT_PX * 0.4f;
+    float skipY = promptY - 100.0f;
+    float loadY = skipY - 100.0f;
+
+    drawUIText(titleText, titleX, titleY, titleScale);
+    drawUIText(promptText, menuStartX, promptY, promptScale);
+    drawUIText(skipText, menuStartX, skipY, promptScale);
+    drawUIText(loadText, menuStartX, loadY, promptScale);
+
+    drawToScreen();
+
+    glfwSwapBuffers(window);
+    gl_has_errors();
+}
+
+void RenderSystem::drawCharacterSelectScreen()
+{
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glBindVertexArray(m_font_VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    glm::mat4 trans = glm::mat4(1.0f);
+
+    // // Character Selection title - larger and centered
+    // renderText("Character Selection", 
+    //            WINDOW_WIDTH_PX/2 - 230.0f, 
+    //            WINDOW_HEIGHT_PX/2 - 150.0f, 
+    //            1.2f, 
+    //            glm::vec3(1.0f, 1.0f, 1.0f), 
+    //            trans);
+
+    renderText("Press 0 : male character", 
+               WINDOW_WIDTH_PX/2 - 200.0f, 
+               WINDOW_HEIGHT_PX/2, 
+               0.7f, 
+               glm::vec3(1.0f, 1.0f, 1.0f), 
+               trans);
+
+    renderText("Press 1 : female character", 
+               WINDOW_WIDTH_PX/2 - 200.0f, 
+               WINDOW_HEIGHT_PX/2 + 80.0f, 
+               0.7f, 
+               glm::vec3(1.0f, 1.0f, 1.0f), 
+               trans);
+
+    glfwSwapBuffers(window);
+}
+
+void RenderSystem::drawUIText(const std::string& text, float x, float y, float scale)
+{
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(WINDOW_WIDTH_PX), 
+									0.0f, static_cast<float>(WINDOW_HEIGHT_PX));
+
+	glm::vec3 textColor(1.0f, 1.0f, 1.0f);
+
+	glm::mat4 trans = glm::mat4(1.0f);
+
+	renderText(text, x, y, scale, textColor, trans);
 }
