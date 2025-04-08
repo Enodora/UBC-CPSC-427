@@ -55,6 +55,9 @@ bool SaveLoadSystem::saveState(const std::string& /*filename*/, const WorldSyste
 	j["biomes"] = WorldSystem::biomes;
 	j["spawnTimer"] = world.spawnTimer;
 	j["accumulated_ms"] = world.accumulated_ms; // Save accumulated_ms for FPS
+	j["showIntroScreen"] = WorldSystem::showIntroScreen;
+    j["showCharacterSelectScreen"] = WorldSystem::showCharacterSelectScreen;
+	
 
 	j["env_positions"] = json::array();
 	for (const auto& pos : world.env_positions)
@@ -267,6 +270,8 @@ bool SaveLoadSystem::loadState(const std::string& /*filename*/, WorldSystem& wor
 	world.isGameOver = j["isGameOver"].get<bool>();
 	world.spawnTimer = j["spawnTimer"].get<float>();
 	world.accumulated_ms = j["accumulated_ms"].get<float>(); // Load accumulated_ms for FPS
+	WorldSystem::showIntroScreen = j["showIntroScreen"].get<bool>();
+    WorldSystem::showCharacterSelectScreen = j["showCharacterSelectScreen"].get<bool>();
 
 	// Restore biomes array
 	WorldSystem::biomes.clear();
