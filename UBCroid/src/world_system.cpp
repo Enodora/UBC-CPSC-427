@@ -1342,30 +1342,30 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 {
 
 	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_T) {
-        showIntroScreen = false;
-        showCharacterSelectScreen = true;
-        tutorial = false;
-        return;
-    }
-
-	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		showIntroScreen = false;
-		showCharacterSelectScreen = true; // Go to character selection
+		showCharacterSelectScreen = true;
 		tutorial = false;
 		return;
 	}
 
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		showIntroScreen = false;
+		showCharacterSelectScreen = true; // Go to character selection
+		// tutorial = false;
+		return;
+	}
+
 	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_L) {
-        SaveLoadSystem saveLoad;
-        if (saveLoad.loadState("savegame.json", *this)) {
-            std::cout << "Game loaded successfully." << std::endl;
-            showIntroScreen = false;
-            showCharacterSelectScreen = false;
-        } else {
-            std::cout << "Failed to load saved game." << std::endl;
-        }
-        return;
-    }
+		SaveLoadSystem saveLoad;
+		if (saveLoad.loadState("savegame.json", *this)) {
+			std::cout << "Game loaded successfully." << std::endl;
+			showIntroScreen = false;
+			showCharacterSelectScreen = false;
+		} else {
+			std::cout << "Failed to load saved game." << std::endl;
+		}
+		return;
+	}
 
 	// Handle character selection
 	if (showCharacterSelectScreen && action == GLFW_PRESS) {
@@ -1558,7 +1558,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				part = 5;
 				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
 			}
-			
+
 			else if (part == 6) {
 
 				Entity textbox = registry.textBox.entities[0];
@@ -1605,7 +1605,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				tutorial = false;
 				part = 15;
 			}
-			//return;
+			// return;
 		}
 
 		if (!registry.players.entities.empty()) {
