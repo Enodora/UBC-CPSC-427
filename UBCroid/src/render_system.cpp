@@ -1047,6 +1047,47 @@ void RenderSystem::drawMiniMap(int levelIndex, std::string biome, int elapsed_ms
 		glDeleteBuffers(1, &dotVBO);
 		glDeleteBuffers(1, &dotIBO);
 	}
+  if (!registry.players.entities.empty()) {
+		Entity playerEntity = registry.players.entities[0];
+		Motion& playerMotion = registry.motions.get(playerEntity);
+		vec2 playerPos = playerMotion.position;
+
+		float dotSize = 5.0f;
+
+		float playerDotX = (posX - 150) + (playerPos.x / (float)WINDOW_WIDTH_PX) * miniMapWidth;
+		float playerDotY = (posY - miniMapHeight + 90)
+			+ (playerPos.y / (float)WINDOW_HEIGHT_PX) * -miniMapHeight;
+
+		std::vector<UIVertex> playerDotVertices
+			= { { vec3(playerDotX - dotSize / 2, playerDotY - dotSize / 2, 0), vec3(0, 1, 0) },
+				  { vec3(playerDotX + dotSize / 2, playerDotY - dotSize / 2, 0), vec3(0, 1, 0) },
+				  { vec3(playerDotX + dotSize / 2, playerDotY + dotSize / 2, 0), vec3(0, 1, 0) },
+				  { vec3(playerDotX - dotSize / 2, playerDotY + dotSize / 2, 0), vec3(0, 1, 0) } };
+		std::vector<uint16_t> playerDotIndices = { 0, 1, 2, 2, 3, 0 };
+
+		GLuint playerDotVBO, playerDotIBO;
+		glGenBuffers(1, &playerDotVBO);
+		glBindBuffer(GL_ARRAY_BUFFER, playerDotVBO);
+		glBufferData(GL_ARRAY_BUFFER, playerDotVertices.size() * sizeof(UIVertex),
+			playerDotVertices.data(), GL_STATIC_DRAW);
+
+		glGenBuffers(1, &playerDotIBO);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, playerDotIBO);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, playerDotIndices.size() * sizeof(uint16_t),
+			playerDotIndices.data(), GL_STATIC_DRAW);
+
+		GLint posLoc = glGetAttribLocation(uiProgram, "in_position");
+		GLint colLoc = glGetAttribLocation(uiProgram, "in_color");
+		glEnableVertexAttribArray(posLoc);
+		glVertexAttribPointer(posLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)0);
+		glEnableVertexAttribArray(colLoc);
+		glVertexAttribPointer(colLoc, 3, GL_FLOAT, GL_FALSE, sizeof(UIVertex), (void*)sizeof(vec3));
+
+		glDrawElements(GL_TRIANGLES, playerDotIndices.size(), GL_UNSIGNED_SHORT, 0);
+
+		glDeleteBuffers(1, &playerDotVBO);
+		glDeleteBuffers(1, &playerDotIBO);
+	}
 }
 
 void RenderSystem::drawIntroScreen()
