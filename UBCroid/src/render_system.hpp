@@ -139,6 +139,8 @@ class RenderSystem {
 		textures_path("maps/level-nine-map.png"),
 		textures_path("maps/level-ten-map.png"),
 		textures_path("maps/level-eleven-map.png"),
+		textures_path("text/save.png"),
+		textures_path("text/enemies.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

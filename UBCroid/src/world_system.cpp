@@ -1312,6 +1312,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	// k key for saving game state
 	if (action == GLFW_PRESS && key == GLFW_KEY_K) {
 		SaveLoadSystem saveLoad;
+		std::cout << "tutorial: " << tutorial << ", part: " << part << std::endl;
+		if (tutorial && part == 15) {
+			std::cout << "ran inner" << std::endl;
+			Entity textbox = registry.textBox.entities[0];
+			registry.remove_all_components_of(textbox);
+			part = 11;
+			createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 100 });
+		}
 		if (saveLoad.saveState("savegame.json", *this)) {
 			std::cout << "save" << std::endl;
 		} else {
@@ -1445,9 +1453,16 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			} else if (part == 4) {
 				Entity textbox = registry.textBox.entities[0];
 				registry.remove_all_components_of(textbox);
+				part = 16;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::TUTORIAL_ENEMY, { 300, 100 });
+			} else if (part == 16) {
+				Entity textbox = registry.textBox.entities[0];
+				registry.remove_all_components_of(textbox);
 				part = 5;
 				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::RELOAD_TEXT, { 300, 100 });
-			} else if (part == 6) {
+			}
+			
+			else if (part == 6) {
 
 				Entity textbox = registry.textBox.entities[0];
 				registry.remove_all_components_of(textbox);
@@ -1477,8 +1492,8 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			} else if (part == 10) {
 				Entity textbox = registry.textBox.entities[0];
 				registry.remove_all_components_of(textbox);
-				part = 11;
-				createText(renderer, { 1200, 100 }, TEXTURE_ASSET_ID::TEXTBOX5, { 300, 100 });
+				part = 15;
+				createText(renderer, { 400, 700 }, TEXTURE_ASSET_ID::SAVE, { 300, 100 });
 			} else if (part == 12) {
 
 				Entity textbox = registry.textBox.entities[0];
@@ -1493,7 +1508,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				tutorial = false;
 				part = 15;
 			}
-			return;
+			//return;
 		}
 
 		if (!registry.players.entities.empty()) {
