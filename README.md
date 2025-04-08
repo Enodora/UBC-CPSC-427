@@ -20,7 +20,7 @@ render_system.cpp, hpp: added start and character setting screen\
 
 SaveLoadSystem.cpp, hpp: add elements of intro and character setting screen element.\
 
-Added 6 new levels in World_system.cpp 
+Added 6 new levels in World_system.cpp.\
 Added to tutorial in world_system.cpp
 
 
