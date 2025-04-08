@@ -1109,6 +1109,18 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		return;
 	}
 
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_L) {
+        SaveLoadSystem saveLoad;
+        if (saveLoad.loadState("savegame.json", *this)) {
+            std::cout << "Game loaded successfully." << std::endl;
+            showIntroScreen = false;
+            showCharacterSelectScreen = false;
+        } else {
+            std::cout << "Failed to load saved game." << std::endl;
+        }
+        return;
+    }
+
 	// Handle character selection
 	if (showCharacterSelectScreen && action == GLFW_PRESS) {
 		if (key == GLFW_KEY_0 || key == GLFW_KEY_KP_0) {
