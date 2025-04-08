@@ -26,6 +26,7 @@ vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 int WorldSystem::fire_count = 0;
 bool WorldSystem::showIntroScreen = true;
 bool WorldSystem::showCharacterSelectScreen = false;
+bool WorldSystem::showGameOverScreen = false;
 
 Entity extra_help_text;
 
@@ -172,6 +173,9 @@ void WorldSystem::init(RenderSystem* renderer_arg, bool loadSaved)
 	this->renderer = renderer_arg;
 	std::cout << "Starting music..." << std::endl;
 	Mix_PlayMusic(background_music, -1);
+	showCharacterSelectScreen = false;
+	showGameOverScreen = false;
+
 
 	// Set all states to default
 	restart_game();
@@ -268,6 +272,9 @@ bool WorldSystem::step()
 			ScreenState& screen = registry.screenStates.components[0];
 			if (screen.darken_screen_factor < 0.7f) {
 				screen.darken_screen_factor += 0.003f;
+			} else {
+				// Once the screen is dark enough, show the game over screen
+				showGameOverScreen = true;
 			}
 		}
 		return true;
@@ -1143,6 +1150,21 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			return;
 		}
 	}
+
+	if (showGameOverScreen && action == GLFW_PRESS) {
+        if (key == GLFW_KEY_R) {
+            showGameOverScreen = false;
+            isGameOver = false;
+            
+            init(renderer, false);
+            return;
+        }
+        else if (key == GLFW_KEY_ESCAPE) {
+            close_window();
+            return;
+        }
+        return; 
+    }
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		close_window();

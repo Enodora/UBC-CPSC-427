@@ -159,6 +159,7 @@ public:
 
 	void drawIntroScreen();
 	void drawCharacterSelectScreen();
+	void drawGameOverScreen();
 	void drawUIText(const std::string& text, float x, float y, float scale);
 
 	Mesh& getMesh(GEOMETRY_BUFFER_ID id) { return meshes[(int)id]; };

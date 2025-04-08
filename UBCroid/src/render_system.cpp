@@ -336,6 +336,11 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
         return;
     }
 
+	if (WorldSystem::showGameOverScreen) {
+        drawGameOverScreen();
+        return;
+    }
+
 	glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
 	gl_has_errors();
 
@@ -1148,6 +1153,61 @@ void RenderSystem::drawCharacterSelectScreen()
                trans);
     
     glfwSwapBuffers(window);
+}
+
+void RenderSystem::drawGameOverScreen()
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+    gl_has_errors();
+    
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    gl_has_errors();
+    
+    glUseProgram(m_font_shaderProgram);
+    gl_has_errors();
+
+    glBindVertexArray(m_font_VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+    
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    
+    std::string titleText = "Game Over";
+    std::string promptText = "Press R to restart";
+    std::string skipText = "Press ESC to exit";
+    std::string loadText = "";
+    
+    float titleScale = 3.0f;
+    float promptScale = 1.5f;
+    
+    float charWidthTitle = 20.0f * titleScale;
+    float titleWidth = titleText.length() * charWidthTitle  + 70.0f;
+    
+    float titleX = (WINDOW_WIDTH_PX - titleWidth) / 2.0f;
+    
+    float menuStartX = WINDOW_WIDTH_PX / 2.0f - 400.0f;
+    
+    float titleY = WINDOW_HEIGHT_PX * 0.6f;
+    float promptY = WINDOW_HEIGHT_PX * 0.4f;
+    float skipY = promptY - 100.0f;
+    float loadY = skipY - 100.0f;
+    
+    drawUIText(titleText, titleX, titleY, titleScale);
+    drawUIText(promptText, menuStartX, promptY, promptScale);
+    drawUIText(skipText, menuStartX, skipY, promptScale);
+    drawUIText(loadText, menuStartX, loadY, promptScale);
+    
+    drawToScreen();
+    
+    glfwSwapBuffers(window);
+    gl_has_errors();
 }
 
 
