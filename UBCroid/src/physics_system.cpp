@@ -155,13 +155,15 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 				}
 				motion.position.x += motion.velocity.x * elapsed_ms / 1000.0f;
 				motion.position.y += motion.velocity.y * elapsed_ms / 1000.0f;
-				motion.position.x = std::clamp(motion.position.x, 
-					static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.x), 
-					static_cast<float>(WINDOW_WIDTH_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*0.5 +  motion.scale.x));
-			
-				motion.position.y = std::clamp(motion.position.y, 
-					static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.y), 
-					static_cast<float>(WINDOW_HEIGHT_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.y));
+				motion.position.x = std::clamp(motion.position.x,
+					static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.x),
+					static_cast<float>(WINDOW_WIDTH_PX)
+						- static_cast<float>(ENV_BLOCK_WIDTH_PX * 0.5 + motion.scale.x));
+
+				motion.position.y = std::clamp(motion.position.y,
+					static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.y),
+					static_cast<float>(WINDOW_HEIGHT_PX)
+						- static_cast<float>(ENV_BLOCK_WIDTH_PX + motion.scale.y));
 			}
 		} else if (registry.players.has(currentEntity)) {
 			if (WorldSystem::tutorial) {
@@ -277,42 +279,56 @@ void PhysicsSystem::step(std::vector<vec2> env_positions, std::vector<vec2> env_
 						// horizontal collision
 						if (motion_i.position.x < env_positions[j].x) {
 							// enemy hit wall from left side
-							motion_i.position.x = env_positions[j].x - (env_sizes[j].x/2) - (motion_i.scale.x/2) - 1.0f;
-							motion_i.velocity.x = -motion_i.velocity.x; 
+							motion_i.position.x = env_positions[j].x - (env_sizes[j].x / 2)
+								- (motion_i.scale.x / 2) - 1.0f;
+							motion_i.velocity.x = -motion_i.velocity.x;
 						} else {
 							// hit wall from right side
-							motion_i.position.x = env_positions[j].x + (env_sizes[j].x/2) + (motion_i.scale.x/2) + 1.0f;
-							motion_i.velocity.x = -motion_i.velocity.x; 
+							motion_i.position.x = env_positions[j].x + (env_sizes[j].x / 2)
+								+ (motion_i.scale.x / 2) + 1.0f;
+							motion_i.velocity.x = -motion_i.velocity.x;
 						}
 					} else {
 						// vertical collision
 						if (motion_i.position.y < env_positions[j].y) {
 							// hit wall from top
-							motion_i.position.y = env_positions[j].y - (env_sizes[j].y/2) - (motion_i.scale.y/2) - 1.0f;
-							motion_i.velocity.y = -motion_i.velocity.y; 
+							motion_i.position.y = env_positions[j].y - (env_sizes[j].y / 2)
+								- (motion_i.scale.y / 2) - 1.0f;
+							motion_i.velocity.y = -motion_i.velocity.y;
 						} else {
 							//  hit wall from bottom
-							motion_i.position.y = env_positions[j].y + (env_sizes[j].y/2) + (motion_i.scale.y/2) + 1.0f;
-							motion_i.velocity.y = -motion_i.velocity.y; 
+							motion_i.position.y = env_positions[j].y + (env_sizes[j].y / 2)
+								+ (motion_i.scale.y / 2) + 1.0f;
+							motion_i.velocity.y = -motion_i.velocity.y;
 						}
 					}
-				
-					// motion_i.position.x = std::clamp(motion_i.position.x, 
-					// 	static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.x), 
-					// 	static_cast<float>(WINDOW_WIDTH_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*2 +  motion_i.scale.x));
-				
-					// motion_i.position.y = std::clamp(motion_i.position.y, 
-					// 	static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y), 
-					// 	static_cast<float>(WINDOW_HEIGHT_PX) - static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y));
-				
-					// std::cout << "Clamped Position: (" << motion_i.position.x << ", " << motion_i.position.y << ")\n";
+
+					// motion_i.position.x = std::clamp(motion_i.position.x,
+					// 	static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.x),
+					// 	static_cast<float>(WINDOW_WIDTH_PX) -
+					// static_cast<float>(ENV_BLOCK_WIDTH_PX*2 +  motion_i.scale.x));
+
+					// motion_i.position.y = std::clamp(motion_i.position.y,
+					// 	static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y),
+					// 	static_cast<float>(WINDOW_HEIGHT_PX) -
+					// static_cast<float>(ENV_BLOCK_WIDTH_PX*2 + motion_i.scale.y));
+
+					// std::cout << "Clamped Position: (" << motion_i.position.x << ", " <<
+					// motion_i.position.y << ")\n";
 				} else if (registry.projectiles.has(entity_i)) {
 					registry.remove_all_components_of(entity_i);
 				}
 
-					// bubble env collision will cause bubble to be deleted
-				 else if (registry.bubbles.has(entity_i)) {
-					registry.remove_all_components_of(entity_i);
+				// bubble env collision will cause bubble to play animation
+				else if (registry.bubbles.has(entity_i)) {
+					Bubble& bubbleComp = registry.bubbles.get(entity_i);
+					if (!bubbleComp.exploded) {
+						bubbleComp.exploded = true;
+						bubbleComp.animTimer = 0.0f;
+						bubbleComp.animFrame = 0;
+						RenderRequest& rr = registry.renderRequests.get(entity_i);
+						rr.used_texture = TEXTURE_ASSET_ID::BUBBLE_ANIM1;
+					}
 				}
 			}
 		}

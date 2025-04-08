@@ -396,7 +396,7 @@ bool WorldSystem::step()
 		player.curr_effect = ITEM_EFFECT::NONE;
 	}
 
-	// decision tree
+	// State Machine
 	const float SHOOTING_COOLDOWN = 1.0f;
 	const float ENEMY_SHOOT_RANGE = 300.0f;
 	const float ENEMY_BULLET_SPEED = 250.0f;
@@ -432,10 +432,53 @@ bool WorldSystem::step()
 
 		case EnemyState::Attacking:
 			if (enemy.shoot_timer <= 0.f) {
-				vec2 directionToPlayer = normalize(player_motion.position - enemy_motion.position);
-				vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
-				createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1, false,
-					PROJECTILE_DAMAGE);
+				if (enemy.has_tracking) {
+					// Decision Tree based on the health of neighboring enemies
+					bool shouldHeal = false;
+					Entity allyToHeal;
+
+					for (Entity otherEntity : registry.enemies.entities) {
+						if (otherEntity == enemyEntity)
+							continue; // Skip itself
+
+						Enemy& otherEnemy = registry.enemies.get(otherEntity);
+						Motion& otherMotion = registry.motions.get(otherEntity);
+
+						float dx = otherMotion.position.x - enemy_motion.position.x;
+						float dy = otherMotion.position.y - enemy_motion.position.y;
+						float distance = sqrt(dx * dx + dy * dy);
+
+						if (distance < 200.f
+							&& otherEnemy.health < 50.f) { // Check if ally is close & damaged
+							shouldHeal = true;
+							allyToHeal = otherEntity;
+							break; // Prioritize first damaged ally found
+						}
+					}
+
+					if (shouldHeal) {
+						// Heal the nearby damaged enemy
+						Enemy& ally = registry.enemies.get(allyToHeal);
+						ally.health = std::min(100.f, ally.health + 20.f); // Heal but not over max
+
+						std::cout << "Heal" << std::endl;
+					} else {
+						// Shoot at the player
+						vec2 directionToPlayer
+							= normalize(player_motion.position - enemy_motion.position);
+						vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
+						createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity,
+							1, false, PROJECTILE_DAMAGE);
+					}
+				} else {
+					// Normal shooting behavior
+					vec2 directionToPlayer
+						= normalize(player_motion.position - enemy_motion.position);
+					vec2 bullet_velocity = directionToPlayer * ENEMY_BULLET_SPEED;
+					createProjectile(enemy_motion.position, vec2(10.f, 10.f), bullet_velocity, 1,
+						false, PROJECTILE_DAMAGE);
+				}
+
 				enemy.shoot_timer = SHOOTING_COOLDOWN;
 			}
 			break;
@@ -1432,7 +1475,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				// motion.velocity.y = PLAYER_JUMP_VELOCITY;
 				motion.scale = vec2({ -INVADER_BB_WIDTH, INVADER_BB_HEIGHT });
 			}
-
 
 			player.jump_timer = PLAYER_JUMP_TIMER_SEC;
 			player.on_ground = false;
