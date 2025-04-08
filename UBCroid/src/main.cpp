@@ -50,35 +50,24 @@ int main()
 	std::string saveFilePath = SaveLoadSystem::getSaveFilePath();
 	std::ifstream saveFile(saveFilePath);
 
+	// Check if save file exists, but don't load it automatically
 	if (saveFile.good()) {
-		// save file exists -> Load flow
-		std::cout << "Save data exists, attempting to load." << std::endl;
-		// Initialize with loadSaved = true (restart_game() won't be called)
-		world_system.init(&renderer_system, true);
-
-		// actual loading
-		SaveLoadSystem saveLoad;
-		if (saveLoad.loadState(saveFilePath, world_system)) {
-			std::cout << "Save data loaded successfully." << std::endl;
-		} else {
-			std::cerr << "Failed to load save data, starting new game." << std::endl;
-			// load failed -> Start new game
-			world_system.init(&renderer_system, false);
-		}
+		std::cout << "Save data exists. Press 'L' on intro screen to load." << std::endl;
 	} else {
-		// no save file -> New game
-		std::cout << "No save data exists, starting new game." << std::endl;
-		world_system.init(&renderer_system, false);
+		std::cout << "No save data exists." << std::endl;
 	}
+
+	// Always initialize with loadSaved = false to show the intro screen
+	world_system.init(&renderer_system, false);
 
 	// game loop
 	auto t = Clock::now();
 	while (!world_system.is_over()) {
-        // processes system messages, if this wasn't present the window would become
+		// processes system messages, if this wasn't present the window would become
 		// unresponsive
 		glfwPollEvents();
 		// calculate elapsed times in milliseconds from the previous iteration
-        auto now = Clock::now();
+		auto now = Clock::now();
 		elapsed_ms = (float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count()
 			/ 1000.f;
 		t = now;
