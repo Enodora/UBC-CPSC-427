@@ -47,6 +47,8 @@ public:
 	static bool tutorial; // Declare as static
 	static bool showIntroScreen;
 	static bool showCharacterSelectScreen;
+	static bool win;
+	static bool lose;
 	static int level;
 	static std::string biome;
 	static std::vector<std::string> biomes;

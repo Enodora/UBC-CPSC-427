@@ -144,6 +144,8 @@ class RenderSystem {
 		textures_path("items/bubble-1.png"),
 		textures_path("items/bubble-2.png"),
 		textures_path("items/bubble-3.png"),
+		textures_path("environment/game-over-screen.png"),
+		textures_path("environment/victory-screen.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
