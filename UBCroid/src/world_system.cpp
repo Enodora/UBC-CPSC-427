@@ -469,7 +469,8 @@ bool WorldSystem::step()
 						float distance = sqrt(dx * dx + dy * dy);
 
 						if (distance < 200.f
-							&& otherEnemy.health < 50.f) { // Check if ally is close & damaged
+							&& otherEnemy.health
+								< INVADER_HEALTH) { // Check if ally is close & damaged
 							shouldHeal = true;
 							allyToHeal = otherEntity;
 							break; // Prioritize first damaged ally found
@@ -1471,6 +1472,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		} else {
 			std::cerr << "failed to save" << std::endl;
 		}
+	}
+
+	if (showIntroScreen || showCharacterSelectScreen) {
+		return;
 	}
 
 	if (!(tutorial && WorldSystem::level == 2)) {
