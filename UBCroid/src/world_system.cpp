@@ -28,6 +28,8 @@ vec2 WorldSystem::playerPosDesert = PLAYER_STARTING_POS;
 int WorldSystem::fire_count = 0;
 bool WorldSystem::showIntroScreen = true;
 bool WorldSystem::showCharacterSelectScreen = false;
+bool WorldSystem::win = false;
+bool WorldSystem::lose = false;
 
 Entity extra_help_text;
 
@@ -359,10 +361,13 @@ bool WorldSystem::step()
 	// out of bounds
 	if (player_motion.position.y > WINDOW_HEIGHT_PX) {
 		player.health = 0;
+
 		std::cout << "out of bounds!!" << std::endl;
 	}
 
 	if (player.health <= 0) {
+		createLose(renderer);
+		WorldSystem::lose = true;
 		isGameOver = true;
 
 		for (Entity i : registry.enemies.entities) {
@@ -656,6 +661,8 @@ float WorldSystem::lerp(float startPos, float endPos, float t)
 // Reset the world state to its initial state
 void WorldSystem::restart_game()
 {
+	WorldSystem::win = false;
+	 WorldSystem::lose = false;
 	fire_count = 0;
 	std::cout << "Restarting..." << std::endl;
 	isGameOver = false;
@@ -954,6 +961,8 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(a);
 
 			if (player.health <= 0) {
+				createLose(renderer);
+				WorldSystem::lose = true;
 				registry.remove_all_components_of(a);
 
 				Mix_PlayChannel(-1, game_over_sound, 0);
@@ -976,6 +985,8 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(b);
 
 			if (player.health <= 0) {
+	
+				createLose(renderer);
 				registry.remove_all_components_of(b);
 
 				Mix_PlayChannel(-1, game_over_sound, 0);
@@ -1141,6 +1152,8 @@ void WorldSystem::handle_collisions()
 								WorldSystem::level = 1;
 								keyCounter = 0;
 								// LoadLevel11(player_health);
+								// createWin(renderer);
+								// WorldSystem::win = true;
 								restart_game();
 							}
 							break;
@@ -1279,7 +1292,9 @@ void WorldSystem::handle_collisions()
 								WorldSystem::level = 1;
 								keyCounter = 0;
 								// LoadLevel11(player_health);
-								restart_game();
+							// 	createWin(renderer);
+							// 	WorldSystem::win = true;
+							restart_game();
 							}
 							break;
 						default:

@@ -279,6 +279,8 @@ enum class TEXTURE_ASSET_ID {
 	BUBBLE_ANIM1 = 	TUTORIAL_ENEMY + 1,
 	BUBBLE_ANIM2 = BUBBLE_ANIM1 + 1,
 	BUBBLE_ANIM3 = BUBBLE_ANIM2 + 1,
+	LOSE = BUBBLE_ANIM3 + 1,
+	WIN = LOSE + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -375,6 +377,10 @@ struct Bubble {
 };
 
 struct Background { };
+
+struct Win { };
+
+struct Lose {};
 
 struct Character {
 	unsigned int TextureID;

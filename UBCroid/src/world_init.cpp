@@ -309,6 +309,36 @@ Entity createBackground(RenderSystem* renderer, TEXTURE_ASSET_ID textureID)
 	return entity;
 }
 
+Entity createWin(RenderSystem* renderer)
+{
+	Entity entity = Entity();
+	registry.win.emplace(entity);
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
+	motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
+	registry.renderRequests.insert(
+		entity, { TEXTURE_ASSET_ID::WIN , EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createLose(RenderSystem* renderer)
+{
+	Entity entity = Entity();
+	registry.lose.emplace(entity);
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = vec2(WINDOW_WIDTH_PX / 2, WINDOW_HEIGHT_PX / 2);
+	motion.scale = vec2(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX);
+	motion.velocity = vec2(0, 0);
+	motion.angle = 0.f;
+	registry.renderRequests.insert(
+		entity, { TEXTURE_ASSET_ID::LOSE, EFFECT_ASSET_ID::TEXTURED, GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
 Entity createBoss(RenderSystem* renderer, vec2 position, vec2 vel, bool has_tracking)
 {
 	Entity entity = Entity();

@@ -40,6 +40,10 @@ Entity createGoalDoor(RenderSystem* renderer, vec2 position, vec2 size, float an
 
 Entity createBackground(RenderSystem* renderer, TEXTURE_ASSET_ID textureID);
 
+Entity createWin(RenderSystem* renderer);
+
+Entity createLose(RenderSystem* renderer);
+
 Entity createText(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
 Entity loadMiniMap(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID textureID, vec2 size);
 

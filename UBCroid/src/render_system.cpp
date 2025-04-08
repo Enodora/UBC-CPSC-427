@@ -337,6 +337,34 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
         return;
     }
 
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_buffer);
+    gl_has_errors();
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+
+    if (WorldSystem::lose) {
+        mat3 projection_2D = createProjectionMatrix();
+        Entity lose = registry.lose.entities[0];
+        drawTexturedMesh(lose, projection_2D);
+        
+        drawToScreen();
+        glfwSwapBuffers(window);
+        gl_has_errors();
+        return;
+    }
+
+    if (WorldSystem::win && !registry.win.entities.empty()) {
+
+        mat3 projection_2D = createProjectionMatrix();
+        Entity win = registry.win.entities[0];
+        drawTexturedMesh(win, projection_2D);
+        
+        drawToScreen();
+        glfwSwapBuffers(window);
+        gl_has_errors();
+        return;
+    }
+    
 	// Getting size of window
 	int w, h;
 	glfwGetFramebufferSize(window, &w,
@@ -381,7 +409,7 @@ void RenderSystem::draw(std::vector<vec2> env_positions, std::vector<vec2> env_s
 		}
 	}
 	for (Entity entity : registry.renderRequests.entities) {
-		if (registry.motions.has(entity) && !registry.background.has(entity)) {
+		if (registry.motions.has(entity) && !registry.background.has(entity) && !registry.win.has(entity) && !registry.lose.has(entity)) {
 			if (registry.enemies.has(entity)) {
 				Enemy& enemy = registry.enemies.get(entity);
 				if (enemy.biome == WorldSystem::biome) {
