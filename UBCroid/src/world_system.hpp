@@ -121,8 +121,11 @@ private:
 
 	Mix_Music* boss_music;
 	Mix_Music* cyberpunk_music;
+	Mix_Music* cyberpunk_combat_music;
 	Mix_Music* desert_music;
+	Mix_Music* desert_combat_music;
 	Mix_Music* underwater_music;
+	Mix_Music* underwater_combat_music;
 
 	Mix_Chunk* jump_sound;
 	Mix_Chunk* shoot_sound;
@@ -134,6 +137,9 @@ private:
 	Mix_Chunk* game_clear_sound;
 	Mix_Chunk* select_sound;
 	Mix_Chunk* reload_sound;
+
+	bool is_in_combat = false;
+	bool was_in_combat = false;
 
 	// C++ random number generator
 	std::default_random_engine rng;
