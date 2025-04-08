@@ -62,10 +62,16 @@ WorldSystem::~WorldSystem()
 		Mix_FreeMusic(boss_music);
 	if (cyberpunk_music != nullptr)
 		Mix_FreeMusic(cyberpunk_music);
+	if (cyberpunk_combat_music != nullptr)
+		Mix_FreeMusic(cyberpunk_combat_music);
 	if (desert_music != nullptr)
 		Mix_FreeMusic(desert_music);
+	if (desert_combat_music != nullptr)
+		Mix_FreeMusic(desert_combat_music);
 	if (underwater_music != nullptr)
 		Mix_FreeMusic(underwater_music);
+	if (underwater_combat_music != nullptr)
+		Mix_FreeMusic(underwater_combat_music);
 
 	if (jump_sound != nullptr)
 		Mix_FreeChunk(jump_sound);
@@ -179,11 +185,15 @@ bool WorldSystem::start_and_load_sounds()
 
 	boss_music = Mix_LoadMUS(audio_path("boss_bgm.wav").c_str());
 	cyberpunk_music = Mix_LoadMUS(audio_path("cyberpunk_bgm.wav").c_str());
+	cyberpunk_combat_music = Mix_LoadMUS(audio_path("cyberpunk_combat_bgm.wav").c_str());
 	desert_music = Mix_LoadMUS(audio_path("desert_bgm.wav").c_str());
+	desert_combat_music = Mix_LoadMUS(audio_path("desert_combat_bgm.wav").c_str());
 	underwater_music = Mix_LoadMUS(audio_path("underwater_bgm.wav").c_str());
+	underwater_combat_music = Mix_LoadMUS(audio_path("underwater_combat_bgm.wav").c_str());
 
 	if (boss_music == nullptr || cyberpunk_music == nullptr || desert_music == nullptr
-		|| underwater_music == nullptr) {
+		|| underwater_music == nullptr || cyberpunk_combat_music == nullptr
+		|| desert_combat_music == nullptr || underwater_combat_music == nullptr) {
 		// fprintf(stderr,
 		// 	"Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
 		// 	audio_path("music.wav").c_str(), audio_path("chicken_dead.wav").c_str(),
@@ -411,6 +421,8 @@ bool WorldSystem::step()
 	const float ENEMY_SHOOT_RANGE = 300.0f;
 	const float ENEMY_BULLET_SPEED = 250.0f;
 
+	bool combat_detected = false;
+
 	for (Entity enemyEntity : registry.enemies.entities) {
 		Enemy& enemy = registry.enemies.get(enemyEntity);
 		if (enemy.biome != WorldSystem::biome) {
@@ -438,9 +450,12 @@ bool WorldSystem::step()
 		case EnemyState::Chasing:
 			enemy_motion.velocity
 				= normalize(player_motion.position - enemy_motion.position) * 150.f;
+
+			combat_detected = true;
 			break;
 
 		case EnemyState::Attacking:
+			combat_detected = true;
 			if (enemy.shoot_timer <= 0.f) {
 				if (enemy.has_tracking) {
 					// Decision Tree based on the health of neighboring enemies
@@ -459,7 +474,8 @@ bool WorldSystem::step()
 						float distance = sqrt(dx * dx + dy * dy);
 
 						if (distance < 200.f
-							&& otherEnemy.health < 50.f) { // Check if ally is close & damaged
+							&& otherEnemy.health
+								< INVADER_HEALTH) { // Check if ally is close & damaged
 							shouldHeal = true;
 							allyToHeal = otherEntity;
 							break; // Prioritize first damaged ally found
@@ -502,6 +518,39 @@ bool WorldSystem::step()
 		// Reduce shoot timer
 		enemy.shoot_timer = std::max(0.f, enemy.shoot_timer - elapsed_ms / 1000.f);
 	}
+
+	std::cout << "Is in combat: " << is_in_combat << std::endl;
+	std::cout << "Biome: " << biome << std::endl;
+	// For complex assets, such as music that changes when the player is in/out of combat
+	if (is_in_combat != combat_detected) {
+		Mix_FadeOutMusic(1000); // 500ms fade out
+		was_in_combat = is_in_combat;
+		is_in_combat = combat_detected;
+	}
+	if (is_in_combat != was_in_combat) {
+		Mix_Music* desired_music = nullptr;
+
+		if (is_in_combat) {
+			if (biome == "cyberpunk")
+				desired_music = cyberpunk_combat_music;
+			else if (biome == "desert")
+				desired_music = desert_combat_music;
+			else if (biome == "ocean")
+				desired_music = underwater_combat_music;
+		} else {
+			if (biome == "cyberpunk")
+				desired_music = cyberpunk_music;
+			else if (biome == "desert")
+				desired_music = desert_music;
+			else if (biome == "ocean")
+				desired_music = underwater_music;
+		}
+
+		if (desired_music && !Mix_PlayingMusic()) {
+			Mix_FadeInMusic(desired_music, -1, 1000); // 500ms fade in
+		}
+	}
+
 	// Check for game over condition
 	// for (Entity invader : registry.invaders.entities) {
 	// 	Motion& invader_motion = registry.motions.get(invader);
@@ -1441,6 +1490,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 	}
 
+	if (showIntroScreen || showCharacterSelectScreen) {
+		return;
+	}
+
 	if (!(tutorial && WorldSystem::level == 2)) {
 		// A Key
 		if ((action == GLFW_PRESS || action == GLFW_REPEAT) && key == GLFW_KEY_A) {
@@ -2121,7 +2174,7 @@ void WorldSystem::LoadLevel1()
 	// Spawn Player
 	Entity player_entity = createPlayer(renderer, PLAYER_STARTING_POS, PLAYER_HEALTH);
 
-	Mix_PlayMusic(desert_music, -1);
+	Mix_PlayMusic(cyberpunk_music, -1);
 }
 
 void WorldSystem::LoadLevel2(int player_health)
