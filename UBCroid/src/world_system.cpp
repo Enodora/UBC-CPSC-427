@@ -369,7 +369,7 @@ bool WorldSystem::step()
 		createLose(renderer);
 		WorldSystem::lose = true;
 		isGameOver = true;
-
+		renderer->setCamera({ 750, 450 }, 1.0f);
 		for (Entity i : registry.enemies.entities) {
 			registry.motions.get(i).velocity = { 0.f, 0.f };
 		}
@@ -662,7 +662,7 @@ float WorldSystem::lerp(float startPos, float endPos, float t)
 void WorldSystem::restart_game()
 {
 	WorldSystem::win = false;
-	 WorldSystem::lose = false;
+	WorldSystem::lose = false;
 	fire_count = 0;
 	std::cout << "Restarting..." << std::endl;
 	isGameOver = false;
@@ -961,6 +961,7 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(a);
 
 			if (player.health <= 0) {
+				renderer->setCamera({ 750, 450 }, 1.0f);
 				createLose(renderer);
 				WorldSystem::lose = true;
 				registry.remove_all_components_of(a);
@@ -985,7 +986,7 @@ void WorldSystem::handle_collisions()
 			registry.remove_all_components_of(b);
 
 			if (player.health <= 0) {
-	
+				renderer->setCamera({ 750, 450 }, 1.0f);
 				createLose(renderer);
 				registry.remove_all_components_of(b);
 
@@ -1292,9 +1293,9 @@ void WorldSystem::handle_collisions()
 								WorldSystem::level = 1;
 								keyCounter = 0;
 								// LoadLevel11(player_health);
-							// 	createWin(renderer);
-							// 	WorldSystem::win = true;
-							restart_game();
+								// 	createWin(renderer);
+								// 	WorldSystem::win = true;
+								restart_game();
 							}
 							break;
 						default:
