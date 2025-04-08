@@ -315,7 +315,6 @@ bool WorldSystem::step()
 		player.health = 0;
 		std::cout << "out of bounds!!" << std::endl;
 	}
-
 	if (player.health <= 0) {
 		isGameOver = true;
 
@@ -572,8 +571,6 @@ void WorldSystem::restart_game()
 	isGameOver = false;
 
 	// Reset screen states
-	// showIntroScreen = true;
-	// showCharacterSelectScreen = false;
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
@@ -1098,9 +1095,17 @@ bool WorldSystem::is_over() const { return bool(glfwWindowShouldClose(window)); 
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
 
+	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_T) {
+        showIntroScreen = false;
+        showCharacterSelectScreen = true;
+        tutorial = false;
+        return;
+    }
+
 	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		showIntroScreen = false;
 		showCharacterSelectScreen = true; // Go to character selection
+		tutorial = false;
 		return;
 	}
 
@@ -1129,12 +1134,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		close_window();
-	}
-
-	if (showIntroScreen && action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
-		showIntroScreen = false;
-		restart_game();
-		return;
 	}
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_P) {

@@ -1080,11 +1080,10 @@ void RenderSystem::drawIntroScreen()
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     
     std::string titleText = "UBC Roid";
-
     std::string promptText = "press space bar to start";
+    std::string skipText = "press T to skip tutorial";
     
     float titleScale = 3.0f;
-
     float promptScale = 1.5f;
     
     float charWidthTitle = 20.0f * titleScale;
@@ -1092,16 +1091,20 @@ void RenderSystem::drawIntroScreen()
     
     float titleWidth = titleText.length() * charWidthTitle;
     float promptWidth = promptText.length() * charWidthPrompt;
+    float skipWidth = skipText.length() * charWidthPrompt;
     
     float titleX = (WINDOW_WIDTH_PX - titleWidth) / 2.0f;
     float promptX = (WINDOW_WIDTH_PX - promptWidth) / 2.0f;
+    float skipX = (WINDOW_WIDTH_PX - skipWidth) / 2.0f;
     
     float titleY = WINDOW_HEIGHT_PX * 0.6f;
     float promptY = WINDOW_HEIGHT_PX * 0.4f;
+    float skipY = promptY - 100.0f; // Increased spacing from 60 to 100 pixels
     
     drawUIText(titleText, titleX, titleY, titleScale);
     drawUIText(promptText, promptX, promptY, promptScale);
-
+    drawUIText(skipText, skipX, skipY, promptScale); // Same scale as promptText
+    
     drawToScreen();
     
     glfwSwapBuffers(window);
