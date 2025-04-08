@@ -274,6 +274,9 @@ enum class TEXTURE_ASSET_ID {
 	LEVEL_NINE_MAP = LEVEL_EIGHT_MAP + 1,
 	LEVEL_TEN_MAP = LEVEL_NINE_MAP + 1,
 	LEVEL_ELEVEN_MAP = LEVEL_TEN_MAP + 1,
+	BUBBLE_ANIM1 = LEVEL_ELEVEN_MAP + 1,
+	BUBBLE_ANIM2 = BUBBLE_ANIM1 + 1,
+	BUBBLE_ANIM3 = BUBBLE_ANIM2 + 1,
 	TEXTURE_COUNT
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -363,6 +366,10 @@ struct Bubble {
 	float waterDepth;
 	// amount of time it has been alive
 	float lifetime;
+
+	bool exploded = false;
+	float animTimer = 0.0f;
+	int animFrame = 0;
 };
 
 struct Background { };
